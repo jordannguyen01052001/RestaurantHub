@@ -52,7 +52,8 @@ npm run deploy
 
 **Known limitation — dynamic routes:** `dashboard/menu/[id]` and `dashboard/orders/[id]` fetch
 their data client-side by id at runtime, so their id is not known at build time.
-`generateStaticParams` returns an empty list for both routes, and Firebase Hosting's catch-all
+`generateStaticParams` returns a single placeholder entry (`{ id: 'placeholder' }`) for both routes
+(a static export requires at least one entry per dynamic segment), and Firebase Hosting's catch-all
 rewrite (`** -> /index.html`) serves the app shell for any URL without a pre-rendered file.
 Client-side navigation to these routes (the normal in-app flow) works fully. A hard refresh or
 direct link to a specific `/dashboard/menu/<id>` or `/dashboard/orders/<id>` URL will load the

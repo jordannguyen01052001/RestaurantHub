@@ -63,13 +63,13 @@ export default function OrdersPage() {
           <div className="flex gap-2">
             <button
               onClick={() => setView('browse')}
-              className={`px-4 py-2 rounded-full font-label-md ${view === 'browse' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant'}`}
+              className={`px-4 py-2 rounded-full font-label-md text-label-md ${view === 'browse' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant'}`}
             >
               New Order
             </button>
             <button
               onClick={() => setView('active')}
-              className={`px-4 py-2 rounded-full font-label-md ${view === 'active' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant'}`}
+              className={`px-4 py-2 rounded-full font-label-md text-label-md ${view === 'active' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant'}`}
             >
               Active ({activeOrders.length})
             </button>
@@ -95,13 +95,13 @@ export default function OrdersPage() {
               <Link key={order.id} href={`/dashboard/orders/${order.id}`}>
                 <div className="bg-surface-card border border-border-subtle rounded-lg p-4 hover:shadow-lg transition">
                   <div className="flex justify-between items-start mb-2">
-                    <p className="font-label-md">{order.tableLabel || 'Takeout'}</p>
+                    <p className="font-label-md text-label-md">{order.tableLabel || 'Takeout'}</p>
                     <OrderStatusBadge status={order.status} />
                   </div>
                   <p className="text-body-md text-on-surface-variant">
                     {order.items.reduce((s, i) => s + i.quantity, 0)} items
                   </p>
-                  <p className="font-headline-md mt-2">{order.totalAmount.toLocaleString()}đ</p>
+                  <p className="font-headline-md text-headline-md mt-2">{order.totalAmount.toLocaleString()}đ</p>
                 </div>
               </Link>
             ))

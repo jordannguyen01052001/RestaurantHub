@@ -46,13 +46,13 @@ export function OrderDetail({ order }: { order: Order }) {
         {order.items.map((item, idx) => (
           <div key={idx} className="flex justify-between border-b border-border-subtle py-2 last:border-0">
             <div>
-              <p className="font-label-md">{item.dishName}</p>
+              <p className="font-label-md text-label-md">{item.dishName}</p>
               <p className="text-label-sm text-text-muted">x{item.quantity}</p>
             </div>
-            <p className="font-label-md">{item.totalPrice.toLocaleString()}đ</p>
+            <p className="font-label-md text-label-md">{item.totalPrice.toLocaleString()}đ</p>
           </div>
         ))}
-        <div className="flex justify-between font-headline-md pt-4 mt-2 border-t border-border-subtle">
+        <div className="flex justify-between font-headline-md text-headline-md pt-4 mt-2 border-t border-border-subtle">
           <span>Total</span>
           <span>{order.totalAmount.toLocaleString()}đ</span>
         </div>
@@ -60,7 +60,7 @@ export function OrderDetail({ order }: { order: Order }) {
 
       {order.notes && (
         <div className="bg-status-pending/10 border border-status-pending/30 rounded-lg p-4">
-          <p className="font-label-sm text-status-pending mb-1">Notes</p>
+          <p className="font-label-sm text-label-sm text-status-pending mb-1">Notes</p>
           <p className="text-body-md">{order.notes}</p>
         </div>
       )}
@@ -71,7 +71,7 @@ export function OrderDetail({ order }: { order: Order }) {
             <button
               onClick={handleAdvance}
               disabled={busy}
-              className="tap-target w-full bg-secondary text-on-secondary rounded-lg font-label-md disabled:opacity-50"
+              className="tap-target w-full bg-secondary text-on-secondary rounded-lg font-label-md text-label-md disabled:opacity-50"
             >
               Mark as {NEXT_STATUS[order.status]}
             </button>
@@ -79,7 +79,7 @@ export function OrderDetail({ order }: { order: Order }) {
           {order.status === 'ready' && (
             <button
               onClick={() => setShowPayment(true)}
-              className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md"
+              className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md"
             >
               Record Payment
             </button>

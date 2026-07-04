@@ -12,11 +12,11 @@ export function MenuTable({ items }: { items: MenuItem[] }) {
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="bg-surface-container-low border-b border-border-subtle">
-            <th className="px-6 py-4 font-label-md text-text-muted">Item Details</th>
-            <th className="px-6 py-4 font-label-md text-text-muted">Category</th>
-            <th className="px-6 py-4 font-label-md text-text-muted">Price</th>
-            <th className="px-6 py-4 font-label-md text-text-muted text-center">Status</th>
-            <th className="px-6 py-4 font-label-md text-text-muted text-right">Actions</th>
+            <th className="px-6 py-4 font-label-md text-label-md text-text-muted">Item Details</th>
+            <th className="px-6 py-4 font-label-md text-label-md text-text-muted">Category</th>
+            <th className="px-6 py-4 font-label-md text-label-md text-text-muted">Price</th>
+            <th className="px-6 py-4 font-label-md text-label-md text-text-muted text-center">Status</th>
+            <th className="px-6 py-4 font-label-md text-label-md text-text-muted text-right">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border-subtle">
@@ -28,17 +28,17 @@ export function MenuTable({ items }: { items: MenuItem[] }) {
                     {item.image && <img src={item.image} alt={item.name} className="w-full h-full object-cover" />}
                   </div>
                   <div>
-                    <p className="font-label-md text-text-main">{item.name}</p>
-                    <p className="font-label-sm text-text-muted truncate max-w-[200px]">{item.description}</p>
+                    <p className="font-label-md text-label-md text-text-main">{item.name}</p>
+                    <p className="font-label-sm text-label-sm text-text-muted truncate max-w-[200px]">{item.description}</p>
                   </div>
                 </div>
               </td>
               <td className="px-6 py-4">
-                <span className="bg-surface-container-highest px-3 py-1 rounded-full font-label-sm text-on-surface-variant">
+                <span className="bg-surface-container-highest px-3 py-1 rounded-full font-label-sm text-label-sm text-on-surface-variant">
                   {item.category}
                 </span>
               </td>
-              <td className="px-6 py-4 font-label-md text-text-main">{item.price.toLocaleString()}đ</td>
+              <td className="px-6 py-4 font-label-md text-label-md text-text-main">{item.price.toLocaleString()}đ</td>
               <td className="px-6 py-4">
                 <div className="flex justify-center">
                   <label className="relative inline-flex items-center cursor-pointer">

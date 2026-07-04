@@ -19,10 +19,10 @@ export function CartSummaryBar({
     >
       <div className="bg-secondary text-on-secondary p-4 rounded-2xl shadow-2xl flex justify-between items-center">
         <div className="flex flex-col">
-          <span className="font-label-sm opacity-80 uppercase tracking-wider">
+          <span className="font-label-sm text-label-sm opacity-80 uppercase tracking-wider">
             {itemCount} Item{itemCount !== 1 ? 's' : ''} Selected
           </span>
-          <span className="font-headline-md">{total.toLocaleString()}đ</span>
+          <span className="font-headline-md text-headline-md">{total.toLocaleString()}đ</span>
         </div>
         <button
           onClick={onViewCart}

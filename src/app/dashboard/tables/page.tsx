@@ -51,7 +51,7 @@ export default function TablesPage() {
         <button
           type="submit"
           disabled={adding}
-          className="px-4 py-2 bg-primary text-on-primary rounded-lg font-label-md disabled:opacity-50"
+          className="px-4 py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md disabled:opacity-50"
         >
           Add Table
         </button>

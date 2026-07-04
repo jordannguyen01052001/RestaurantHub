@@ -37,11 +37,11 @@ export function MenuBrowseGrid({
             </div>
           </div>
           <div className="p-3 flex flex-col flex-1">
-            <h3 className="font-label-md text-on-surface line-clamp-1">{dish.name}</h3>
+            <h3 className="font-label-md text-label-md text-on-surface line-clamp-1">{dish.name}</h3>
             <p className="text-label-sm text-on-surface-variant mt-1 line-clamp-2">{dish.description}</p>
             <button
               onClick={() => onAdd(dish)}
-              className="mt-auto tap-target w-full bg-primary text-on-primary rounded-lg font-label-md flex items-center justify-center gap-2 active:scale-95 transition-transform mt-3"
+              className="mt-auto tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md flex items-center justify-center gap-2 active:scale-95 transition-transform mt-3"
             >
               <span className="material-symbols-outlined text-[20px]">add</span>
               <span>Add</span>

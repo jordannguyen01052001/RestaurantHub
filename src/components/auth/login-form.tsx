@@ -52,13 +52,13 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md hover:opacity-90 disabled:opacity-50 transition-opacity"
+        className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 disabled:opacity-50 transition-opacity"
       >
         {loading ? 'Logging in...' : 'Login'}
       </button>
       <p className="text-center text-body-md text-text-muted">
         Don&apos;t have an account?{' '}
-        <a href="/signup" className="text-primary font-label-md hover:underline">Sign up</a>
+        <a href="/signup" className="text-primary font-label-md text-label-md hover:underline">Sign up</a>
       </p>
     </form>
   );

@@ -16,7 +16,7 @@ export function MenuCardGrid({ items }: { items: MenuItem[] }) {
               </div>
             </div>
             <div className="p-3">
-              <p className="font-label-md line-clamp-1">{item.name}</p>
+              <p className="font-label-md text-label-md line-clamp-1">{item.name}</p>
               <p className="text-label-sm text-text-muted">{item.category}</p>
             </div>
           </div>

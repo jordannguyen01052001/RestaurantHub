@@ -15,7 +15,7 @@ export function CategoryTabs({
         <button
           key={cat}
           onClick={() => onChange(cat)}
-          className={`whitespace-nowrap px-6 py-2 rounded-full font-label-md transition-all active:scale-95 ${
+          className={`whitespace-nowrap px-6 py-2 rounded-full font-label-md text-label-md transition-all active:scale-95 ${
             active === cat
               ? 'bg-primary text-on-primary'
               : 'bg-surface-card text-on-surface-variant border border-border-subtle'

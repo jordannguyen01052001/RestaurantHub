@@ -53,13 +53,13 @@ export function SignUpForm() {
       <button
         type="submit"
         disabled={loading}
-        className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md hover:opacity-90 disabled:opacity-50 transition-opacity"
+        className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 disabled:opacity-50 transition-opacity"
       >
         {loading ? 'Creating account...' : 'Sign Up'}
       </button>
       <p className="text-center text-body-md text-text-muted">
         Already have an account?{' '}
-        <a href="/login" className="text-primary font-label-md hover:underline">Log in</a>
+        <a href="/login" className="text-primary font-label-md text-label-md hover:underline">Log in</a>
       </p>
     </form>
   );

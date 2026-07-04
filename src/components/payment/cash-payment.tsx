@@ -37,7 +37,7 @@ export function CashPayment({
       <button
         onClick={() => onConfirm(change)}
         disabled={change < 0}
-        className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md disabled:opacity-50"
+        className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md disabled:opacity-50"
       >
         Confirm Payment
       </button>

@@ -17,8 +17,8 @@ export default function InventoryPage() {
       <div className="bg-surface-card border border-border-subtle rounded-xl divide-y divide-border-subtle">
         {menus.map((m) => (
           <div key={m.id} className="flex justify-between items-center px-6 py-4">
-            <span className="font-label-md">{m.name}</span>
-            <span className={`font-label-sm px-2 py-0.5 rounded-full ${m.available ? 'bg-status-ready/20 text-status-ready' : 'bg-error-container text-error'}`}>
+            <span className="font-label-md text-label-md">{m.name}</span>
+            <span className={`font-label-sm text-label-sm px-2 py-0.5 rounded-full ${m.available ? 'bg-status-ready/20 text-status-ready' : 'bg-error-container text-error'}`}>
               {m.available ? 'Available' : 'Unavailable'}
             </span>
           </div>

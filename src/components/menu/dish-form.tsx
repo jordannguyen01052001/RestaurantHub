@@ -77,7 +77,7 @@ export function DishForm({
       <button
         type="submit"
         disabled={loading}
-        className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md disabled:opacity-50"
+        className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md disabled:opacity-50"
       >
         {loading ? 'Saving...' : initialData ? 'Update Dish' : 'Add Dish'}
       </button>

@@ -41,14 +41,14 @@ export function PaymentModal({
                 className="p-6 border-2 border-border-subtle rounded-lg hover:border-primary transition-colors"
               >
                 <p className="text-2xl mb-2">📱</p>
-                <p className="font-label-md">QR Code</p>
+                <p className="font-label-md text-label-md">QR Code</p>
               </button>
               <button
                 onClick={() => setMethod('cash')}
                 className="p-6 border-2 border-border-subtle rounded-lg hover:border-secondary transition-colors"
               >
                 <p className="text-2xl mb-2">💵</p>
-                <p className="font-label-md">Cash</p>
+                <p className="font-label-md text-label-md">Cash</p>
               </button>
             </div>
           )}
@@ -60,7 +60,7 @@ export function PaymentModal({
               <button
                 onClick={() => confirm()}
                 disabled={busy}
-                className="tap-target w-full bg-status-ready text-white rounded-lg font-label-md disabled:opacity-50"
+                className="tap-target w-full bg-status-ready text-white rounded-lg font-label-md text-label-md disabled:opacity-50"
               >
                 {busy ? 'Processing...' : 'Customer Paid'}
               </button>

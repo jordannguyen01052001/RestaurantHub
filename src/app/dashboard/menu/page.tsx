@@ -35,11 +35,11 @@ export default function MenuPage() {
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-mobile">
         <div>
           <h1 className="font-headline-lg text-headline-lg text-text-main">Menu Management</h1>
-          <p className="font-body-md text-text-muted">Configure and update your restaurant&apos;s digital menu items.</p>
+          <p className="font-body-md text-body-md text-text-muted">Configure and update your restaurant&apos;s digital menu items.</p>
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="hidden md:flex bg-primary text-on-primary font-label-md px-6 py-3 rounded-lg items-center gap-base"
+          className="hidden md:flex bg-primary text-on-primary font-label-md text-label-md px-6 py-3 rounded-lg items-center gap-base"
         >
           <span className="material-symbols-outlined">add</span>
           Add New Dish
@@ -51,7 +51,7 @@ export default function MenuPage() {
           <button
             key={cat}
             onClick={() => setCategory(cat)}
-            className={`whitespace-nowrap px-4 py-2 rounded-full font-label-md ${
+            className={`whitespace-nowrap px-4 py-2 rounded-full font-label-md text-label-md ${
               category === cat ? 'bg-primary-fixed text-on-primary-fixed' : 'bg-surface-container-low text-on-surface-variant'
             }`}
           >
