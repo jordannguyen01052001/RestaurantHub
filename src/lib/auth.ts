@@ -40,22 +40,45 @@ export async function logoutUser(): Promise<void> {
   await signOut(auth);
 }
 
+// Calls /api/activate-staff (a Next.js Route Handler running server-side, e.g. on Vercel)
+// to set custom claims automatically — the same operation `scripts/set-staff-claims.js`
+// performs manually via the Admin SDK, just triggered by the app instead of a human
+// running a command. Returns false (rather than throwing) if the call fails for any
+// reason — e.g. the API route isn't deployed yet (a static-export-only deployment, or
+// local dev without the FIREBASE_ADMIN_* env vars configured) — so callers can fall back
+// to showing the manual activation command.
+export async function activateStaff(uid: string, restaurantId: string, role: UserRole): Promise<boolean> {
+  try {
+    const idToken = await auth.currentUser?.getIdToken();
+    if (!idToken) return false;
+
+    const response = await fetch('/api/activate-staff', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify({ uid, restaurantId, role }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 // Creates a staff account (username/password, no email) without disturbing the
 // calling admin's own session — uses a second, isolated Firebase app instance so the
 // browser doesn't get signed into the newly created account instead of the admin.
 // The new user's Firestore doc is written via the ADMIN's session (primary `firestore`
 // client, authenticated as the calling admin, permitted by the `users` collection rule).
-// Custom claims (restaurantId/role) are NOT set here — this only works client-side up to
-// the point Firestore rules require Admin SDK access; the admin must run
-// `scripts/set-staff-claims.js` afterward to activate the account (same bootstrap
-// limitation documented in FIRESTORE_RULES.md).
+// Attempts to activate the account immediately via activateStaff(); if that fails
+// (API route not available), the caller should fall back to showing the manual
+// `scripts/set-staff-claims.js` command (same bootstrap limitation documented in
+// FIRESTORE_RULES.md).
 export async function createStaffAccount(
   username: string,
   password: string,
   displayName: string,
   role: UserRole,
   restaurantId: string
-): Promise<{ uid: string }> {
+): Promise<{ uid: string; activated: boolean }> {
   const secondaryAuth = getSecondaryAuth();
   const email = usernameToEmail(username);
 
@@ -76,5 +99,7 @@ export async function createStaffAccount(
     status: 'active',
   });
 
-  return { uid };
+  const activated = await activateStaff(uid, restaurantId, role);
+
+  return { uid, activated };
 }

@@ -24,43 +24,37 @@ restaurant, as the founding admin, on their very first login. This affects **all
 just secondary staff accounts. The rules fail closed (deny, never over-grant), so this is a
 functionality/deployment gap, not a security hole.
 
-This is a known, deliberate MVP-scope limitation: a Cloud Function trigger that automatically
-sets custom claims on signup (e.g. on user-document creation, or via a callable function) is
-planned for **Phase 2** and is intentionally out of scope for the current app. Building that
-Cloud Function is not part of this fix.
+**For staff accounts (Team page), this is automated** by `src/app/api/activate-staff/route.ts`
+— a Vercel-hosted serverless API route running the Admin SDK server-side, called
+automatically right after Team creates or edits a staff account (see "Automated staff
+activation" in `README.md`). **For the very first founding admin** (created via the Sign Up
+page, before any restaurant/API infrastructure exists yet), and as a fallback if the API
+route is unreachable (missing env vars, not yet deployed), a manual script remains available.
 
-### Manual workaround (local development / bootstrapping)
+### Bootstrapping the founding admin
 
-Until the Phase 2 Cloud Function exists, after any user signs up (or a staff account is
-created) you must manually set their custom claims out-of-band using the Firebase Admin
-SDK — this must run in a trusted server environment (a local Node script, a one-off admin
-script, or Cloud Shell), **never** in the client app, since the Admin SDK requires a service
-account key (`*firebase-adminsdk*.json`, gitignored — see Project Settings → Service accounts
-→ Generate new private key).
+`node scripts/bootstrap-admin.js <email> <restaurantName> <displayName>` — run once per new
+restaurant, immediately after that restaurant's first admin signs up. Creates the restaurant
++ admin user Firestore docs and sets custom claims in one step. This step is NOT automated
+by the API route (there's no restaurant/admin to authenticate the request against yet), so it
+remains a manual, developer-run step — this app is intended for a small number of
+platform-operator-onboarded restaurants (per the design spec), not self-serve signup at scale.
 
-- **New restaurant + founding admin** (via the Sign Up page): `node scripts/bootstrap-admin.js
-  <email> <restaurantName> <displayName>` — creates the restaurant + admin user Firestore
-  docs and sets custom claims in one step.
-- **New staff account** (via Settings → Team → Add Staff, username/password only — see
-  `src/lib/username-auth.ts`): the account and its Firestore user doc are already created by
-  the in-app flow; you only need `node scripts/set-staff-claims.js <uid> <restaurantId> <role>`
-  to activate it. The exact command is shown on-screen right after adding the staff member.
+### Staff accounts (Team page) — automated, with manual fallback
 
-After running either script, the user must sign out and back in (or force-refresh their ID
-token) so the new claims are reflected in `request.auth.token`.
-
-### Editing or removing a staff account
-
-The same token-vs-Firestore-document gap applies in reverse: **deleting or editing a staff
-member's Firestore document in Settings → Team does not, by itself, change what that account
-can actually do** — permissions are still driven entirely by the custom claims already on
-their token, independent of whether the Firestore document exists or what it says.
-
-- **Changing a staff member's role**: updating the Firestore document alone has no effect on
-  their real permissions until you re-run `node scripts/set-staff-claims.js <uid>
-  <restaurantId> <newRole>` (shown on-screen after saving the edit) and the staff member
-  signs in again.
-- **Removing a staff member**: deleting their Firestore document does **not** revoke access —
-  their existing token keeps working under the old claims until you run `node
-  scripts/deactivate-staff.js <uid>` (shown on-screen after deleting), which disables the
+- **Adding a staff member**: the Team page calls `/api/activate-staff` automatically right
+  after creating the account. If that succeeds, the account can log in immediately — no
+  further action needed. If the API route isn't reachable (e.g. `FIREBASE_ADMIN_*` env vars
+  aren't configured, or you're testing against a deployment that predates this route), the
+  UI falls back to showing `node scripts/set-staff-claims.js <uid> <restaurantId> <role>` to
+  run manually.
+- **Changing a staff member's role**: same automatic-with-fallback behavior — editing a
+  member's role in Team re-calls the API route with the new role.
+- **Removing a staff member**: deleting a Firestore document does **not** revoke access on its
+  own — the account's existing token keeps working under its old claims until explicitly
+  cleared. This path is **not yet automated** (no `/api/deactivate-staff` route exists) — the
+  UI always shows `node scripts/deactivate-staff.js <uid>` to run manually, which disables the
   Firebase Auth account and clears its custom claims.
+
+After any claims change (automated or manual), the affected user must sign out and back in
+(or force-refresh their ID token) for `request.auth.token` to reflect the new claims.

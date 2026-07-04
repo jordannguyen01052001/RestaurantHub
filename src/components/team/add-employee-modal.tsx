@@ -8,7 +8,12 @@ export function AddEmployeeModal({
   onSubmit,
   onClose,
 }: {
-  onSubmit: (username: string, password: string, displayName: string, role: UserRole) => Promise<string>;
+  onSubmit: (
+    username: string,
+    password: string,
+    displayName: string,
+    role: UserRole
+  ) => Promise<{ activated: boolean; command: string }>;
   onClose: () => void;
 }) {
   const [displayName, setDisplayName] = useState('');
@@ -18,7 +23,7 @@ export function AddEmployeeModal({
   const [role, setRole] = useState<UserRole>('employee');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [activationCommand, setActivationCommand] = useState('');
+  const [result, setResult] = useState<{ activated: boolean; command: string } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,8 +44,7 @@ export function AddEmployeeModal({
 
     setSaving(true);
     try {
-      const command = await onSubmit(username, password, displayName, role);
-      setActivationCommand(command);
+      setResult(await onSubmit(username, password, displayName, role));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create employee');
     } finally {
@@ -54,25 +58,34 @@ export function AddEmployeeModal({
         <div className="p-gutter-desktop border-b border-border-subtle flex justify-between items-center">
           <div>
             <h2 className="font-headline-md text-headline-md">
-              {activationCommand ? 'Employee Added' : 'Add New Employee'}
+              {result ? 'Employee Added' : 'Add New Employee'}
             </h2>
           </div>
           <button onClick={onClose} className="text-on-surface-variant text-2xl leading-none">×</button>
         </div>
 
         <div className="p-gutter-desktop">
-          {activationCommand ? (
+          {result ? (
             <div className="space-y-4">
-              <p className="text-body-md text-on-surface">
-                Account created — one more step. Run this command to activate it:
-              </p>
-              <code className="block bg-surface-container-highest px-3 py-2 rounded text-label-sm select-all">
-                {activationCommand}
-              </code>
-              <p className="text-label-sm text-text-muted">
-                Until then, this account cannot log in (Firestore rules require this
-                activation step — see FIRESTORE_RULES.md).
-              </p>
+              {result.activated ? (
+                <p className="text-body-md text-on-surface">
+                  ✅ Account created and activated — they can log in right away with their
+                  username and password.
+                </p>
+              ) : (
+                <>
+                  <p className="text-body-md text-on-surface">
+                    Account created, but automatic activation didn&apos;t run (the /api/activate-staff
+                    endpoint may not be deployed yet). Run this command manually to activate it:
+                  </p>
+                  <code className="block bg-surface-container-highest px-3 py-2 rounded text-label-sm select-all">
+                    {result.command}
+                  </code>
+                  <p className="text-label-sm text-text-muted">
+                    Until then, this account cannot log in — see FIRESTORE_RULES.md.
+                  </p>
+                </>
+              )}
               <button
                 onClick={onClose}
                 className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md"

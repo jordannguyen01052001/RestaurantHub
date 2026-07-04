@@ -32,8 +32,8 @@ export default function TeamPage() {
     displayName: string,
     role: Parameters<typeof addStaff>[3]
   ) => {
-    const { uid } = await addStaff(username, password, displayName, role);
-    return `node scripts/set-staff-claims.js ${uid} ${restaurantId} ${role}`;
+    const { uid, activated } = await addStaff(username, password, displayName, role);
+    return { activated, command: `node scripts/set-staff-claims.js ${uid} ${restaurantId} ${role}` };
   };
 
   if (!canEdit) {

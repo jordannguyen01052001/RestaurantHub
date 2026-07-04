@@ -2,13 +2,13 @@
 
 Multi-tenant restaurant management platform — order management, menu management, payments (QR/cash), and reporting.
 
-**Tech Stack:** Next.js (App Router, static export) + Firebase (Firestore, Auth, Hosting)
+**Tech Stack:** Next.js (App Router) + Firebase (Firestore, Auth) + Vercel (hosting + serverless API)
 
 ## Status
 
 All 15 planned tasks are complete: authentication, table/order/menu data models, order
 creation and cart, checkout/payments, dashboard, menu management, inventory (availability
-toggle stub), reports, and Firebase Hosting deployment wiring.
+toggle stub), reports, Team/staff management with automated activation, and Vercel deployment.
 
 Design spec: `docs/superpowers/specs/2026-07-04-restauranthub-design.md`
 
@@ -41,49 +41,71 @@ secret required):
 
 Leave these two vars blank to skip Cloudinary entirely — the URL field still works on its own.
 
+### Automated staff activation (`/api/activate-staff`)
+
+Adding a staff account (Team page) or changing someone's role requires setting Firebase Auth
+custom claims — an operation only the Admin SDK can perform (see "Custom Claims" in
+`FIRESTORE_RULES.md`). Rather than requiring a human to run a CLI script every time, the app
+calls a server-side API route (`src/app/api/activate-staff/route.ts`) that does this
+automatically, using Admin SDK credentials supplied as environment variables (never exposed
+to the client, never committed to git):
+
+```
+FIREBASE_ADMIN_PROJECT_ID=restauranthub-ac604
+FIREBASE_ADMIN_CLIENT_EMAIL=firebase-adminsdk-xxxxx@restauranthub-ac604.iam.gserviceaccount.com
+FIREBASE_ADMIN_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+```
+
+These three values come from the same service account JSON you download via **Firebase
+Console → Project Settings → Service accounts → Generate new private key** (the file used by
+`scripts/*.js`). Copy `project_id` → `FIREBASE_ADMIN_PROJECT_ID`, `client_email` →
+`FIREBASE_ADMIN_CLIENT_EMAIL`, and `private_key` → `FIREBASE_ADMIN_PRIVATE_KEY` (keep the
+`\n` sequences literal — most env var UIs, including Vercel's, handle a pasted multi-line
+value fine, but if yours doesn't, keep the escaped `\n` form; the app un-escapes it at runtime).
+
+Add these to `.env.local` for local testing and to your Vercel project's Environment
+Variables for production (see Deployment below). If they're missing or wrong, the API route
+fails gracefully — the app falls back to showing the manual
+`node scripts/set-staff-claims.js ...` / `node scripts/deactivate-staff.js ...` command
+instead of silently doing nothing.
+
 ## Scripts
 
 - `npm run dev` — start the Next.js dev server
-- `npm run build` — build a static export into `out/` (see "Deployment" below)
-- `npm run start` — run `next start` (server mode; not used for the static-export deploy path)
+- `npm run build` — production build (`next build`)
+- `npm run start` — run the production server locally (`next start`)
 - `npm run lint` — run ESLint
-- `npm run deploy` — build and deploy the static site to Firebase Hosting
 - `npm run firebase:rules` — deploy only Firestore security rules
 
 ## Deployment
 
-This app builds as a fully static export (`output: 'export'` in `next.config.ts`) served by
-Firebase Hosting from the `out/` directory (`firebase.json`). The app is 100% client-side —
-all data comes from the Firebase client SDK (Auth + Firestore) — so no Next.js server is
-required at runtime.
+The app deploys to **Vercel** as a normal Next.js app (server-rendered where needed, static
+where possible) — this is what allows `/api/activate-staff` to run at all; a static-export
+deployment (e.g. Firebase Hosting) cannot serve API routes.
 
-Prerequisites:
+1. Push this repo to GitHub (already done — `github.com/nhan01052001/RestaurantHub`).
+2. In the [Vercel dashboard](https://vercel.com), **Add New Project** → import this repo.
+3. Add environment variables in the Vercel project settings (Settings → Environment
+   Variables) — all of `.env.local`'s keys:
+   - `NEXT_PUBLIC_FIREBASE_*` (6 keys, from Firebase Console → Project Settings → General)
+   - `NEXT_PUBLIC_CLOUDINARY_*` (2 keys, optional — see above)
+   - `FIREBASE_ADMIN_*` (3 keys, see "Automated staff activation" above) — **do not** prefix
+     these with `NEXT_PUBLIC_`, that would expose the service account key to every visitor's
+     browser.
+4. Deploy. Vercel rebuilds automatically on every push to `main`.
+
+Firestore security rules are deployed separately (they're not part of the Next.js app):
 
 ```bash
 npm install -g firebase-tools
 firebase login
 firebase use --add   # select/link your Firebase project
+npm run firebase:rules
 ```
-
-Then:
-
-```bash
-npm run deploy
-```
-
-**Known limitation — dynamic routes:** `dashboard/menu/[id]` and `dashboard/orders/[id]` fetch
-their data client-side by id at runtime, so their id is not known at build time.
-`generateStaticParams` returns a single placeholder entry (`{ id: 'placeholder' }`) for both routes
-(a static export requires at least one entry per dynamic segment), and Firebase Hosting's catch-all
-rewrite (`** -> /index.html`) serves the app shell for any URL without a pre-rendered file.
-Client-side navigation to these routes (the normal in-app flow) works fully. A hard refresh or
-direct link to a specific `/dashboard/menu/<id>` or `/dashboard/orders/<id>` URL will load the
-app shell rather than a pre-rendered page for that id; the Next.js client router then takes over
-and renders the correct route from the current URL. This is a standard tradeoff for statically
-exported Next.js apps with fully dynamic, client-fetched detail routes.
 
 See `FIRESTORE_RULES.md` for a critical note on Firebase custom claims required before
-Firestore rules will permit any reads/writes.
+Firestore rules will permit any reads/writes, and how `/api/activate-staff` automates that
+step.
 
 ## Folders
 

@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { firestore } from '../firebase';
 import { RestaurantUser, UserRole } from '../types';
-import { createStaffAccount } from '../auth';
+import { createStaffAccount, activateStaff } from '../auth';
 import { updateTeamMember, deleteTeamMember } from '../firestore';
 import { useAuth } from './use-auth';
 
@@ -46,9 +46,17 @@ export function useTeam() {
   );
 
   const updateStaff = useCallback(
-    (uid: string, updates: Partial<Pick<RestaurantUser, 'displayName' | 'role' | 'status'>>) => {
+    async (
+      uid: string,
+      updates: Partial<Pick<RestaurantUser, 'displayName' | 'role' | 'status'>>
+    ): Promise<{ activated: boolean | null }> => {
       if (!user?.restaurantId) throw new Error('Not authenticated');
-      return updateTeamMember(user.restaurantId, uid, updates);
+      await updateTeamMember(user.restaurantId, uid, updates);
+      if (updates.role) {
+        const activated = await activateStaff(uid, user.restaurantId, updates.role);
+        return { activated };
+      }
+      return { activated: null };
     },
     [user?.restaurantId]
   );

@@ -20,7 +20,10 @@ export function TeamTableRow({
   member: RestaurantUser;
   restaurantId: string;
   isSelf: boolean;
-  onUpdate: (uid: string, updates: Partial<Pick<RestaurantUser, 'displayName' | 'role' | 'status'>>) => Promise<void>;
+  onUpdate: (
+    uid: string,
+    updates: Partial<Pick<RestaurantUser, 'displayName' | 'role' | 'status'>>
+  ) => Promise<{ activated: boolean | null }>;
   onDelete: (uid: string) => Promise<void>;
 }) {
   const [editing, setEditing] = useState(false);
@@ -28,7 +31,7 @@ export function TeamTableRow({
   const [role, setRole] = useState<UserRole>(member.role);
   const [status, setStatus] = useState(member.status);
   const [saving, setSaving] = useState(false);
-  const [followUpCommand, setFollowUpCommand] = useState('');
+  const [followUp, setFollowUp] = useState<{ success: boolean; text: string } | null>(null);
 
   const username = emailToUsername(member.email);
   const initials = member.displayName
@@ -41,11 +44,15 @@ export function TeamTableRow({
   const handleSave = async () => {
     setSaving(true);
     try {
-      const roleChanged = role !== member.role;
-      await onUpdate(member.id, { displayName, role, status });
+      const { activated } = await onUpdate(member.id, { displayName, role, status });
       setEditing(false);
-      if (roleChanged) {
-        setFollowUpCommand(`node scripts/set-staff-claims.js ${member.id} ${restaurantId} ${role}`);
+      if (activated === true) {
+        setFollowUp({ success: true, text: 'Role updated and re-activated automatically.' });
+      } else if (activated === false) {
+        setFollowUp({
+          success: false,
+          text: `Automatic activation didn't run — run this manually: node scripts/set-staff-claims.js ${member.id} ${restaurantId} ${role}`,
+        });
       }
     } finally {
       setSaving(false);
@@ -55,7 +62,10 @@ export function TeamTableRow({
   const handleDelete = async () => {
     if (!confirm(`Remove ${member.displayName}? This cannot be undone.`)) return;
     await onDelete(member.id);
-    setFollowUpCommand(`node scripts/deactivate-staff.js ${member.id}`);
+    setFollowUp({
+      success: false,
+      text: `One more step — run this to fully revoke access: node scripts/deactivate-staff.js ${member.id}`,
+    });
   };
 
   if (editing) {
@@ -154,15 +164,12 @@ export function TeamTableRow({
           )}
         </td>
       </tr>
-      {followUpCommand && (
-        <tr className="border-b border-border-subtle bg-status-pending/10">
+      {followUp && (
+        <tr className={`border-b border-border-subtle ${followUp.success ? 'bg-status-ready/10' : 'bg-status-pending/10'}`}>
           <td colSpan={5} className="px-6 py-3">
-            <p className="font-label-sm text-label-sm text-status-pending mb-2">
-              One more step — run this command:
+            <p className={`font-label-sm text-label-sm ${followUp.success ? 'text-status-ready' : 'text-status-pending'}`}>
+              {followUp.text}
             </p>
-            <code className="block bg-surface-container-highest px-3 py-2 rounded text-label-sm select-all">
-              {followUpCommand}
-            </code>
           </td>
         </tr>
       )}

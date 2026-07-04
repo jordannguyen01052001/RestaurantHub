@@ -11,7 +11,14 @@ export function useNotifications() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user?.restaurantId) return;
+    // Firestore rules restrict notification reads to managers/admins — skip subscribing
+    // at all for employees, who would otherwise hit a permission-denied error on every
+    // page load for a feature they can't see anyway (the Topbar bell only renders for
+    // canManage users).
+    if (!user?.restaurantId || (user.role !== 'manager' && user.role !== 'admin')) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     return subscribeToNotifications(
       user.restaurantId,
@@ -21,7 +28,7 @@ export function useNotifications() {
       },
       () => setLoading(false)
     );
-  }, [user?.restaurantId]);
+  }, [user?.restaurantId, user?.role]);
 
   const markRead = useCallback(
     (notificationId: string) => {
