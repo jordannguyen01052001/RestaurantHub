@@ -109,7 +109,14 @@ export async function createTransaction(
     });
   }
 
-  await updateOrderStatus(restaurantId, orderId, 'paid', userId);
+  await updateDoc(doc(firestore, 'restaurants', restaurantId, 'orders', orderId), {
+    status: 'paid',
+    paymentMethod,
+    paidAt: Timestamp.now(),
+    paidBy: userId,
+    updatedAt: Timestamp.now(),
+    updatedBy: userId,
+  });
   return docRef.id;
 }
 
