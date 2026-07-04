@@ -6,12 +6,18 @@ import { cloudinaryEnabled, resizeImage, uploadToCloudinary } from '@/lib/cloudi
 
 const CATEGORIES = ['Rice Dishes', 'Noodle Dishes', 'Soup', 'Appetizers', 'Beverages', 'Desserts'];
 
+function formatPrice(value: number): string {
+  return value === 0 ? '' : value.toLocaleString('vi-VN');
+}
+
 export function DishForm({
   onSubmit,
+  onCancel,
   initialData,
   loading,
 }: {
   onSubmit: (data: { name: string; category: string; price: number; description: string; image: string }) => Promise<void>;
+  onCancel?: () => void;
   initialData?: MenuItem;
   loading?: boolean;
 }) {
@@ -78,11 +84,12 @@ export function DishForm({
       <div>
         <label className="font-label-md text-label-md text-on-surface-variant">Price (đ) *</label>
         <input
-          type="number"
-          value={price}
-          onChange={(e) => setPrice(parseInt(e.target.value) || 0)}
+          type="text"
+          inputMode="numeric"
+          value={formatPrice(price)}
+          onChange={(e) => setPrice(parseInt(e.target.value.replace(/\D/g, ''), 10) || 0)}
+          placeholder="0"
           required
-          min={0}
           className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
         />
       </div>
@@ -132,13 +139,25 @@ export function DishForm({
         )}
       </div>
       {error && <p className="text-error text-label-sm">{error}</p>}
-      <button
-        type="submit"
-        disabled={loading}
-        className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md disabled:opacity-50"
-      >
-        {loading ? 'Saving...' : initialData ? 'Update Dish' : 'Add Dish'}
-      </button>
+      <div className="flex gap-2">
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={loading}
+            className="tap-target flex-1 border border-border-subtle text-on-surface-variant rounded-lg font-label-md text-label-md hover:bg-surface-container-low disabled:opacity-50"
+          >
+            Back
+          </button>
+        )}
+        <button
+          type="submit"
+          disabled={loading}
+          className="tap-target flex-1 bg-primary text-on-primary rounded-lg font-label-md text-label-md disabled:opacity-50"
+        >
+          {loading ? 'Saving...' : initialData ? 'Update Dish' : 'Add Dish'}
+        </button>
+      </div>
     </form>
   );
 }

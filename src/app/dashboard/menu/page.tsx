@@ -76,8 +76,7 @@ export default function MenuPage() {
       {showForm && (
         <div className="bg-surface-card p-gutter-desktop rounded-xl border border-border-subtle">
           <h2 className="font-headline-md text-headline-md mb-4">Add New Dish</h2>
-          <DishForm onSubmit={handleAdd} loading={adding} />
-          <button onClick={() => setShowForm(false)} className="mt-4 text-text-muted text-label-sm">Cancel</button>
+          <DishForm onSubmit={handleAdd} onCancel={() => setShowForm(false)} loading={adding} />
         </div>
       )}
 
