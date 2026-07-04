@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { RestaurantTable } from '../types';
-import { subscribeToTables, createTable } from '../firestore';
+import { subscribeToTables, createTable, updateTableStatus } from '../firestore';
 import { useAuth } from './use-auth';
 
 export function useTables() {
@@ -36,7 +36,15 @@ export function useTables() {
     [user?.restaurantId]
   );
 
+  const setTableStatus = useCallback(
+    (tableId: string, status: RestaurantTable['status']) => {
+      if (!user?.restaurantId) throw new Error('Not authenticated');
+      return updateTableStatus(user.restaurantId, tableId, status);
+    },
+    [user?.restaurantId]
+  );
+
   const occupiedCount = tables.filter((t) => t.status === 'occupied').length;
 
-  return { tables, loading, error, addTable, occupiedCount, totalCount: tables.length };
+  return { tables, loading, error, addTable, setTableStatus, occupiedCount, totalCount: tables.length };
 }

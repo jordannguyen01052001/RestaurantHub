@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Order, OrderStatus } from '@/lib/types';
 import { useOrders } from '@/lib/hooks/use-orders';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
@@ -20,6 +21,7 @@ export function OrderDetail({ order }: { order: Order }) {
   const { canManage } = useRestaurant();
   const [showPayment, setShowPayment] = useState(false);
   const [busy, setBusy] = useState(false);
+  const router = useRouter();
 
   const handleAdvance = async () => {
     const next = NEXT_STATUS[order.status];
@@ -34,6 +36,14 @@ export function OrderDetail({ order }: { order: Order }) {
 
   return (
     <div className="p-gutter-mobile md:p-gutter-desktop space-y-gutter-desktop max-w-2xl">
+      <button
+        onClick={() => router.back()}
+        className="flex items-center gap-1 text-on-surface-variant hover:text-on-surface font-label-md text-label-md"
+      >
+        <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+        Back
+      </button>
+
       <div className="flex justify-between items-start">
         <div>
           <h1 className="font-headline-lg text-headline-lg">{order.tableLabel || 'Takeout Order'}</h1>

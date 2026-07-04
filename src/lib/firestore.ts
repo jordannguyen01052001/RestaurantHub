@@ -1,5 +1,5 @@
 import {
-  collection, query, where, getDocs, addDoc, updateDoc, deleteDoc, doc,
+  collection, query, where, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc,
   onSnapshot, Timestamp, orderBy, limit,
 } from 'firebase/firestore';
 import { firestore } from './firebase';
@@ -180,10 +180,8 @@ export async function createTransaction(
     changeAmount: changeAmount ?? null,
   });
 
-  const order = await getDocs(
-    query(collection(firestore, 'restaurants', restaurantId, 'orders'), where('__name__', '==', orderId))
-  );
-  const tableId = order.docs[0]?.data()?.tableId;
+  const orderSnap = await getDoc(doc(firestore, 'restaurants', restaurantId, 'orders', orderId));
+  const tableId = orderSnap.data()?.tableId;
   if (tableId) {
     await updateDoc(doc(firestore, 'restaurants', restaurantId, 'tables', tableId), {
       status: 'free',
@@ -287,6 +285,20 @@ export async function createTable(
     updatedAt: Timestamp.now(),
   });
   return docRef.id;
+}
+
+// Manual override for staff to fix a table stuck in the wrong state (e.g. a customer left
+// without a formal checkout, or historical data from before a bug in the auto-free logic).
+export async function updateTableStatus(
+  restaurantId: string,
+  tableId: string,
+  status: RestaurantTable['status']
+): Promise<void> {
+  await updateDoc(doc(firestore, 'restaurants', restaurantId, 'tables', tableId), {
+    status,
+    ...(status === 'free' ? { currentOrderId: null } : {}),
+    updatedAt: Timestamp.now(),
+  });
 }
 
 export function subscribeToTables(

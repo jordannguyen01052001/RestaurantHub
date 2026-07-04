@@ -8,7 +8,7 @@ import { AccessDenied } from '@/components/common/access-denied';
 
 export default function TablesPage() {
   const { canManage } = useRestaurant();
-  const { tables, loading, error, addTable } = useTables();
+  const { tables, loading, error, addTable, setTableStatus } = useTables();
   const [label, setLabel] = useState('');
   const [capacity, setCapacity] = useState(4);
   const [adding, setAdding] = useState(false);
@@ -62,7 +62,7 @@ export default function TablesPage() {
         </button>
       </form>
 
-      <TableGrid tables={tables} />
+      <TableGrid tables={tables} onSetStatus={setTableStatus} />
     </div>
   );
 }

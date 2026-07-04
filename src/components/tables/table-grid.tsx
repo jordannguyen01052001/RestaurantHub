@@ -9,10 +9,21 @@ const STATUS_STYLES: Record<RestaurantTable['status'], string> = {
   reserved: 'bg-secondary/10 border-secondary text-secondary',
 };
 
-export function TableGrid({ tables }: { tables: RestaurantTable[] }) {
+export function TableGrid({
+  tables,
+  onSetStatus,
+}: {
+  tables: RestaurantTable[];
+  onSetStatus: (tableId: string, status: RestaurantTable['status']) => Promise<void>;
+}) {
   if (tables.length === 0) {
     return <p className="text-center text-text-muted py-12">No tables configured yet</p>;
   }
+
+  const handleFree = (table: RestaurantTable) => {
+    if (!confirm(`Mark ${table.label} as free? Use this if a customer left without a formal checkout.`)) return;
+    onSetStatus(table.id, 'free');
+  };
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -31,6 +42,14 @@ export function TableGrid({ tables }: { tables: RestaurantTable[] }) {
             >
               View order
             </Link>
+          )}
+          {table.status !== 'free' && (
+            <button
+              onClick={() => handleFree(table)}
+              className="mt-2 block w-full text-label-sm underline text-on-surface-variant"
+            >
+              Free Table
+            </button>
           )}
         </div>
       ))}
