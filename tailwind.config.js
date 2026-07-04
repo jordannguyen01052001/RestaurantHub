@@ -12,6 +12,7 @@ module.exports = {
         'primary-fixed': '#ffdbcf',
         'on-primary': '#ffffff',
         'on-primary-container': '#fffbff',
+        'on-primary-fixed': '#380d00',
         secondary: '#4c56af',
         'secondary-container': '#959efd',
         'on-secondary': '#ffffff',
