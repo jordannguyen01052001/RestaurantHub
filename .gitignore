@@ -3,6 +3,8 @@ node_modules/
 out/
 .env
 .env.local
+serviceAccountKey.json
+*serviceAccountKey*.json
 .DS_Store
 *.log
 *.tsbuildinfo
