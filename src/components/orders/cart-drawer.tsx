@@ -1,0 +1,109 @@
+'use client';
+
+import { useState } from 'react';
+import { OrderItem, RestaurantTable } from '@/lib/types';
+
+export function CartDrawer({
+  items,
+  total,
+  tables,
+  onUpdateQuantity,
+  onRemove,
+  onClose,
+  onSubmit,
+  submitting,
+}: {
+  items: OrderItem[];
+  total: number;
+  tables: RestaurantTable[];
+  onUpdateQuantity: (dishId: string, quantity: number) => void;
+  onRemove: (dishId: string) => void;
+  onClose: () => void;
+  onSubmit: (tableId: string | null, notes: string) => Promise<void>;
+  submitting: boolean;
+}) {
+  const [tableId, setTableId] = useState<string>('');
+  const [notes, setNotes] = useState('');
+  const freeTables = tables.filter((t) => t.status === 'free');
+
+  const handleSubmit = async () => {
+    await onSubmit(tableId || null, notes);
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-end md:items-center justify-center z-50">
+      <div className="bg-surface-card rounded-t-2xl md:rounded-2xl shadow-2xl w-full md:max-w-lg max-h-[85vh] overflow-y-auto">
+        <div className="sticky top-0 bg-surface-card border-b border-border-subtle p-gutter-desktop flex justify-between items-center">
+          <h2 className="font-headline-md text-headline-md">Your Order</h2>
+          <button onClick={onClose} className="text-on-surface-variant text-2xl leading-none">×</button>
+        </div>
+
+        <div className="p-gutter-desktop space-y-stack-default">
+          {items.map((item) => (
+            <div key={item.dishId} className="flex justify-between items-center border-b border-border-subtle pb-3">
+              <div className="flex-1">
+                <p className="font-label-md">{item.dishName}</p>
+                <p className="text-label-sm text-text-muted">{item.unitPrice.toLocaleString()}đ each</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => onUpdateQuantity(item.dishId, item.quantity - 1)}
+                  className="tap-target w-8 h-8 rounded-full border border-border-subtle flex items-center justify-center"
+                >
+                  −
+                </button>
+                <span className="w-6 text-center font-label-md">{item.quantity}</span>
+                <button
+                  onClick={() => onUpdateQuantity(item.dishId, item.quantity + 1)}
+                  className="tap-target w-8 h-8 rounded-full border border-border-subtle flex items-center justify-center"
+                >
+                  +
+                </button>
+                <button onClick={() => onRemove(item.dishId)} className="text-error ml-2">
+                  <span className="material-symbols-outlined text-[20px]">delete</span>
+                </button>
+              </div>
+            </div>
+          ))}
+
+          <div>
+            <label className="font-label-md text-label-md text-on-surface-variant">Table (optional)</label>
+            <select
+              value={tableId}
+              onChange={(e) => setTableId(e.target.value)}
+              className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
+            >
+              <option value="">No table (takeout)</option>
+              {freeTables.map((t) => (
+                <option key={t.id} value={t.id}>{t.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="font-label-md text-label-md text-on-surface-variant">Notes</label>
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={2}
+              className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
+            />
+          </div>
+
+          <div className="flex justify-between font-headline-md pt-2">
+            <span>Total</span>
+            <span>{total.toLocaleString()}đ</span>
+          </div>
+
+          <button
+            onClick={handleSubmit}
+            disabled={submitting || items.length === 0}
+            className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md hover:opacity-90 disabled:opacity-50 transition-opacity"
+          >
+            {submitting ? 'Placing order...' : 'Place Order'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
