@@ -1,0 +1,65 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+
+export function LoginForm() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      router.push('/dashboard');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Login failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-stack-loose w-full max-w-md mx-auto">
+      <div>
+        <label className="font-label-md text-label-md text-on-surface-variant">Email</label>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
+        />
+      </div>
+      <div>
+        <label className="font-label-md text-label-md text-on-surface-variant">Password</label>
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
+        />
+      </div>
+      {error && <p className="text-error text-label-sm">{error}</p>}
+      <button
+        type="submit"
+        disabled={loading}
+        className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md hover:opacity-90 disabled:opacity-50 transition-opacity"
+      >
+        {loading ? 'Logging in...' : 'Login'}
+      </button>
+      <p className="text-center text-body-md text-text-muted">
+        Don&apos;t have an account?{' '}
+        <a href="/signup" className="text-primary font-label-md hover:underline">Sign up</a>
+      </p>
+    </form>
+  );
+}

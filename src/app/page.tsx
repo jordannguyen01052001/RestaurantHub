@@ -1,14 +1,16 @@
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/lib/hooks/use-auth';
+
 export default function Home() {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background text-on-background">
-      <main className="flex flex-col items-center gap-stack-default px-gutter-mobile text-center">
-        <h1 className="text-headline-lg-mobile sm:text-headline-lg text-text-main">
-          RestaurantHub
-        </h1>
-        <p className="text-body-md text-text-muted">
-          Multi-tenant restaurant management platform.
-        </p>
-      </main>
-    </div>
-  );
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading) router.push(user ? '/dashboard' : '/login');
+  }, [user, loading, router]);
+
+  return <div className="flex items-center justify-center h-screen text-text-muted">Loading...</div>;
 }

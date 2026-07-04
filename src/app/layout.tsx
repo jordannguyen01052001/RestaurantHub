@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './../styles/globals.css';
+import { AuthProvider } from '@/lib/hooks/use-auth';
 
 export const metadata: Metadata = {
   title: 'RestaurantHub',
@@ -19,7 +20,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className="bg-background text-on-background font-sans">{children}</body>
+      <body className="bg-background text-on-background font-sans">
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }
