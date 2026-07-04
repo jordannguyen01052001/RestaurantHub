@@ -29,9 +29,9 @@ export function useMenus() {
   }, [user?.restaurantId]);
 
   const addMenu = useCallback(
-    (name: string, category: string, price: number, description?: string) => {
+    (name: string, category: string, price: number, description?: string, image?: string) => {
       if (!user?.restaurantId) throw new Error('Not authenticated');
-      return createMenuItem(user.restaurantId, name, category, price, description);
+      return createMenuItem(user.restaurantId, name, category, price, description, image);
     },
     [user?.restaurantId]
   );

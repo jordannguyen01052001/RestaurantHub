@@ -138,7 +138,8 @@ export async function createMenuItem(
   name: string,
   category: string,
   price: number,
-  description?: string
+  description?: string,
+  image?: string
 ): Promise<string> {
   const docRef = await addDoc(collection(firestore, 'restaurants', restaurantId, 'menus'), {
     restaurantId,
@@ -146,7 +147,7 @@ export async function createMenuItem(
     category,
     description: description || null,
     price,
-    image: null,
+    image: image || null,
     available: true,
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),

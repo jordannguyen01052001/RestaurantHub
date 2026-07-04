@@ -18,10 +18,10 @@ export default function MenuPage() {
     [menus, category]
   );
 
-  const handleAdd = async (data: { name: string; category: string; price: number; description: string }) => {
+  const handleAdd = async (data: { name: string; category: string; price: number; description: string; image: string }) => {
     setAdding(true);
     try {
-      await addMenu(data.name, data.category, data.price, data.description);
+      await addMenu(data.name, data.category, data.price, data.description, data.image);
       setShowForm(false);
     } finally {
       setAdding(false);

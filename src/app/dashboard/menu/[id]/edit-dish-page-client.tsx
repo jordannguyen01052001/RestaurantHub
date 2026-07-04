@@ -14,7 +14,7 @@ export function EditDishPageClient() {
 
   const dish = useMemo(() => menus.find((m) => m.id === dishId), [menus, dishId]);
 
-  const handleUpdate = async (data: { name: string; category: string; price: number; description: string }) => {
+  const handleUpdate = async (data: { name: string; category: string; price: number; description: string; image: string }) => {
     setUpdating(true);
     try {
       await updateMenu(dishId, data);
