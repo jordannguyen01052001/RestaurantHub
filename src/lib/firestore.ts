@@ -1,0 +1,193 @@
+import {
+  collection, query, where, getDocs, addDoc, updateDoc, doc,
+  onSnapshot, Timestamp, orderBy, limit,
+} from 'firebase/firestore';
+import { firestore } from './firebase';
+import { Order, MenuItem, RestaurantTable } from './types';
+
+function toOrder(id: string, data: any): Order {
+  return {
+    id,
+    ...data,
+    createdAt: data.createdAt?.toDate?.() || new Date(),
+    updatedAt: data.updatedAt?.toDate?.() || new Date(),
+    paidAt: data.paidAt?.toDate?.() || null,
+  } as Order;
+}
+
+// --- Orders ---
+
+export async function createOrder(
+  restaurantId: string,
+  userId: string,
+  items: Order['items'],
+  totalAmount: number,
+  tableId: string | null,
+  tableLabel: string | null,
+  notes?: string
+): Promise<string> {
+  const docRef = await addDoc(collection(firestore, 'restaurants', restaurantId, 'orders'), {
+    restaurantId,
+    tableId,
+    tableLabel,
+    createdBy: userId,
+    createdAt: Timestamp.now(),
+    items,
+    status: 'pending',
+    totalAmount,
+    paymentMethod: null,
+    paidAt: null,
+    paidBy: null,
+    notes: notes || null,
+    updatedAt: Timestamp.now(),
+    updatedBy: userId,
+  });
+
+  if (tableId) {
+    await updateDoc(doc(firestore, 'restaurants', restaurantId, 'tables', tableId), {
+      status: 'occupied',
+      currentOrderId: docRef.id,
+      updatedAt: Timestamp.now(),
+    });
+  }
+
+  return docRef.id;
+}
+
+export async function updateOrderStatus(
+  restaurantId: string,
+  orderId: string,
+  status: Order['status'],
+  userId: string
+): Promise<void> {
+  await updateDoc(doc(firestore, 'restaurants', restaurantId, 'orders', orderId), {
+    status,
+    updatedAt: Timestamp.now(),
+    updatedBy: userId,
+  });
+}
+
+export function subscribeToOrders(restaurantId: string, callback: (orders: Order[]) => void): () => void {
+  const q = query(
+    collection(firestore, 'restaurants', restaurantId, 'orders'),
+    orderBy('createdAt', 'desc'),
+    limit(100)
+  );
+  return onSnapshot(q, (snapshot) => {
+    callback(snapshot.docs.map((d) => toOrder(d.id, d.data())));
+  });
+}
+
+export async function createTransaction(
+  restaurantId: string,
+  orderId: string,
+  amount: number,
+  paymentMethod: string,
+  userId: string,
+  changeAmount?: number
+): Promise<string> {
+  const docRef = await addDoc(collection(firestore, 'restaurants', restaurantId, 'transactions'), {
+    restaurantId,
+    orderId,
+    paymentMethod,
+    amount,
+    paidAt: Timestamp.now(),
+    paidBy: userId,
+    status: 'completed',
+    changeAmount: changeAmount ?? null,
+  });
+
+  const order = await getDocs(
+    query(collection(firestore, 'restaurants', restaurantId, 'orders'), where('__name__', '==', orderId))
+  );
+  const tableId = order.docs[0]?.data()?.tableId;
+  if (tableId) {
+    await updateDoc(doc(firestore, 'restaurants', restaurantId, 'tables', tableId), {
+      status: 'free',
+      currentOrderId: null,
+      updatedAt: Timestamp.now(),
+    });
+  }
+
+  await updateOrderStatus(restaurantId, orderId, 'paid', userId);
+  return docRef.id;
+}
+
+// --- Menus ---
+
+export async function createMenuItem(
+  restaurantId: string,
+  name: string,
+  category: string,
+  price: number,
+  description?: string
+): Promise<string> {
+  const docRef = await addDoc(collection(firestore, 'restaurants', restaurantId, 'menus'), {
+    restaurantId,
+    name,
+    category,
+    description: description || null,
+    price,
+    image: null,
+    available: true,
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now(),
+  });
+  return docRef.id;
+}
+
+export function subscribeToMenus(restaurantId: string, callback: (menus: MenuItem[]) => void): () => void {
+  const q = query(collection(firestore, 'restaurants', restaurantId, 'menus'));
+  return onSnapshot(q, (snapshot) => {
+    callback(
+      snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+        createdAt: d.data().createdAt?.toDate?.() || new Date(),
+        updatedAt: d.data().updatedAt?.toDate?.() || new Date(),
+      })) as MenuItem[]
+    );
+  });
+}
+
+export async function updateMenuItem(restaurantId: string, menuId: string, updates: Partial<MenuItem>): Promise<void> {
+  await updateDoc(doc(firestore, 'restaurants', restaurantId, 'menus', menuId), {
+    ...updates,
+    updatedAt: Timestamp.now(),
+  });
+}
+
+// --- Tables ---
+
+export async function createTable(
+  restaurantId: string,
+  label: string,
+  capacity: number,
+  section?: string
+): Promise<string> {
+  const docRef = await addDoc(collection(firestore, 'restaurants', restaurantId, 'tables'), {
+    restaurantId,
+    label,
+    capacity,
+    status: 'free',
+    currentOrderId: null,
+    section: section || null,
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now(),
+  });
+  return docRef.id;
+}
+
+export function subscribeToTables(restaurantId: string, callback: (tables: RestaurantTable[]) => void): () => void {
+  const q = query(collection(firestore, 'restaurants', restaurantId, 'tables'), orderBy('label'));
+  return onSnapshot(q, (snapshot) => {
+    callback(
+      snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+        createdAt: d.data().createdAt?.toDate?.() || new Date(),
+        updatedAt: d.data().updatedAt?.toDate?.() || new Date(),
+      })) as RestaurantTable[]
+    );
+  });
+}
