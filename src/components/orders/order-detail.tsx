@@ -8,12 +8,20 @@ import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { OrderStatusBadge } from './order-status-badge';
 import { PaymentModal } from '@/components/payment/payment-modal';
 
+// Confirming an order skips 'preparing' entirely and jumps straight to 'ready' — staff
+// serve the food and the only remaining step is payment. 'preparing' is kept in the
+// OrderStatus type/styling for any pre-existing data, but new orders never pass through it.
 const NEXT_STATUS: Record<OrderStatus, OrderStatus | null> = {
-  pending: 'preparing',
+  pending: 'ready',
   preparing: 'ready',
-  ready: 'paid',
+  ready: null,
   paid: null,
   cancelled: null,
+};
+
+const ADVANCE_LABEL: Partial<Record<OrderStatus, string>> = {
+  pending: 'Confirm',
+  preparing: 'Mark as ready',
 };
 
 export function OrderDetail({ order }: { order: Order }) {
@@ -83,7 +91,7 @@ export function OrderDetail({ order }: { order: Order }) {
               disabled={busy}
               className="tap-target w-full bg-secondary text-on-secondary rounded-lg font-label-md text-label-md disabled:opacity-50"
             >
-              Mark as {NEXT_STATUS[order.status]}
+              {ADVANCE_LABEL[order.status] || `Mark as ${NEXT_STATUS[order.status]}`}
             </button>
           )}
           {order.status === 'ready' && (
