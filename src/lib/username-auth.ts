@@ -22,3 +22,11 @@ export function resolveLoginIdentifier(input: string): string {
   const trimmed = input.trim();
   return trimmed.includes('@') ? trimmed : usernameToEmail(trimmed);
 }
+
+// Reverses usernameToEmail for display purposes. Returns null for real email addresses
+// (founding admin/owner accounts, which aren't username-based) so the UI can distinguish
+// "username-based staff account" from "real email account".
+export function emailToUsername(email: string): string | null {
+  const suffix = `@${STAFF_EMAIL_DOMAIN}`;
+  return email.endsWith(suffix) ? email.slice(0, -suffix.length) : null;
+}

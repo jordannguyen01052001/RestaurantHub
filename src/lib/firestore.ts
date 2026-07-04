@@ -325,7 +325,7 @@ export function subscribeToTables(
 export async function updateTeamMember(
   restaurantId: string,
   uid: string,
-  updates: Partial<Pick<RestaurantUser, 'displayName' | 'role'>>
+  updates: Partial<Pick<RestaurantUser, 'displayName' | 'role' | 'status'>>
 ): Promise<void> {
   await updateDoc(doc(firestore, 'restaurants', restaurantId, 'users', uid), updates);
 }

@@ -46,7 +46,7 @@ export function useTeam() {
   );
 
   const updateStaff = useCallback(
-    (uid: string, updates: Partial<Pick<RestaurantUser, 'displayName' | 'role'>>) => {
+    (uid: string, updates: Partial<Pick<RestaurantUser, 'displayName' | 'role' | 'status'>>) => {
       if (!user?.restaurantId) throw new Error('Not authenticated');
       return updateTeamMember(user.restaurantId, uid, updates);
     },

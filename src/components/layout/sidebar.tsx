@@ -56,13 +56,22 @@ export function Sidebar() {
         </nav>
         <div className="px-4 mt-auto border-t border-border-subtle pt-4 space-y-1">
           {role === 'admin' && (
-            <Link
-              href="/dashboard/settings"
-              className="flex items-center gap-base px-gutter-desktop py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg"
-            >
-              <span className="material-symbols-outlined">settings</span>
-              <span className="font-label-md text-label-md">Settings</span>
-            </Link>
+            <>
+              <Link
+                href="/dashboard/team"
+                className="flex items-center gap-base px-gutter-desktop py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg"
+              >
+                <span className="material-symbols-outlined">groups</span>
+                <span className="font-label-md text-label-md">Team</span>
+              </Link>
+              <Link
+                href="/dashboard/settings"
+                className="flex items-center gap-base px-gutter-desktop py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg"
+              >
+                <span className="material-symbols-outlined">settings</span>
+                <span className="font-label-md text-label-md">Settings</span>
+              </Link>
+            </>
           )}
           <button
             onClick={handleLogout}
