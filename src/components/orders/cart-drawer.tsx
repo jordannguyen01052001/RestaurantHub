@@ -31,14 +31,14 @@ export function CartDrawer({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-end md:items-center justify-center z-50">
-      <div className="bg-surface-card rounded-t-2xl md:rounded-2xl shadow-2xl w-full md:max-w-lg max-h-[85vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/50 flex items-end md:items-center justify-center z-[60]">
+      <div className="bg-surface-card rounded-t-2xl md:rounded-2xl shadow-2xl w-full md:max-w-lg max-h-[calc(100vh-5rem)] md:max-h-[85vh] overflow-y-auto">
         <div className="sticky top-0 bg-surface-card border-b border-border-subtle p-gutter-desktop flex justify-between items-center">
           <h2 className="font-headline-md text-headline-md">Your Order</h2>
           <button onClick={onClose} className="text-on-surface-variant text-2xl leading-none">×</button>
         </div>
 
-        <div className="p-gutter-desktop space-y-stack-default">
+        <div className="p-gutter-desktop space-y-stack-default pb-8">
           {items.map((item) => (
             <div key={item.dishId} className="flex justify-between items-center border-b border-border-subtle pb-3">
               <div className="flex-1">

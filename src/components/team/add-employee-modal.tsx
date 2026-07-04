@@ -53,7 +53,7 @@ export function AddEmployeeModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[60]">
       <div className="bg-surface-card rounded-xl shadow-2xl max-w-md w-full">
         <div className="p-gutter-desktop border-b border-border-subtle flex justify-between items-center">
           <div>

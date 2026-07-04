@@ -62,8 +62,8 @@ export function Topbar({ title = 'Culinary Central', searchPlaceholder = 'Search
 
             {showNotifications && (
               <>
-                <div className="fixed inset-0 z-40" onClick={() => setShowNotifications(false)} />
-                <div className="absolute right-0 top-full mt-2 w-80 max-h-96 overflow-y-auto bg-surface-card border border-border-subtle rounded-xl shadow-lg z-50">
+                <div className="fixed inset-0 z-[55]" onClick={() => setShowNotifications(false)} />
+                <div className="absolute right-0 top-full mt-2 w-80 max-h-96 overflow-y-auto bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60]">
                   <div className="p-3 border-b border-border-subtle flex justify-between items-center">
                     <span className="font-label-md text-label-md">Notifications</span>
                     {unreadCount > 0 && (
