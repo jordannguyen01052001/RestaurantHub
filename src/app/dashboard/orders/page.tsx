@@ -14,10 +14,10 @@ import { CartDrawer } from '@/components/orders/cart-drawer';
 import { OrderStatusBadge } from '@/components/orders/order-status-badge';
 
 export default function OrdersPage() {
-  const { menus, loading: menusLoading } = useMenus();
+  const { menus, loading: menusLoading, error: menusError } = useMenus();
   const { tables } = useTables();
   const cart = useCart();
-  const { createNewOrder, orders } = useOrders();
+  const { createNewOrder, orders, error: ordersError } = useOrders();
   const router = useRouter();
 
   const [view, setView] = useState<'browse' | 'active'>('browse');
@@ -51,6 +51,13 @@ export default function OrdersPage() {
 
   if (menusLoading) {
     return <div className="text-center py-12 text-text-muted">Loading menu...</div>;
+  }
+  if (menusError || ordersError) {
+    return (
+      <div className="text-center py-12 text-error">
+        Failed to load data: {menusError || ordersError}
+      </div>
+    );
   }
 
   return (

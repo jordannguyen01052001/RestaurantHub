@@ -7,7 +7,7 @@ import { MenuCardGrid } from '@/components/menu/menu-card-grid';
 import { DishForm } from '@/components/menu/dish-form';
 
 export default function MenuPage() {
-  const { menus, loading, addMenu } = useMenus();
+  const { menus, loading, error, addMenu } = useMenus();
   const [category, setCategory] = useState('All Items');
   const [showForm, setShowForm] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -29,6 +29,19 @@ export default function MenuPage() {
   };
 
   if (loading) return <div className="text-center py-12 text-text-muted">Loading menu...</div>;
+  if (error) {
+    return (
+      <div className="text-center py-12 text-error">
+        Failed to load menu: {error}
+        <br />
+        <span className="text-label-sm text-text-muted">
+          This is usually a Firestore permissions issue — check that your account has the
+          correct custom claims (restaurantId/role) set, and that you signed in fresh after
+          they were set.
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className="p-gutter-mobile md:p-gutter-desktop space-y-gutter-desktop pb-24 md:pb-8">

@@ -14,10 +14,18 @@ export function useOrders() {
   useEffect(() => {
     if (!user?.restaurantId) return;
     setLoading(true);
-    return subscribeToOrders(user.restaurantId, (o) => {
-      setOrders(o);
-      setLoading(false);
-    });
+    setError(null);
+    return subscribeToOrders(
+      user.restaurantId,
+      (o) => {
+        setOrders(o);
+        setLoading(false);
+      },
+      (err) => {
+        setError(err.message);
+        setLoading(false);
+      }
+    );
   }, [user?.restaurantId]);
 
   const createNewOrder = useCallback(

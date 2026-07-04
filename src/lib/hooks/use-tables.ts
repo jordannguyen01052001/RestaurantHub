@@ -9,14 +9,23 @@ export function useTables() {
   const { user } = useAuth();
   const [tables, setTables] = useState<RestaurantTable[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user?.restaurantId) return;
     setLoading(true);
-    return subscribeToTables(user.restaurantId, (t) => {
-      setTables(t);
-      setLoading(false);
-    });
+    setError(null);
+    return subscribeToTables(
+      user.restaurantId,
+      (t) => {
+        setTables(t);
+        setLoading(false);
+      },
+      (err) => {
+        setError(err.message);
+        setLoading(false);
+      }
+    );
   }, [user?.restaurantId]);
 
   const addTable = useCallback(
@@ -29,5 +38,5 @@ export function useTables() {
 
   const occupiedCount = tables.filter((t) => t.status === 'occupied').length;
 
-  return { tables, loading, addTable, occupiedCount, totalCount: tables.length };
+  return { tables, loading, error, addTable, occupiedCount, totalCount: tables.length };
 }

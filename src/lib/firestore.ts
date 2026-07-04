@@ -67,15 +67,26 @@ export async function updateOrderStatus(
   });
 }
 
-export function subscribeToOrders(restaurantId: string, callback: (orders: Order[]) => void): () => void {
+export function subscribeToOrders(
+  restaurantId: string,
+  callback: (orders: Order[]) => void,
+  onError?: (error: Error) => void
+): () => void {
   const q = query(
     collection(firestore, 'restaurants', restaurantId, 'orders'),
     orderBy('createdAt', 'desc'),
     limit(100)
   );
-  return onSnapshot(q, (snapshot) => {
-    callback(snapshot.docs.map((d) => toOrder(d.id, d.data())));
-  });
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      callback(snapshot.docs.map((d) => toOrder(d.id, d.data())));
+    },
+    (error) => {
+      console.error('subscribeToOrders failed:', error);
+      onError?.(error);
+    }
+  );
 }
 
 export async function createTransaction(
@@ -143,18 +154,29 @@ export async function createMenuItem(
   return docRef.id;
 }
 
-export function subscribeToMenus(restaurantId: string, callback: (menus: MenuItem[]) => void): () => void {
+export function subscribeToMenus(
+  restaurantId: string,
+  callback: (menus: MenuItem[]) => void,
+  onError?: (error: Error) => void
+): () => void {
   const q = query(collection(firestore, 'restaurants', restaurantId, 'menus'));
-  return onSnapshot(q, (snapshot) => {
-    callback(
-      snapshot.docs.map((d) => ({
-        id: d.id,
-        ...d.data(),
-        createdAt: d.data().createdAt?.toDate?.() || new Date(),
-        updatedAt: d.data().updatedAt?.toDate?.() || new Date(),
-      })) as MenuItem[]
-    );
-  });
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      callback(
+        snapshot.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+          createdAt: d.data().createdAt?.toDate?.() || new Date(),
+          updatedAt: d.data().updatedAt?.toDate?.() || new Date(),
+        })) as MenuItem[]
+      );
+    },
+    (error) => {
+      console.error('subscribeToMenus failed:', error);
+      onError?.(error);
+    }
+  );
 }
 
 export async function updateMenuItem(restaurantId: string, menuId: string, updates: Partial<MenuItem>): Promise<void> {
@@ -185,16 +207,27 @@ export async function createTable(
   return docRef.id;
 }
 
-export function subscribeToTables(restaurantId: string, callback: (tables: RestaurantTable[]) => void): () => void {
+export function subscribeToTables(
+  restaurantId: string,
+  callback: (tables: RestaurantTable[]) => void,
+  onError?: (error: Error) => void
+): () => void {
   const q = query(collection(firestore, 'restaurants', restaurantId, 'tables'), orderBy('label'));
-  return onSnapshot(q, (snapshot) => {
-    callback(
-      snapshot.docs.map((d) => ({
-        id: d.id,
-        ...d.data(),
-        createdAt: d.data().createdAt?.toDate?.() || new Date(),
-        updatedAt: d.data().updatedAt?.toDate?.() || new Date(),
-      })) as RestaurantTable[]
-    );
-  });
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      callback(
+        snapshot.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+          createdAt: d.data().createdAt?.toDate?.() || new Date(),
+          updatedAt: d.data().updatedAt?.toDate?.() || new Date(),
+        })) as RestaurantTable[]
+      );
+    },
+    (error) => {
+      console.error('subscribeToTables failed:', error);
+      onError?.(error);
+    }
+  );
 }

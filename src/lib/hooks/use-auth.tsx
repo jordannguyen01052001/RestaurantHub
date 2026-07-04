@@ -22,7 +22,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: User | null) => {
       try {
         if (firebaseUser) {
-          const idTokenResult = await firebaseUser.getIdTokenResult();
+          const idTokenResult = await firebaseUser.getIdTokenResult(true);
           setUser({
             uid: firebaseUser.uid,
             email: firebaseUser.email || '',

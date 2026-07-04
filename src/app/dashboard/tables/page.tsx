@@ -5,7 +5,7 @@ import { useTables } from '@/lib/hooks/use-tables';
 import { TableGrid } from '@/components/tables/table-grid';
 
 export default function TablesPage() {
-  const { tables, loading, addTable } = useTables();
+  const { tables, loading, error, addTable } = useTables();
   const [label, setLabel] = useState('');
   const [capacity, setCapacity] = useState(4);
   const [adding, setAdding] = useState(false);
@@ -23,6 +23,7 @@ export default function TablesPage() {
   };
 
   if (loading) return <div className="text-center py-12 text-text-muted">Loading tables...</div>;
+  if (error) return <div className="text-center py-12 text-error">Failed to load tables: {error}</div>;
 
   return (
     <div className="p-gutter-mobile md:p-gutter-desktop space-y-gutter-desktop">
