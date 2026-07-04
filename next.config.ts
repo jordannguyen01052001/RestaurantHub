@@ -2,6 +2,13 @@ import path from "path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Firebase Hosting serves a static site from `out/` (see firebase.json).
+  // This app is 100% client-side (Firebase client SDK for auth/Firestore),
+  // so a full static export is compatible — dynamic routes under
+  // dashboard/menu/[id] and dashboard/orders/[id] opt out of build-time
+  // pre-rendering via `generateStaticParams` returning `[]` and are instead
+  // rendered client-side at runtime.
+  output: "export",
   turbopack: {
     root: path.join(__dirname),
   },

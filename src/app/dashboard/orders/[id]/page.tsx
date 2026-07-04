@@ -1,18 +1,16 @@
-'use client';
+import { OrderDetailPageClient } from './order-detail-page-client';
 
-import { useParams } from 'next/navigation';
-import { useMemo } from 'react';
-import { useOrders } from '@/lib/hooks/use-orders';
-import { OrderDetail } from '@/components/orders/order-detail';
+// Static export (output: 'export') requires generateStaticParams to return at
+// least one entry for a dynamic segment, or the build fails. Real order ids
+// are Firestore document ids fetched client-side and are not known at build
+// time, so we pre-render a single placeholder shell; the actual id/content is
+// resolved at runtime via useParams() + the Firestore client SDK in
+// OrderDetailPageClient. See README.md "Deployment" for the known tradeoff
+// this creates for direct/hard-refresh links to a real order id.
+export async function generateStaticParams() {
+  return [{ id: 'placeholder' }];
+}
 
 export default function OrderDetailPage() {
-  const params = useParams();
-  const orderId = params.id as string;
-  const { orders, loading } = useOrders();
-  const order = useMemo(() => orders.find((o) => o.id === orderId), [orders, orderId]);
-
-  if (loading) return <div className="text-center py-12 text-text-muted">Loading order...</div>;
-  if (!order) return <div className="text-center py-12 text-error">Order not found</div>;
-
-  return <OrderDetail order={order} />;
+  return <OrderDetailPageClient />;
 }

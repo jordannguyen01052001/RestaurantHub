@@ -1,37 +1,16 @@
-'use client';
+import { EditDishPageClient } from './edit-dish-page-client';
 
-import { useParams, useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
-import { useMenus } from '@/lib/hooks/use-menus';
-import { DishForm } from '@/components/menu/dish-form';
+// Static export (output: 'export') requires generateStaticParams to return at
+// least one entry for a dynamic segment, or the build fails. Real dish ids are
+// Firestore document ids fetched client-side and are not known at build time,
+// so we pre-render a single placeholder shell; the actual id/content is
+// resolved at runtime via useParams() + the Firestore client SDK in
+// EditDishPageClient. See README.md "Deployment" for the known tradeoff this
+// creates for direct/hard-refresh links to a real dish id.
+export async function generateStaticParams() {
+  return [{ id: 'placeholder' }];
+}
 
 export default function EditDishPage() {
-  const params = useParams();
-  const dishId = params.id as string;
-  const { menus, updateMenu } = useMenus();
-  const router = useRouter();
-  const [updating, setUpdating] = useState(false);
-
-  const dish = useMemo(() => menus.find((m) => m.id === dishId), [menus, dishId]);
-
-  const handleUpdate = async (data: { name: string; category: string; price: number; description: string }) => {
-    setUpdating(true);
-    try {
-      await updateMenu(dishId, data);
-      router.push('/dashboard/menu');
-    } finally {
-      setUpdating(false);
-    }
-  };
-
-  if (!dish) return <div className="text-center py-12 text-error">Dish not found</div>;
-
-  return (
-    <div className="p-gutter-mobile md:p-gutter-desktop max-w-2xl space-y-gutter-desktop">
-      <h1 className="font-headline-lg text-headline-lg">Edit Dish</h1>
-      <div className="bg-surface-card p-gutter-desktop rounded-xl border border-border-subtle">
-        <DishForm initialData={dish} onSubmit={handleUpdate} loading={updating} />
-      </div>
-    </div>
-  );
+  return <EditDishPageClient />;
 }

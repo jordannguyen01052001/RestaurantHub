@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "deploy": "npm run build && firebase deploy",
+    "firebase:rules": "firebase deploy --only firestore:rules"
   },
   "dependencies": {
     "firebase": "^12.15.0",
