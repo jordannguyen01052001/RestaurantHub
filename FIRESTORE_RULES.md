@@ -31,26 +31,20 @@ Cloud Function is not part of this fix.
 
 ### Manual workaround (local development / bootstrapping)
 
-Until the Phase 2 Cloud Function exists, after any user signs up you must manually set their
-custom claims out-of-band using the Firebase Admin SDK — this must run in a trusted server
-environment (a local Node script, a one-off admin script, or Cloud Shell), **never** in the
-client app, since the Admin SDK requires a service account key.
+Until the Phase 2 Cloud Function exists, after any user signs up (or a staff account is
+created) you must manually set their custom claims out-of-band using the Firebase Admin
+SDK — this must run in a trusted server environment (a local Node script, a one-off admin
+script, or Cloud Shell), **never** in the client app, since the Admin SDK requires a service
+account key (`*firebase-adminsdk*.json`, gitignored — see Project Settings → Service accounts
+→ Generate new private key).
 
-```javascript
-// scripts/set-claims.js — run manually with `node scripts/set-claims.js`, not part of the app
-const admin = require('firebase-admin');
-admin.initializeApp({
-  credential: admin.credential.cert(require('./serviceAccountKey.json')),
-});
+- **New restaurant + founding admin** (via the Sign Up page): `node scripts/bootstrap-admin.js
+  <email> <restaurantName> <displayName>` — creates the restaurant + admin user Firestore
+  docs and sets custom claims in one step.
+- **New staff account** (via Settings → Team → Add Staff, username/password only — see
+  `src/lib/username-auth.ts`): the account and its Firestore user doc are already created by
+  the in-app flow; you only need `node scripts/set-staff-claims.js <uid> <restaurantId> <role>`
+  to activate it. The exact command is shown on-screen right after adding the staff member.
 
-async function setClaims(uid, restaurantId, role) {
-  await admin.auth().setCustomUserClaims(uid, { restaurantId, role });
-  console.log(`Set claims for ${uid}: restaurantId=${restaurantId}, role=${role}`);
-}
-
-// Run once per user immediately after they sign up (admin or staff):
-setClaims('uid_from_signup', 'rest_123', 'admin');
-```
-
-After running this, the user must sign out and back in (or force-refresh their ID token) so the
-new claims are reflected in `request.auth.token`.
+After running either script, the user must sign out and back in (or force-refresh their ID
+token) so the new claims are reflected in `request.auth.token`.

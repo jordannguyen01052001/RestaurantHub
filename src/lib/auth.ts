@@ -1,6 +1,8 @@
 import { createUserWithEmailAndPassword, signOut } from 'firebase/auth';
-import { auth, firestore } from './firebase';
+import { auth, firestore, getSecondaryAuth } from './firebase';
 import { setDoc, doc, Timestamp } from 'firebase/firestore';
+import { usernameToEmail } from './username-auth';
+import { UserRole } from './types';
 
 export async function registerUser(
   email: string,
@@ -36,4 +38,43 @@ export async function registerUser(
 
 export async function logoutUser(): Promise<void> {
   await signOut(auth);
+}
+
+// Creates a staff account (username/password, no email) without disturbing the
+// calling admin's own session — uses a second, isolated Firebase app instance so the
+// browser doesn't get signed into the newly created account instead of the admin.
+// The new user's Firestore doc is written via the ADMIN's session (primary `firestore`
+// client, authenticated as the calling admin, permitted by the `users` collection rule).
+// Custom claims (restaurantId/role) are NOT set here — this only works client-side up to
+// the point Firestore rules require Admin SDK access; the admin must run
+// `scripts/set-staff-claims.js` afterward to activate the account (same bootstrap
+// limitation documented in FIRESTORE_RULES.md).
+export async function createStaffAccount(
+  username: string,
+  password: string,
+  displayName: string,
+  role: UserRole,
+  restaurantId: string
+): Promise<{ uid: string }> {
+  const secondaryAuth = getSecondaryAuth();
+  const email = usernameToEmail(username);
+
+  const userCredential = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+  const uid = userCredential.user.uid;
+
+  // Sign the secondary app's session out immediately — we only needed it to mint the
+  // account; nothing else in the app uses this secondary auth instance.
+  await signOut(secondaryAuth);
+
+  await setDoc(doc(firestore, 'restaurants', restaurantId, 'users', uid), {
+    id: uid,
+    restaurantId,
+    email,
+    displayName,
+    role,
+    createdAt: Timestamp.now(),
+    status: 'active',
+  });
+
+  return { uid };
 }
