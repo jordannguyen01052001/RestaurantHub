@@ -2,11 +2,14 @@
 
 import { useState, useMemo } from 'react';
 import { useMenus } from '@/lib/hooks/use-menus';
+import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { MenuTable } from '@/components/menu/menu-table';
 import { MenuCardGrid } from '@/components/menu/menu-card-grid';
 import { DishForm } from '@/components/menu/dish-form';
+import { AccessDenied } from '@/components/common/access-denied';
 
 export default function MenuPage() {
+  const { canManage } = useRestaurant();
   const { menus, loading, error, addMenu } = useMenus();
   const [category, setCategory] = useState('All Items');
   const [showForm, setShowForm] = useState(false);
@@ -28,6 +31,7 @@ export default function MenuPage() {
     }
   };
 
+  if (!canManage) return <AccessDenied message="Menu management is available to managers and admins only." />;
   if (loading) return <div className="text-center py-12 text-text-muted">Loading menu...</div>;
   if (error) {
     return (

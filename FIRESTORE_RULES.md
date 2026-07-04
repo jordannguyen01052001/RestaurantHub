@@ -48,3 +48,19 @@ account key (`*firebase-adminsdk*.json`, gitignored — see Project Settings →
 
 After running either script, the user must sign out and back in (or force-refresh their ID
 token) so the new claims are reflected in `request.auth.token`.
+
+### Editing or removing a staff account
+
+The same token-vs-Firestore-document gap applies in reverse: **deleting or editing a staff
+member's Firestore document in Settings → Team does not, by itself, change what that account
+can actually do** — permissions are still driven entirely by the custom claims already on
+their token, independent of whether the Firestore document exists or what it says.
+
+- **Changing a staff member's role**: updating the Firestore document alone has no effect on
+  their real permissions until you re-run `node scripts/set-staff-claims.js <uid>
+  <restaurantId> <newRole>` (shown on-screen after saving the edit) and the staff member
+  signs in again.
+- **Removing a staff member**: deleting their Firestore document does **not** revoke access —
+  their existing token keeps working under the old claims until you run `node
+  scripts/deactivate-staff.js <uid>` (shown on-screen after deleting), which disables the
+  Firebase Auth account and clears its custom claims.

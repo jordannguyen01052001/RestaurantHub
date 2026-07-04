@@ -5,6 +5,7 @@ import { collection, onSnapshot } from 'firebase/firestore';
 import { firestore } from '../firebase';
 import { RestaurantUser, UserRole } from '../types';
 import { createStaffAccount } from '../auth';
+import { updateTeamMember, deleteTeamMember } from '../firestore';
 import { useAuth } from './use-auth';
 
 export function useTeam() {
@@ -44,5 +45,21 @@ export function useTeam() {
     [user?.restaurantId]
   );
 
-  return { staff, loading, error, addStaff };
+  const updateStaff = useCallback(
+    (uid: string, updates: Partial<Pick<RestaurantUser, 'displayName' | 'role'>>) => {
+      if (!user?.restaurantId) throw new Error('Not authenticated');
+      return updateTeamMember(user.restaurantId, uid, updates);
+    },
+    [user?.restaurantId]
+  );
+
+  const removeStaff = useCallback(
+    (uid: string) => {
+      if (!user?.restaurantId) throw new Error('Not authenticated');
+      return deleteTeamMember(user.restaurantId, uid);
+    },
+    [user?.restaurantId]
+  );
+
+  return { staff, loading, error, addStaff, updateStaff, removeStaff };
 }

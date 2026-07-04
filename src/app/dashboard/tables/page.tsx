@@ -2,9 +2,12 @@
 
 import { useState } from 'react';
 import { useTables } from '@/lib/hooks/use-tables';
+import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { TableGrid } from '@/components/tables/table-grid';
+import { AccessDenied } from '@/components/common/access-denied';
 
 export default function TablesPage() {
+  const { canManage } = useRestaurant();
   const { tables, loading, error, addTable } = useTables();
   const [label, setLabel] = useState('');
   const [capacity, setCapacity] = useState(4);
@@ -22,6 +25,7 @@ export default function TablesPage() {
     }
   };
 
+  if (!canManage) return <AccessDenied message="Table management is available to managers and admins only." />;
   if (loading) return <div className="text-center py-12 text-text-muted">Loading tables...</div>;
   if (error) return <div className="text-center py-12 text-error">Failed to load tables: {error}</div>;
 

@@ -1,13 +1,18 @@
 'use client';
 
 import { useReports } from '@/lib/hooks/use-reports';
+import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { MetricBentoCard } from '@/components/reports/metric-bento-card';
 import { RevenueBarChart } from '@/components/reports/revenue-bar-chart';
 import { PaymentDonutChart } from '@/components/reports/payment-donut-chart';
 import { TransactionTable } from '@/components/reports/transaction-table';
+import { AccessDenied } from '@/components/common/access-denied';
 
 export default function ReportsPage() {
+  const { canManage } = useRestaurant();
   const stats = useReports();
+
+  if (!canManage) return <AccessDenied message="Reports are available to managers and admins only." />;
 
   return (
     <div className="p-gutter-mobile md:p-gutter-desktop space-y-gutter-desktop pb-24 md:pb-8">

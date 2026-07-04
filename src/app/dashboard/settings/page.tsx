@@ -3,12 +3,15 @@
 import { useState } from 'react';
 import { useTeam } from '@/lib/hooks/use-team';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
+import { useAuth } from '@/lib/hooks/use-auth';
 import { UserRole } from '@/lib/types';
 import { isValidUsername } from '@/lib/username-auth';
+import { TeamMemberRow } from '@/components/settings/team-member-row';
 
 export default function SettingsPage() {
   const { canEdit, restaurantId } = useRestaurant();
-  const { staff, loading, error, addStaff } = useTeam();
+  const { user } = useAuth();
+  const { staff, loading, error, addStaff, updateStaff, removeStaff } = useTeam();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -147,15 +150,14 @@ export default function SettingsPage() {
               <p className="text-center py-8 text-text-muted">No staff yet</p>
             ) : (
               staff.map((member) => (
-                <div key={member.id} className="flex justify-between items-center px-6 py-4">
-                  <div>
-                    <p className="font-label-md text-label-md">{member.displayName}</p>
-                    <p className="text-label-sm text-text-muted">{member.email}</p>
-                  </div>
-                  <span className="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant uppercase">
-                    {member.role}
-                  </span>
-                </div>
+                <TeamMemberRow
+                  key={member.id}
+                  member={member}
+                  restaurantId={restaurantId!}
+                  isSelf={member.id === user?.uid}
+                  onUpdate={updateStaff}
+                  onDelete={removeStaff}
+                />
               ))
             )}
           </div>

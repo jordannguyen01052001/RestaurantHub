@@ -1,10 +1,14 @@
 'use client';
 
 import { useMenus } from '@/lib/hooks/use-menus';
+import { useRestaurant } from '@/lib/hooks/use-restaurant';
+import { AccessDenied } from '@/components/common/access-denied';
 
 export default function InventoryPage() {
+  const { canManage } = useRestaurant();
   const { menus, loading } = useMenus();
 
+  if (!canManage) return <AccessDenied message="Inventory is available to managers and admins only." />;
   if (loading) return <div className="text-center py-12 text-text-muted">Loading...</div>;
 
   return (

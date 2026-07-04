@@ -3,7 +3,7 @@ import {
   onSnapshot, Timestamp, orderBy, limit,
 } from 'firebase/firestore';
 import { firestore } from './firebase';
-import { Order, MenuItem, RestaurantTable } from './types';
+import { Order, MenuItem, RestaurantTable, RestaurantUser } from './types';
 
 function toOrder(id: string, data: any): Order {
   return {
@@ -240,4 +240,29 @@ export function subscribeToTables(
       onError?.(error);
     }
   );
+}
+
+// --- Team ---
+
+// Updates a staff member's Firestore profile (displayName and/or role). IMPORTANT: changing
+// `role` here only updates the Firestore document — it does NOT change what that user can
+// actually do, since Firestore security rules read role/restaurantId from the Auth token's
+// CUSTOM CLAIMS, not from this document. A role change only takes effect once
+// `scripts/set-staff-claims.js <uid> <restaurantId> <newRole>` is re-run and the staff member
+// signs in again.
+export async function updateTeamMember(
+  restaurantId: string,
+  uid: string,
+  updates: Partial<Pick<RestaurantUser, 'displayName' | 'role'>>
+): Promise<void> {
+  await updateDoc(doc(firestore, 'restaurants', restaurantId, 'users', uid), updates);
+}
+
+// Deletes the Firestore user document only. IMPORTANT: this does NOT revoke the account's
+// actual access — Firestore rules check the Auth token's custom claims, which persist
+// independently of this document until cleared. Run
+// `node scripts/deactivate-staff.js <uid>` (Admin SDK) afterward to actually disable the
+// account and strip its claims.
+export async function deleteTeamMember(restaurantId: string, uid: string): Promise<void> {
+  await deleteDoc(doc(firestore, 'restaurants', restaurantId, 'users', uid));
 }
