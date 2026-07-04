@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { MenuItem } from '@/lib/types';
+import { cloudinaryEnabled, uploadToCloudinary } from '@/lib/cloudinary';
 
 const CATEGORIES = ['Rice Dishes', 'Noodle Dishes', 'Soup', 'Appetizers', 'Beverages', 'Desserts'];
 
@@ -20,6 +21,8 @@ export function DishForm({
   const [description, setDescription] = useState(initialData?.description || '');
   const [image, setImage] = useState(initialData?.image || '');
   const [error, setError] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,6 +32,23 @@ export function DishForm({
       return;
     }
     await onSubmit({ name, category, price, description, image });
+  };
+
+  const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setUploading(true);
+    setError('');
+    try {
+      const url = await uploadToCloudinary(file);
+      setImage(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -75,14 +95,35 @@ export function DishForm({
         />
       </div>
       <div>
-        <label className="font-label-md text-label-md text-on-surface-variant">Image URL</label>
-        <input
-          type="url"
-          value={image}
-          onChange={(e) => setImage(e.target.value)}
-          placeholder="https://example.com/dish-photo.jpg"
-          className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
-        />
+        <label className="font-label-md text-label-md text-on-surface-variant">Image</label>
+        <div className="mt-1 flex gap-2">
+          <input
+            type="url"
+            value={image}
+            onChange={(e) => setImage(e.target.value)}
+            placeholder="Paste an image URL, or upload a file →"
+            className="flex-1 px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
+          />
+          {cloudinaryEnabled && (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileSelected}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+                className="tap-target px-4 border border-border-subtle rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low disabled:opacity-50 whitespace-nowrap"
+              >
+                {uploading ? 'Uploading...' : 'Upload'}
+              </button>
+            </>
+          )}
+        </div>
         {image && (
           <div className="mt-2 w-24 h-24 rounded-lg overflow-hidden border border-border-subtle bg-surface-container-low">
             <img src={image} alt="Preview" className="w-full h-full object-cover" onError={(e) => (e.currentTarget.style.display = 'none')} />

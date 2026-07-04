@@ -20,6 +20,27 @@ cp .env.example .env.local   # fill in your Firebase project credentials
 npm run dev
 ```
 
+### Optional: dish image uploads via Cloudinary
+
+Dish forms (Menu Management) have an "Image URL" field that works standalone — paste a link
+to any publicly hosted image. Additionally, an "Upload" button appears when Cloudinary is
+configured, letting you upload a file directly from your device (free tier, no backend/API
+secret required):
+
+1. Sign up at [cloudinary.com](https://cloudinary.com) (free tier).
+2. Dashboard → copy your **Cloud Name**.
+3. Settings → Upload → Upload presets → **Add upload preset** → set **Signing Mode** to
+   **Unsigned** → save, and copy the preset name.
+4. Add both to `.env.local`:
+   ```
+   NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=your-cloud-name
+   NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=your-preset-name
+   ```
+5. Restart `npm run dev`. The "Upload" button appears next to the Image URL field; uploading
+   a file fills the URL field with the resulting Cloudinary-hosted image link.
+
+Leave these two vars blank to skip Cloudinary entirely — the URL field still works on its own.
+
 ## Scripts
 
 - `npm run dev` — start the Next.js dev server
