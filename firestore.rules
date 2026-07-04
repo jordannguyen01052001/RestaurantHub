@@ -53,13 +53,17 @@ service cloud.firestore {
 
       match /tables/{tableId} {
         allow read: if request.auth != null && getUserRestaurantId() == restaurantId && isEmployee();
-        allow create, delete: if request.auth != null
+        allow create: if request.auth != null
           && getUserRestaurantId() == restaurantId
           && isManager()
           && request.resource.data.restaurantId == restaurantId;
         allow update: if request.auth != null
           && getUserRestaurantId() == restaurantId
           && isEmployee()
+          && resource.data.restaurantId == restaurantId;
+        allow delete: if request.auth != null
+          && getUserRestaurantId() == restaurantId
+          && isManager()
           && resource.data.restaurantId == restaurantId;
       }
 
@@ -87,10 +91,14 @@ service cloud.firestore {
         allow read: if request.auth != null
           && getUserRestaurantId() == restaurantId
           && (request.auth.uid == userId || isAdmin());
-        allow create, update, delete: if request.auth != null
+        allow create, update: if request.auth != null
           && getUserRestaurantId() == restaurantId
           && isAdmin()
           && request.resource.data.restaurantId == restaurantId;
+        allow delete: if request.auth != null
+          && getUserRestaurantId() == restaurantId
+          && isAdmin()
+          && resource.data.restaurantId == restaurantId;
       }
     }
   }
