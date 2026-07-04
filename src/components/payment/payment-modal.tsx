@@ -1,0 +1,80 @@
+'use client';
+
+import { useState } from 'react';
+import { QRCodeDisplay } from './qr-code-display';
+import { CashPayment } from './cash-payment';
+
+export function PaymentModal({
+  amount,
+  onConfirm,
+  onCancel,
+}: {
+  amount: number;
+  onConfirm: (method: 'qr_code' | 'cash', changeAmount?: number) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const [method, setMethod] = useState<'qr_code' | 'cash' | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const confirm = async (changeAmount?: number) => {
+    setBusy(true);
+    try {
+      await onConfirm(method!, changeAmount);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+      <div className="bg-surface-card rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-surface-card border-b border-border-subtle p-gutter-desktop flex justify-between items-center">
+          <h2 className="font-headline-md text-headline-md">Record Payment</h2>
+          <button onClick={onCancel} disabled={busy} className="text-on-surface-variant text-2xl leading-none">×</button>
+        </div>
+
+        <div className="p-gutter-desktop">
+          {!method && (
+            <div className="grid grid-cols-2 gap-4">
+              <button
+                onClick={() => setMethod('qr_code')}
+                className="p-6 border-2 border-border-subtle rounded-lg hover:border-primary transition-colors"
+              >
+                <p className="text-2xl mb-2">📱</p>
+                <p className="font-label-md">QR Code</p>
+              </button>
+              <button
+                onClick={() => setMethod('cash')}
+                className="p-6 border-2 border-border-subtle rounded-lg hover:border-secondary transition-colors"
+              >
+                <p className="text-2xl mb-2">💵</p>
+                <p className="font-label-md">Cash</p>
+              </button>
+            </div>
+          )}
+
+          {method === 'qr_code' && (
+            <div className="space-y-4">
+              <button onClick={() => setMethod(null)} className="text-primary text-label-sm">← Back</button>
+              <QRCodeDisplay amount={amount} />
+              <button
+                onClick={() => confirm()}
+                disabled={busy}
+                className="tap-target w-full bg-status-ready text-white rounded-lg font-label-md disabled:opacity-50"
+              >
+                {busy ? 'Processing...' : 'Customer Paid'}
+              </button>
+            </div>
+          )}
+
+          {method === 'cash' && (
+            <div className="space-y-4">
+              <button onClick={() => setMethod(null)} className="text-primary text-label-sm">← Back</button>
+              <CashPayment amount={amount} onConfirm={(changeAmount) => confirm(changeAmount)} />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
