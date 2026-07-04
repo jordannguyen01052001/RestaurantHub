@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useMenus } from '@/lib/hooks/use-menus';
 import { useTables } from '@/lib/hooks/use-tables';
 import { useCart } from '@/lib/hooks/use-cart';
@@ -10,17 +11,24 @@ import { CategoryTabs } from '@/components/orders/category-tabs';
 import { MenuBrowseGrid } from '@/components/orders/menu-browse-grid';
 import { CartSummaryBar } from '@/components/orders/cart-summary-bar';
 import { CartDrawer } from '@/components/orders/cart-drawer';
+import { OrderStatusBadge } from '@/components/orders/order-status-badge';
 
 export default function OrdersPage() {
   const { menus, loading: menusLoading } = useMenus();
   const { tables } = useTables();
   const cart = useCart();
-  const { createNewOrder } = useOrders();
+  const { createNewOrder, orders } = useOrders();
   const router = useRouter();
 
+  const [view, setView] = useState<'browse' | 'active'>('browse');
   const [category, setCategory] = useState('All');
   const [cartOpen, setCartOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  const activeOrders = useMemo(
+    () => orders.filter((o) => o.status !== 'paid' && o.status !== 'cancelled'),
+    [orders]
+  );
 
   const categories = useMemo(() => Array.from(new Set(menus.map((m) => m.category))), [menus]);
   const visibleItems = useMemo(
@@ -48,17 +56,62 @@ export default function OrdersPage() {
   return (
     <div className="pb-32">
       <div className="p-gutter-mobile md:p-gutter-desktop">
-        <h1 className="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg mb-4">
-          New Order
-        </h1>
-        <CategoryTabs categories={categories} active={category} onChange={setCategory} />
+        <div className="flex items-center justify-between mb-4">
+          <h1 className="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg">
+            Orders
+          </h1>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setView('browse')}
+              className={`px-4 py-2 rounded-full font-label-md ${view === 'browse' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant'}`}
+            >
+              New Order
+            </button>
+            <button
+              onClick={() => setView('active')}
+              className={`px-4 py-2 rounded-full font-label-md ${view === 'active' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant'}`}
+            >
+              Active ({activeOrders.length})
+            </button>
+          </div>
+        </div>
+        {view === 'browse' && (
+          <CategoryTabs categories={categories} active={category} onChange={setCategory} />
+        )}
       </div>
 
-      <div className="px-gutter-mobile md:px-gutter-desktop">
-        <MenuBrowseGrid items={visibleItems} onAdd={(item) => cart.addItem(item)} />
-      </div>
+      {view === 'browse' && (
+        <div className="px-gutter-mobile md:px-gutter-desktop">
+          <MenuBrowseGrid items={visibleItems} onAdd={(item) => cart.addItem(item)} />
+        </div>
+      )}
 
-      <CartSummaryBar itemCount={cart.itemCount} total={cart.total} onViewCart={() => setCartOpen(true)} />
+      {view === 'active' && (
+        <div className="px-gutter-mobile md:px-gutter-desktop grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {activeOrders.length === 0 ? (
+            <p className="col-span-full text-center text-text-muted py-12">No active orders</p>
+          ) : (
+            activeOrders.map((order) => (
+              <Link key={order.id} href={`/dashboard/orders/${order.id}`}>
+                <div className="bg-surface-card border border-border-subtle rounded-lg p-4 hover:shadow-lg transition">
+                  <div className="flex justify-between items-start mb-2">
+                    <p className="font-label-md">{order.tableLabel || 'Takeout'}</p>
+                    <OrderStatusBadge status={order.status} />
+                  </div>
+                  <p className="text-body-md text-on-surface-variant">
+                    {order.items.reduce((s, i) => s + i.quantity, 0)} items
+                  </p>
+                  <p className="font-headline-md mt-2">{order.totalAmount.toLocaleString()}đ</p>
+                </div>
+              </Link>
+            ))
+          )}
+        </div>
+      )}
+
+      {view === 'browse' && (
+        <CartSummaryBar itemCount={cart.itemCount} total={cart.total} onViewCart={() => setCartOpen(true)} />
+      )}
 
       {cartOpen && (
         <CartDrawer
