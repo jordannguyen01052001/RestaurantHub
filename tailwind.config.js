@@ -19,6 +19,7 @@ module.exports = {
         background: '#f8f9fa',
         'on-background': '#191c1d',
         surface: '#f8f9fa',
+        'surface-bright': '#f8f9fa',
         'surface-card': '#FFFFFF',
         'surface-container-low': '#f3f4f5',
         'surface-container': '#edeeef',
