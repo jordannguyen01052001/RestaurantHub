@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function getUserRestaurantId() {
+      return request.auth.token.restaurantId;
+    }
+
+    function getUserRole() {
+      return request.auth.token.role;
+    }
+
+    function isEmployee() {
+      return getUserRole() in ['employee', 'manager', 'admin'];
+    }
+
+    function isManager() {
+      return getUserRole() in ['manager', 'admin'];
+    }
+
+    function isAdmin() {
+      return getUserRole() == 'admin';
+    }
+
+    match /restaurants/{restaurantId} {
+      allow read: if request.auth != null && getUserRestaurantId() == restaurantId;
+      allow write: if request.auth != null && getUserRestaurantId() == restaurantId && isAdmin();
+
+      match /orders/{orderId} {
+        allow read: if request.auth != null && getUserRestaurantId() == restaurantId && isEmployee();
+        allow create: if request.auth != null
+          && getUserRestaurantId() == restaurantId
+          && isEmployee()
+          && request.resource.data.restaurantId == restaurantId
+          && request.resource.data.createdBy == request.auth.uid;
+        allow update: if request.auth != null
+          && getUserRestaurantId() == restaurantId
+          && isManager()
+          && resource.data.restaurantId == restaurantId;
+      }
+
+      match /menus/{menuId} {
+        allow read: if request.auth != null && getUserRestaurantId() == restaurantId;
+        allow create: if request.auth != null
+          && getUserRestaurantId() == restaurantId
+          && isManager()
+          && request.resource.data.restaurantId == restaurantId;
+        allow update, delete: if request.auth != null
+          && getUserRestaurantId() == restaurantId
+          && isManager()
+          && resource.data.restaurantId == restaurantId;
+      }
+
+      match /tables/{tableId} {
+        allow read: if request.auth != null && getUserRestaurantId() == restaurantId && isEmployee();
+        allow create, delete: if request.auth != null
+          && getUserRestaurantId() == restaurantId
+          && isManager()
+          && request.resource.data.restaurantId == restaurantId;
+        allow update: if request.auth != null
+          && getUserRestaurantId() == restaurantId
+          && isEmployee()
+          && resource.data.restaurantId == restaurantId;
+      }
+
+      match /transactions/{txnId} {
+        allow read: if request.auth != null && getUserRestaurantId() == restaurantId && isManager();
+        allow create: if request.auth != null
+          && getUserRestaurantId() == restaurantId
+          && isManager()
+          && request.resource.data.restaurantId == restaurantId;
+      }
+
+      match /users/{userId} {
+        allow read: if request.auth != null
+          && getUserRestaurantId() == restaurantId
+          && (request.auth.uid == userId || isAdmin());
+        allow create, update, delete: if request.auth != null
+          && getUserRestaurantId() == restaurantId
+          && isAdmin()
+          && request.resource.data.restaurantId == restaurantId;
+      }
+    }
+  }
+}
