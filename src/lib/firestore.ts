@@ -1,5 +1,5 @@
 import {
-  collection, query, where, getDocs, addDoc, updateDoc, doc,
+  collection, query, where, getDocs, addDoc, updateDoc, deleteDoc, doc,
   onSnapshot, Timestamp, orderBy, limit,
 } from 'firebase/firestore';
 import { firestore } from './firebase';
@@ -185,6 +185,15 @@ export async function updateMenuItem(restaurantId: string, menuId: string, updat
     ...updates,
     updatedAt: Timestamp.now(),
   });
+}
+
+// Deletes the Firestore menu document only. Does NOT delete the image from Cloudinary —
+// removing a hosted asset requires a signed Admin API call (needs the API secret, which
+// can't be exposed client-side), so this is a deliberate scope decision: any Cloudinary
+// image stays hosted (orphaned) after its dish is deleted. Acceptable at small scale on
+// Cloudinary's free tier; revisit if a backend (e.g. a Cloud Function) is ever added.
+export async function deleteMenuItem(restaurantId: string, menuId: string): Promise<void> {
+  await deleteDoc(doc(firestore, 'restaurants', restaurantId, 'menus', menuId));
 }
 
 // --- Tables ---

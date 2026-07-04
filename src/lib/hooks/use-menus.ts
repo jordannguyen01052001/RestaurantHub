@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { MenuItem } from '../types';
-import { subscribeToMenus, createMenuItem, updateMenuItem } from '../firestore';
+import { subscribeToMenus, createMenuItem, updateMenuItem, deleteMenuItem } from '../firestore';
 import { useAuth } from './use-auth';
 
 export function useMenus() {
@@ -44,5 +44,13 @@ export function useMenus() {
     [user?.restaurantId]
   );
 
-  return { menus, loading, error, addMenu, updateMenu };
+  const deleteMenu = useCallback(
+    (menuId: string) => {
+      if (!user?.restaurantId) throw new Error('Not authenticated');
+      return deleteMenuItem(user.restaurantId, menuId);
+    },
+    [user?.restaurantId]
+  );
+
+  return { menus, loading, error, addMenu, updateMenu, deleteMenu };
 }

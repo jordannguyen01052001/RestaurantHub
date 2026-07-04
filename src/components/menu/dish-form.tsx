@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { MenuItem } from '@/lib/types';
-import { cloudinaryEnabled, uploadToCloudinary } from '@/lib/cloudinary';
+import { cloudinaryEnabled, resizeImage, uploadToCloudinary } from '@/lib/cloudinary';
 
 const CATEGORIES = ['Rice Dishes', 'Noodle Dishes', 'Soup', 'Appetizers', 'Beverages', 'Desserts'];
 
@@ -42,7 +42,8 @@ export function DishForm({
     setUploading(true);
     setError('');
     try {
-      const url = await uploadToCloudinary(file);
+      const resized = await resizeImage(file);
+      const url = await uploadToCloudinary(resized);
       setImage(url);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed');

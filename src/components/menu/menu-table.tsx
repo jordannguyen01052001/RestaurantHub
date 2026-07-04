@@ -5,7 +5,13 @@ import { MenuItem } from '@/lib/types';
 import { useMenus } from '@/lib/hooks/use-menus';
 
 export function MenuTable({ items }: { items: MenuItem[] }) {
-  const { updateMenu } = useMenus();
+  const { updateMenu, deleteMenu } = useMenus();
+
+  const handleDelete = (item: MenuItem) => {
+    if (confirm(`Delete "${item.name}"? This cannot be undone.`)) {
+      deleteMenu(item.id);
+    }
+  };
 
   return (
     <div className="hidden md:block bg-surface-card border border-border-subtle rounded-xl shadow-sm overflow-hidden">
@@ -56,6 +62,13 @@ export function MenuTable({ items }: { items: MenuItem[] }) {
                 <Link href={`/dashboard/menu/${item.id}`} className="p-2 hover:bg-surface-container-high rounded-full inline-flex text-on-surface-variant">
                   <span className="material-symbols-outlined">edit</span>
                 </Link>
+                <button
+                  onClick={() => handleDelete(item)}
+                  className="p-2 hover:bg-error-container hover:text-error rounded-full inline-flex text-on-surface-variant ml-1"
+                  aria-label={`Delete ${item.name}`}
+                >
+                  <span className="material-symbols-outlined">delete</span>
+                </button>
               </td>
             </tr>
           ))}

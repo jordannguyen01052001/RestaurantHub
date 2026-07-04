@@ -2,8 +2,19 @@
 
 import Link from 'next/link';
 import { MenuItem } from '@/lib/types';
+import { useMenus } from '@/lib/hooks/use-menus';
 
 export function MenuCardGrid({ items }: { items: MenuItem[] }) {
+  const { deleteMenu } = useMenus();
+
+  const handleDelete = (e: React.MouseEvent, item: MenuItem) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (confirm(`Delete "${item.name}"? This cannot be undone.`)) {
+      deleteMenu(item.id);
+    }
+  };
+
   return (
     <div className="md:hidden grid grid-cols-2 gap-stack-default">
       {items.map((item) => (
@@ -14,6 +25,13 @@ export function MenuCardGrid({ items }: { items: MenuItem[] }) {
               <div className="absolute top-2 right-2 bg-background/90 px-2 py-1 rounded text-label-sm font-bold text-primary">
                 {item.price.toLocaleString()}đ
               </div>
+              <button
+                onClick={(e) => handleDelete(e, item)}
+                className="absolute top-2 left-2 w-8 h-8 rounded-full bg-background/90 flex items-center justify-center text-error"
+                aria-label={`Delete ${item.name}`}
+              >
+                <span className="material-symbols-outlined text-[18px]">delete</span>
+              </button>
             </div>
             <div className="p-3">
               <p className="font-label-md text-label-md line-clamp-1">{item.name}</p>
