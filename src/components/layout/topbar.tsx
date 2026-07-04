@@ -1,12 +1,36 @@
 'use client';
 
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/use-auth';
+import { useRestaurant } from '@/lib/hooks/use-restaurant';
+import { useNotifications } from '@/lib/hooks/use-notifications';
+
+function timeAgo(date: Date): string {
+  const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+  if (seconds < 60) return 'just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
 
 export function Topbar({ title = 'Culinary Central', searchPlaceholder = 'Search...' }: {
   title?: string;
   searchPlaceholder?: string;
 }) {
   const { user } = useAuth();
+  const { canManage } = useRestaurant();
+  const { notifications, unreadCount, markRead } = useNotifications();
+  const [showNotifications, setShowNotifications] = useState(false);
+  const router = useRouter();
+
+  const handleNotificationClick = (notificationId: string, orderId: string | null) => {
+    markRead(notificationId);
+    setShowNotifications(false);
+    if (orderId) router.push(`/dashboard/orders/${orderId}`);
+  };
 
   return (
     <header className="flex justify-between items-center w-full h-16 px-gutter-mobile md:px-gutter-desktop sticky top-0 z-40 bg-surface/80 backdrop-blur-md border-b border-border-subtle">
@@ -24,13 +48,52 @@ export function Topbar({ title = 'Culinary Central', searchPlaceholder = 'Search
         </div>
       </div>
       <div className="flex items-center gap-4">
-        <button className="tap-target flex items-center justify-center text-on-surface-variant hover:bg-surface-container rounded-full relative">
-          <span className="material-symbols-outlined">notifications</span>
-          <span className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full"></span>
-        </button>
+        {canManage && (
+          <div className="relative">
+            <button
+              onClick={() => setShowNotifications((v) => !v)}
+              className="tap-target flex items-center justify-center text-on-surface-variant hover:bg-surface-container rounded-full relative"
+            >
+              <span className="material-symbols-outlined">notifications</span>
+              {unreadCount > 0 && (
+                <span className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full"></span>
+              )}
+            </button>
+
+            {showNotifications && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setShowNotifications(false)} />
+                <div className="absolute right-0 top-full mt-2 w-80 max-h-96 overflow-y-auto bg-surface-card border border-border-subtle rounded-xl shadow-lg z-50">
+                  <div className="p-3 border-b border-border-subtle flex justify-between items-center">
+                    <span className="font-label-md text-label-md">Notifications</span>
+                    {unreadCount > 0 && (
+                      <span className="font-label-sm text-label-sm text-primary">{unreadCount} new</span>
+                    )}
+                  </div>
+                  {notifications.length === 0 ? (
+                    <p className="text-center py-8 text-text-muted text-label-sm">No notifications yet</p>
+                  ) : (
+                    notifications.map((n) => (
+                      <button
+                        key={n.id}
+                        onClick={() => handleNotificationClick(n.id, n.orderId)}
+                        className={`w-full text-left px-4 py-3 border-b border-border-subtle last:border-0 hover:bg-surface-container-low transition-colors ${
+                          !n.read ? 'bg-primary-fixed/30' : ''
+                        }`}
+                      >
+                        <p className="text-body-md text-on-surface">{n.message}</p>
+                        <p className="text-label-sm text-text-muted mt-1">{timeAgo(n.createdAt)}</p>
+                      </button>
+                    ))
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        )}
         <div className="flex items-center gap-3 pl-4 border-l border-border-subtle">
           <div className="text-right hidden sm:block">
-            <p className="font-label-md text-label-md text-on-surface">{user?.role === 'admin' ? 'Admin' : 'Manager'}</p>
+            <p className="font-label-md text-label-md text-on-surface capitalize">{user?.role || 'employee'}</p>
             <p className="font-label-sm text-label-sm text-on-surface-variant">{user?.email}</p>
           </div>
           <div className="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary font-bold">

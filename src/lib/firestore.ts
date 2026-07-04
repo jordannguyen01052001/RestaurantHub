@@ -3,7 +3,7 @@ import {
   onSnapshot, Timestamp, orderBy, limit,
 } from 'firebase/firestore';
 import { firestore } from './firebase';
-import { Order, MenuItem, RestaurantTable, RestaurantUser } from './types';
+import { Order, MenuItem, RestaurantTable, RestaurantUser, AppNotification, NotificationType } from './types';
 
 function toOrder(id: string, data: any): Order {
   return {
@@ -13,6 +13,60 @@ function toOrder(id: string, data: any): Order {
     updatedAt: data.updatedAt?.toDate?.() || new Date(),
     paidAt: data.paidAt?.toDate?.() || null,
   } as Order;
+}
+
+// --- Notifications ---
+
+export async function createNotification(
+  restaurantId: string,
+  type: NotificationType,
+  message: string,
+  createdBy: string,
+  orderId: string | null = null
+): Promise<void> {
+  await addDoc(collection(firestore, 'restaurants', restaurantId, 'notifications'), {
+    restaurantId,
+    type,
+    message,
+    orderId,
+    createdAt: Timestamp.now(),
+    createdBy,
+    read: false,
+  });
+}
+
+export function subscribeToNotifications(
+  restaurantId: string,
+  callback: (notifications: AppNotification[]) => void,
+  onError?: (error: Error) => void
+): () => void {
+  const q = query(
+    collection(firestore, 'restaurants', restaurantId, 'notifications'),
+    orderBy('createdAt', 'desc'),
+    limit(50)
+  );
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      callback(
+        snapshot.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+          createdAt: d.data().createdAt?.toDate?.() || new Date(),
+        })) as AppNotification[]
+      );
+    },
+    (error) => {
+      console.error('subscribeToNotifications failed:', error);
+      onError?.(error);
+    }
+  );
+}
+
+export async function markNotificationRead(restaurantId: string, notificationId: string): Promise<void> {
+  await updateDoc(doc(firestore, 'restaurants', restaurantId, 'notifications', notificationId), {
+    read: true,
+  });
 }
 
 // --- Orders ---
@@ -51,6 +105,14 @@ export async function createOrder(
     });
   }
 
+  await createNotification(
+    restaurantId,
+    'new_order',
+    `New order${tableLabel ? ` for ${tableLabel}` : ' (takeout)'} — ${totalAmount.toLocaleString()}đ`,
+    userId,
+    docRef.id
+  );
+
   return docRef.id;
 }
 
@@ -65,6 +127,16 @@ export async function updateOrderStatus(
     updatedAt: Timestamp.now(),
     updatedBy: userId,
   });
+
+  if (status === 'ready') {
+    await createNotification(
+      restaurantId,
+      'order_ready',
+      `Order #${orderId.slice(-6).toUpperCase()} is ready for payment`,
+      userId,
+      orderId
+    );
+  }
 }
 
 export function subscribeToOrders(

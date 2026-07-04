@@ -71,6 +71,18 @@ service cloud.firestore {
           && request.resource.data.restaurantId == restaurantId;
       }
 
+      match /notifications/{notificationId} {
+        allow read: if request.auth != null && getUserRestaurantId() == restaurantId && isManager();
+        allow create: if request.auth != null
+          && getUserRestaurantId() == restaurantId
+          && isEmployee()
+          && request.resource.data.restaurantId == restaurantId;
+        allow update: if request.auth != null
+          && getUserRestaurantId() == restaurantId
+          && isManager()
+          && resource.data.restaurantId == restaurantId;
+      }
+
       match /users/{userId} {
         allow read: if request.auth != null
           && getUserRestaurantId() == restaurantId
