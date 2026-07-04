@@ -1,0 +1,82 @@
+'use client';
+
+import { useState, useMemo } from 'react';
+import { useMenus } from '@/lib/hooks/use-menus';
+import { MenuTable } from '@/components/menu/menu-table';
+import { MenuCardGrid } from '@/components/menu/menu-card-grid';
+import { DishForm } from '@/components/menu/dish-form';
+
+export default function MenuPage() {
+  const { menus, loading, addMenu } = useMenus();
+  const [category, setCategory] = useState('All Items');
+  const [showForm, setShowForm] = useState(false);
+  const [adding, setAdding] = useState(false);
+
+  const categories = useMemo(() => Array.from(new Set(menus.map((m) => m.category))), [menus]);
+  const filtered = useMemo(
+    () => (category === 'All Items' ? menus : menus.filter((m) => m.category === category)),
+    [menus, category]
+  );
+
+  const handleAdd = async (data: { name: string; category: string; price: number; description: string }) => {
+    setAdding(true);
+    try {
+      await addMenu(data.name, data.category, data.price, data.description);
+      setShowForm(false);
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  if (loading) return <div className="text-center py-12 text-text-muted">Loading menu...</div>;
+
+  return (
+    <div className="p-gutter-mobile md:p-gutter-desktop space-y-gutter-desktop pb-24 md:pb-8">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-mobile">
+        <div>
+          <h1 className="font-headline-lg text-headline-lg text-text-main">Menu Management</h1>
+          <p className="font-body-md text-text-muted">Configure and update your restaurant&apos;s digital menu items.</p>
+        </div>
+        <button
+          onClick={() => setShowForm(true)}
+          className="hidden md:flex bg-primary text-on-primary font-label-md px-6 py-3 rounded-lg items-center gap-base"
+        >
+          <span className="material-symbols-outlined">add</span>
+          Add New Dish
+        </button>
+      </header>
+
+      <div className="bg-surface-card border border-border-subtle rounded-xl p-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {['All Items', ...categories].map((cat) => (
+          <button
+            key={cat}
+            onClick={() => setCategory(cat)}
+            className={`whitespace-nowrap px-4 py-2 rounded-full font-label-md ${
+              category === cat ? 'bg-primary-fixed text-on-primary-fixed' : 'bg-surface-container-low text-on-surface-variant'
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {showForm && (
+        <div className="bg-surface-card p-gutter-desktop rounded-xl border border-border-subtle">
+          <h2 className="font-headline-md text-headline-md mb-4">Add New Dish</h2>
+          <DishForm onSubmit={handleAdd} loading={adding} />
+          <button onClick={() => setShowForm(false)} className="mt-4 text-text-muted text-label-sm">Cancel</button>
+        </div>
+      )}
+
+      <MenuTable items={filtered} />
+      <MenuCardGrid items={filtered} />
+
+      <button
+        onClick={() => setShowForm(true)}
+        className="md:hidden fixed bottom-20 right-6 w-14 h-14 rounded-full bg-primary text-on-primary shadow-xl flex items-center justify-center active:scale-90 transition-transform"
+      >
+        <span className="material-symbols-outlined">add</span>
+      </button>
+    </div>
+  );
+}

@@ -1,0 +1,66 @@
+'use client';
+
+import Link from 'next/link';
+import { MenuItem } from '@/lib/types';
+import { useMenus } from '@/lib/hooks/use-menus';
+
+export function MenuTable({ items }: { items: MenuItem[] }) {
+  const { updateMenu } = useMenus();
+
+  return (
+    <div className="hidden md:block bg-surface-card border border-border-subtle rounded-xl shadow-sm overflow-hidden">
+      <table className="w-full text-left border-collapse">
+        <thead>
+          <tr className="bg-surface-container-low border-b border-border-subtle">
+            <th className="px-6 py-4 font-label-md text-text-muted">Item Details</th>
+            <th className="px-6 py-4 font-label-md text-text-muted">Category</th>
+            <th className="px-6 py-4 font-label-md text-text-muted">Price</th>
+            <th className="px-6 py-4 font-label-md text-text-muted text-center">Status</th>
+            <th className="px-6 py-4 font-label-md text-text-muted text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border-subtle">
+          {items.map((item) => (
+            <tr key={item.id} className={`hover:bg-surface-container-low transition-colors ${!item.available ? 'opacity-70' : ''}`}>
+              <td className="px-6 py-4">
+                <div className="flex items-center gap-4">
+                  <div className={`w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-low ${!item.available ? 'grayscale' : ''}`}>
+                    {item.image && <img src={item.image} alt={item.name} className="w-full h-full object-cover" />}
+                  </div>
+                  <div>
+                    <p className="font-label-md text-text-main">{item.name}</p>
+                    <p className="font-label-sm text-text-muted truncate max-w-[200px]">{item.description}</p>
+                  </div>
+                </div>
+              </td>
+              <td className="px-6 py-4">
+                <span className="bg-surface-container-highest px-3 py-1 rounded-full font-label-sm text-on-surface-variant">
+                  {item.category}
+                </span>
+              </td>
+              <td className="px-6 py-4 font-label-md text-text-main">{item.price.toLocaleString()}đ</td>
+              <td className="px-6 py-4">
+                <div className="flex justify-center">
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={item.available}
+                      onChange={(e) => updateMenu(item.id, { available: e.target.checked })}
+                      className="sr-only peer"
+                    />
+                    <div className="w-11 h-6 bg-surface-container-highest rounded-full peer-checked:bg-primary transition-colors relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                  </label>
+                </div>
+              </td>
+              <td className="px-6 py-4 text-right">
+                <Link href={`/dashboard/menu/${item.id}`} className="p-2 hover:bg-surface-container-high rounded-full inline-flex text-on-surface-variant">
+                  <span className="material-symbols-outlined">edit</span>
+                </Link>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
