@@ -5,6 +5,7 @@ out/
 .env.local
 serviceAccountKey.json
 *serviceAccountKey*.json
+*firebase-adminsdk*.json
 .DS_Store
 *.log
 *.tsbuildinfo
