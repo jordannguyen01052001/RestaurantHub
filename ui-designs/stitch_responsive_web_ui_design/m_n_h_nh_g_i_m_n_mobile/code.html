@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>RestaurantHub - Order Creation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-tab-indicator {
+            view-transition-name: active-tab;
+        }
+        /* Custom scrollbar for category tabs */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Tap target optimization */
+        .tap-target {
+            min-height: 48px;
+            min-width: 48px;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-primary-fixed": "#380d00",
+                      "tertiary-container": "#0072e4",
+                      "on-surface-variant": "#5a4138",
+                      "on-secondary-container": "#27308a",
+                      "inverse-primary": "#ffb59a",
+                      "surface-tint": "#a83900",
+                      "on-secondary-fixed": "#000767",
+                      "status-paid": "#1A237E",
+                      "status-ready": "#4CAF50",
+                      "on-tertiary-container": "#fefcff",
+                      "surface-variant": "#e1e3e4",
+                      "tertiary-fixed-dim": "#abc7ff",
+                      "border-subtle": "#E0E0E0",
+                      "on-secondary": "#ffffff",
+                      "on-secondary-fixed-variant": "#343d96",
+                      "tertiary": "#005ab7",
+                      "on-primary-container": "#fffbff",
+                      "text-muted": "#616161",
+                      "on-tertiary-fixed-variant": "#00458f",
+                      "outline": "#8f7066",
+                      "on-error-container": "#93000a",
+                      "surface-container-highest": "#e1e3e4",
+                      "secondary-fixed": "#e0e0ff",
+                      "outline-variant": "#e3bfb2",
+                      "surface-container-lowest": "#ffffff",
+                      "on-surface": "#191c1d",
+                      "text-main": "#1C1C1C",
+                      "surface-card": "#FFFFFF",
+                      "background": "#f8f9fa",
+                      "on-primary": "#ffffff",
+                      "surface-container-high": "#e7e8e9",
+                      "secondary": "#4c56af",
+                      "primary": "#a43700",
+                      "on-tertiary": "#ffffff",
+                      "status-preparing": "#03A9F4",
+                      "primary-container": "#cd4700",
+                      "status-pending": "#FFB300",
+                      "primary-fixed": "#ffdbcf",
+                      "surface-container": "#edeeef",
+                      "on-tertiary-fixed": "#001b3f",
+                      "on-background": "#191c1d",
+                      "inverse-on-surface": "#f0f1f2",
+                      "on-primary-fixed-variant": "#802a00",
+                      "surface-bright": "#f8f9fa",
+                      "error": "#ba1a1a",
+                      "tertiary-fixed": "#d7e2ff",
+                      "surface": "#f8f9fa",
+                      "inverse-surface": "#2e3132",
+                      "secondary-fixed-dim": "#bdc2ff",
+                      "secondary-container": "#959efd",
+                      "surface-dim": "#d9dadb",
+                      "surface-container-low": "#f3f4f5",
+                      "error-container": "#ffdad6",
+                      "primary-fixed-dim": "#ffb59a",
+                      "on-error": "#ffffff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "base": "8px",
+                      "tap-target": "48px",
+                      "gutter-mobile": "16px",
+                      "stack-tight": "4px",
+                      "stack-default": "12px",
+                      "gutter-desktop": "24px",
+                      "margin-edge": "24px",
+                      "stack-loose": "20px"
+              },
+              "fontFamily": {
+                      "body-lg": ["Inter"],
+                      "label-md": ["Inter"],
+                      "label-sm": ["Inter"],
+                      "headline-lg": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "metric-xl": ["Inter"],
+                      "body-md": ["Inter"],
+                      "headline-lg-mobile": ["Inter"],
+                      "display-lg": ["Inter"]
+              },
+              "fontSize": {
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                      "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "metric-xl": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md overflow-x-hidden">
+<!-- Top Navigation Bar -->
+<header class="bg-surface sticky top-0 z-40 border-b border-border-subtle flex justify-between items-center w-full h-16 px-gutter-mobile md:px-gutter-desktop">
+<div class="flex items-center gap-base">
+<span class="font-headline-md text-headline-md font-bold text-primary">Culinary Central</span>
+</div>
+<!-- Desktop Search Bar (On Left per JSON) -->
+<div class="hidden md:flex flex-1 max-w-md mx-gutter-desktop">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container rounded-lg border-none focus:ring-2 focus:ring-primary text-label-md" placeholder="Search menu items..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-stack-default">
+<button class="tap-target flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<div class="flex items-center gap-base">
+<span class="hidden md:block font-label-md text-on-surface-variant">Manager</span>
+<div class="w-8 h-8 rounded-full overflow-hidden bg-surface-container-highest">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a restaurant manager wearing a clean white chef's coat, set against a blurred background of a modern upscale restaurant interior. The lighting is warm and inviting, highlighting a friendly yet professional expression. The aesthetic matches a high-end culinary environment with soft bokeh and vibrant orange accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_mWdbul2GeVd-nOG8B3NiaDgRFcExOQj9B9KFI4L4CotOXwHjt62blyPDVuqmuC2-2Cuxflib_5a_9OBR7w05ia6NlrTYvDELoaispAkcX2SwCCrsnT015hxFf8nQTqneHbBwgXknY9JwsJYtr64K7q-eDVCBPO0QgW3pox8hgXlySsZ_PdFHbz_RWSbtwuynPdFPKgDwa6ihJs5nXe6u0fl3sqzVQEk28qh7A-ZqYZvd7dWw9jeN"/>
+</div>
+</div>
+</div>
+</header>
+<main class="pb-32">
+<!-- Mobile Search & Category Bar -->
+<div class="md:hidden p-gutter-mobile space-y-4">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full pl-10 pr-4 py-3 bg-surface-card rounded-xl border border-border-subtle focus:ring-2 focus:ring-primary text-label-md shadow-sm" placeholder="Search menu..." type="text"/>
+</div>
+</div>
+<!-- Category Tabs -->
+<div class="sticky top-16 z-30 bg-background/80 backdrop-blur-md py-stack-tight px-gutter-mobile md:px-gutter-desktop">
+<div class="flex gap-stack-default overflow-x-auto no-scrollbar py-2">
+<button class="category-tab whitespace-nowrap px-6 py-2 rounded-full bg-primary text-on-primary font-label-md transition-all active:scale-95" onclick="switchCategory('All')">All</button>
+<button class="category-tab whitespace-nowrap px-6 py-2 rounded-full bg-surface-card text-on-surface-variant border border-border-subtle font-label-md transition-all active:scale-95" onclick="switchCategory('Rice')">Rice</button>
+<button class="category-tab whitespace-nowrap px-6 py-2 rounded-full bg-surface-card text-on-surface-variant border border-border-subtle font-label-md transition-all active:scale-95" onclick="switchCategory('Noodles')">Noodles</button>
+<button class="category-tab whitespace-nowrap px-6 py-2 rounded-full bg-surface-card text-on-surface-variant border border-border-subtle font-label-md transition-all active:scale-95" onclick="switchCategory('Drinks')">Drinks</button>
+<button class="category-tab whitespace-nowrap px-6 py-2 rounded-full bg-surface-card text-on-surface-variant border border-border-subtle font-label-md transition-all active:scale-95" onclick="switchCategory('Appetizers')">Appetizers</button>
+</div>
+</div>
+<!-- Menu Grid -->
+<div class="px-gutter-mobile md:px-gutter-desktop mt-4">
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-stack-default md:gap-gutter-desktop">
+<!-- Menu Item 1 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle overflow-hidden flex flex-col group transition-all hover:shadow-lg">
+<div class="h-32 md:h-40 overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A gourmet bowl of premium Japanese fried rice topped with a perfectly cooked sunny-side-up egg and vibrant green scallions. The steam is visible against a dark wooden table backdrop. The lighting is focused and warm, making the food look highly appetizing and fresh. High-contrast culinary photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAU9sYEjvXWJPPhEJB03aOTPACMnPJWln0fGKN9w_GfLOlst9QDz2V7iFJDjfi15c1mMSWB-Z4HXE0K9Kw7fvH2Qq-QBB7PEKmzvJGMNAdTtR7LuINHkGCOoSjicmM27Pu2R4ECFMTwodoZb-R400wV6k_rT75aePcvuA1NMJS5RdDSw6hGS4w_kpqirvihBNEn2qHn-efdGq6bIoezUnuo-mmQ_4BQrDUcJJflyLnhWCJLvfq7zu1p"/>
+<div class="absolute top-2 right-2 bg-background/90 backdrop-blur-sm px-2 py-1 rounded text-label-sm font-bold text-primary">$12.50</div>
+</div>
+<div class="p-3 flex flex-col flex-1">
+<h3 class="font-label-md text-on-surface line-clamp-1">Special Fried Rice</h3>
+<p class="text-label-sm text-on-surface-variant mt-1 line-clamp-2">Wok-tossed with seasonal veggies and signature sauce.</p>
+<button class="mt-auto w-full tap-target bg-primary text-on-primary rounded-lg font-label-md flex items-center justify-center gap-2 active:scale-95 transition-transform mt-3" onclick="addToCart('Special Fried Rice', 12.50)">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+<!-- Menu Item 2 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle overflow-hidden flex flex-col group transition-all hover:shadow-lg">
+<div class="h-32 md:h-40 overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A close-up shot of steaming hot spicy Ramen noodles in a rich, creamy tonkotsu broth. Garnished with bamboo shoots, nori seaweed, and a soft-boiled marinated egg. Deep red chili oil swirls in the broth. The atmosphere is cozy and artisan-focused, shot in a high-key modern kitchen style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8IVpaNu-bU6B1iE7JAAZhzLSJjQBFXgGP-jqyeb-W4DrLfxCUIcHGp_lH5wuTNEhtlTsy1UHkKGKfK8gsR6V0IsOKL8qoJzBiy-13liNvy0-dgilbPDLjpkTNooYQjcHZfIRxhBv8YDBACTZEGlrmO47hNA9N7YO0nvKcIdlGJkr491g3tKLIR1MoxjD8d5129T65S1Mu1Dj_lcYIRoCvgAGfqM08uuWfzNw42pFJawq1BmoUw3QE"/>
+<div class="absolute top-2 right-2 bg-background/90 backdrop-blur-sm px-2 py-1 rounded text-label-sm font-bold text-primary">$14.00</div>
+</div>
+<div class="p-3 flex flex-col flex-1">
+<h3 class="font-label-md text-on-surface line-clamp-1">Spicy Tonkotsu Ramen</h3>
+<p class="text-label-sm text-on-surface-variant mt-1 line-clamp-2">Handmade noodles in 12-hour pork bone broth.</p>
+<button class="mt-auto w-full tap-target bg-primary text-on-primary rounded-lg font-label-md flex items-center justify-center gap-2 active:scale-95 transition-transform mt-3" onclick="addToCart('Spicy Tonkotsu', 14.00)">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+<!-- Menu Item 3 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle overflow-hidden flex flex-col group transition-all hover:shadow-lg">
+<div class="h-32 md:h-40 overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A refreshing iced Thai milk tea in a tall glass, showing beautiful swirling layers of bright orange tea and creamy white condensed milk. Topped with a sprig of mint. The glass has condensation on the outside, conveying a sense of cold, crisp freshness. Minimalist white background with warm sunlight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAFCu_iZ7ME6VBnGeuMdQyc2-ATdo0xK1gHn9FX7yrXfWaUvFBfdz_1XYpIMnpPkLW_syb4qiJp8ye6KUBKHUC46j6R3Q3xrnh-MudJBlaxQgr-zYC6vWp4NzFuzSijup3y2LRPQIcZlbGiz6UZkC-ENffL5L8z46F-vhyUzJMXjt4uAvjI7d5JYFi09GXxHnDwAwANi9_XWPxJ4BPQBg5xxbxxa45kLc1UQ4JSrccl4W7I3atnaps"/>
+<div class="absolute top-2 right-2 bg-background/90 backdrop-blur-sm px-2 py-1 rounded text-label-sm font-bold text-primary">$4.50</div>
+</div>
+<div class="p-3 flex flex-col flex-1">
+<h3 class="font-label-md text-on-surface line-clamp-1">Thai Milk Tea</h3>
+<p class="text-label-sm text-on-surface-variant mt-1 line-clamp-2">Traditional brewing method with evaporated milk.</p>
+<button class="mt-auto w-full tap-target bg-primary text-on-primary rounded-lg font-label-md flex items-center justify-center gap-2 active:scale-95 transition-transform mt-3" onclick="addToCart('Thai Milk Tea', 4.50)">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+<!-- Menu Item 4 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle overflow-hidden flex flex-col group transition-all hover:shadow-lg">
+<div class="h-32 md:h-40 overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A plate of golden-brown crispy spring rolls sliced diagonally, revealing a colorful vegetable filling. Served with a small bowl of sweet chili dipping sauce. Garnished with fresh cilantro. The lighting is crisp and sharp, highlighting the crunchy texture of the pastry. Professional food styling." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHg6JRAUvf_n1LK1qr65ma2pVSQ7PXdUhfuy-_yB_kPi4SYZcyCCuUzn8VsywSmT5CNiGYoel587JMiSQifmP9HjreDm_HEKqZTbdSPV5dp7aIkovBF8RLDd3queYBUStIm5evbUcNNayVMl7V48rPP47vjSlr4gkuoig4R5idAuARSzZdhLAo_sR-7IfkAedN46X_wgDWB3Wr0nc0ZH1bQb7DczybdUU4zBT84hAPQJR4Evh3Hmjs"/>
+<div class="absolute top-2 right-2 bg-background/90 backdrop-blur-sm px-2 py-1 rounded text-label-sm font-bold text-primary">$6.00</div>
+</div>
+<div class="p-3 flex flex-col flex-1">
+<h3 class="font-label-md text-on-surface line-clamp-1">Crispy Spring Rolls</h3>
+<p class="text-label-sm text-on-surface-variant mt-1 line-clamp-2">Three house-made rolls with sweet chili dip.</p>
+<button class="mt-auto w-full tap-target bg-primary text-on-primary rounded-lg font-label-md flex items-center justify-center gap-2 active:scale-95 transition-transform mt-3" onclick="addToCart('Spring Rolls', 6.00)">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+<!-- Menu Item 5 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle overflow-hidden flex flex-col group transition-all hover:shadow-lg">
+<div class="h-32 md:h-40 overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Stir-fry Pad Thai noodles with large succulent prawns, crushed peanuts, and lime wedges. The noodles are coated in a glossy tamarind sauce. Served on a vibrant turquoise ceramic plate. Shot with a shallow depth of field to emphasize the fresh ingredients and vibrant colors. Vibrant and energetic lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDhnSI5uUW4Us-0HZvFK0gk4eQyB3wFCFlms-jrtcDNu59PcTWd66npBUqaafTKEn4a_nRMdnroIBgWB5iO2hbxVIKFk4sdRldBPUEdLIqJgsBJcSfjbcgUAswAUgVWs8F3mvD_gPlxtaYgEWyGMpJmkWVrq_c5Ae8Qrd5GycJwBkXsODA9el7c9wRG4x4OlpQn_DpMAV5n3c7NVabDML-la--2zqG4zkwtAYyEm9wvXBIsdxmtJnE"/>
+<div class="absolute top-2 right-2 bg-background/90 backdrop-blur-sm px-2 py-1 rounded text-label-sm font-bold text-primary">$15.50</div>
+</div>
+<div class="p-3 flex flex-col flex-1">
+<h3 class="font-label-md text-on-surface line-clamp-1">Prawn Pad Thai</h3>
+<p class="text-label-sm text-on-surface-variant mt-1 line-clamp-2">Authentic street-style tamarind glaze and peanuts.</p>
+<button class="mt-auto w-full tap-target bg-primary text-on-primary rounded-lg font-label-md flex items-center justify-center gap-2 active:scale-95 transition-transform mt-3" onclick="addToCart('Prawn Pad Thai', 15.50)">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Cart Floating Action Component (Bottom Center Mobile / Fixed Desktop Right) -->
+<div class="fixed bottom-20 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-lg z-50 transition-all transform translate-y-32" id="cart-summary">
+<div class="bg-secondary text-on-secondary p-4 rounded-2xl shadow-2xl flex justify-between items-center backdrop-blur-lg">
+<div class="flex flex-col">
+<span class="font-label-sm opacity-80 uppercase tracking-wider" id="cart-item-count">2 Items Selected</span>
+<span class="font-headline-md" id="cart-total">$26.50</span>
+</div>
+<button class="bg-on-secondary text-secondary px-8 py-3 rounded-xl font-bold flex items-center gap-2 active:scale-95 transition-transform">
+<span>View Cart</span>
+<span class="material-symbols-outlined">shopping_cart_checkout</span>
+</button>
+</div>
+</div>
+<!-- Bottom Navigation Bar (Mobile Only per JSON rule) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-16 px-2 pb-safe bg-surface/90 backdrop-blur-md border-t border-border-subtle md:hidden">
+<button class="flex flex-col items-center justify-center text-on-surface-variant transition-all active:scale-95">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-sm-mobile text-[10px]">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center text-primary font-bold transition-all active:scale-95">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="font-label-sm-mobile text-[10px]">Orders</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant transition-all active:scale-95">
+<span class="material-symbols-outlined" data-icon="restaurant_menu">restaurant_menu</span>
+<span class="font-label-sm-mobile text-[10px]">Menu</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant transition-all active:scale-95">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-label-sm-mobile text-[10px]">Stock</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant transition-all active:scale-95">
+<span class="material-symbols-outlined" data-icon="assessment">assessment</span>
+<span class="font-label-sm-mobile text-[10px]">Stats</span>
+</button>
+</nav>
+<!-- Side Navigation Bar (Desktop Only per JSON rule) -->
+<aside class="fixed left-0 top-0 h-screen w-64 hidden md:flex flex-col bg-surface border-r border-border-subtle py-gutter-desktop z-50">
+<div class="px-gutter-desktop mb-8">
+<span class="font-headline-md text-headline-md font-bold text-primary">RestaurantHub</span>
+<p class="text-label-sm text-on-surface-variant">Admin Portal</p>
+</div>
+<nav class="flex-1 px-4 space-y-2">
+<a class="flex items-center gap-base px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-base px-4 py-3 bg-primary-container text-on-primary-container rounded-lg font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span>Orders</span>
+</a>
+<a class="flex items-center gap-base px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="restaurant_menu">restaurant_menu</span>
+<span>Menu</span>
+</a>
+<a class="flex items-center gap-base px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span>Inventory</span>
+</a>
+<a class="flex items-center gap-base px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="assessment">assessment</span>
+<span>Reports</span>
+</a>
+</nav>
+<div class="px-4 mt-auto border-t border-border-subtle pt-4 space-y-2">
+<a class="flex items-center gap-base px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-base px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span>Logout</span>
+</a>
+</div>
+</aside>
+<script>
+        let cart = [];
+        let total = 0;
+
+        function addToCart(item, price) {
+            cart.push({item, price});
+            total += price;
+            updateCartUI();
+            
+            // Subtle button animation
+            event.currentTarget.classList.add('scale-95');
+            setTimeout(() => {
+                event.currentTarget.classList.remove('scale-95');
+            }, 150);
+        }
+
+        function updateCartUI() {
+            const summary = document.getElementById('cart-summary');
+            const countText = document.getElementById('cart-item-count');
+            const totalText = document.getElementById('cart-total');
+
+            if (cart.length > 0) {
+                summary.classList.remove('translate-y-32');
+                summary.classList.add('translate-y-0');
+                countText.textContent = `${cart.length} Item${cart.length > 1 ? 's' : ''} Selected`;
+                totalText.textContent = `$${total.toFixed(2)}`;
+            } else {
+                summary.classList.add('translate-y-32');
+                summary.classList.remove('translate-y-0');
+            }
+        }
+
+        function switchCategory(category) {
+            const tabs = document.querySelectorAll('.category-tab');
+            tabs.forEach(tab => {
+                if (tab.textContent === category) {
+                    tab.classList.remove('bg-surface-card', 'text-on-surface-variant', 'border-border-subtle');
+                    tab.classList.add('bg-primary', 'text-on-primary');
+                } else {
+                    tab.classList.add('bg-surface-card', 'text-on-surface-variant', 'border-border-subtle');
+                    tab.classList.remove('bg-primary', 'text-on-primary');
+                }
+            });
+        }
+    </script>
+</body></html>

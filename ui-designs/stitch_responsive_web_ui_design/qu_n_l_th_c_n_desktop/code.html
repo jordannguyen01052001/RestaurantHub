@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Menu Management | RestaurantHub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#380d00",
+                        "tertiary-container": "#0072e4",
+                        "on-surface-variant": "#5a4138",
+                        "on-secondary-container": "#27308a",
+                        "inverse-primary": "#ffb59a",
+                        "surface-tint": "#a83900",
+                        "on-secondary-fixed": "#000767",
+                        "status-paid": "#1A237E",
+                        "status-ready": "#4CAF50",
+                        "on-tertiary-container": "#fefcff",
+                        "surface-variant": "#e1e3e4",
+                        "tertiary-fixed-dim": "#abc7ff",
+                        "border-subtle": "#E0E0E0",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed-variant": "#343d96",
+                        "tertiary": "#005ab7",
+                        "on-primary-container": "#fffbff",
+                        "text-muted": "#616161",
+                        "on-tertiary-fixed-variant": "#00458f",
+                        "outline": "#8f7066",
+                        "on-error-container": "#93000a",
+                        "surface-container-highest": "#e1e3e4",
+                        "secondary-fixed": "#e0e0ff",
+                        "outline-variant": "#e3bfb2",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#191c1d",
+                        "text-main": "#1C1C1C",
+                        "surface-card": "#FFFFFF",
+                        "background": "#f8f9fa",
+                        "on-primary": "#ffffff",
+                        "surface-container-high": "#e7e8e9",
+                        "secondary": "#4c56af",
+                        "primary": "#a43700",
+                        "on-tertiary": "#ffffff",
+                        "status-preparing": "#03A9F4",
+                        "primary-container": "#cd4700",
+                        "status-pending": "#FFB300",
+                        "primary-fixed": "#ffdbcf",
+                        "surface-container": "#edeeef",
+                        "on-tertiary-fixed": "#001b3f",
+                        "on-background": "#191c1d",
+                        "inverse-on-surface": "#f0f1f2",
+                        "on-primary-fixed-variant": "#802a00",
+                        "surface-bright": "#f8f9fa",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed": "#d7e2ff",
+                        "surface": "#f8f9fa",
+                        "inverse-surface": "#2e3132",
+                        "secondary-fixed-dim": "#bdc2ff",
+                        "secondary-container": "#959efd",
+                        "surface-dim": "#d9dadb",
+                        "surface-container-low": "#f3f4f5",
+                        "error-container": "#ffdad6",
+                        "primary-fixed-dim": "#ffb59a",
+                        "on-error": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "base": "8px",
+                        "tap-target": "48px",
+                        "gutter-mobile": "16px",
+                        "stack-tight": "4px",
+                        "stack-default": "12px",
+                        "gutter-desktop": "24px",
+                        "margin-edge": "24px",
+                        "stack-loose": "20px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "label-md": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "metric-xl": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "display-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "metric-xl": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .toggle-switch:checked + .toggle-slider {
+            background-color: #a43700;
+        }
+        .toggle-switch:checked + .toggle-slider:before {
+            transform: translateX(1.25rem);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #E0E0E0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary-fixed">
+<!-- TopNavBar -->
+<nav class="flex justify-between items-center w-full h-16 px-gutter-mobile md:px-gutter-desktop sticky top-0 z-40 bg-surface border-b border-border-subtle">
+<div class="flex items-center gap-base">
+<span class="font-headline-md text-headline-md font-bold text-primary">Culinary Central</span>
+</div>
+<div class="hidden md:flex flex-1 max-w-md mx-8">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg py-2 pl-10 pr-4 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="Search menu items..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-gutter-mobile">
+<button class="p-2 rounded-full hover:bg-surface-container-high transition-colors relative">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full"></span>
+</button>
+<div class="flex items-center gap-base">
+<span class="hidden md:block font-label-md text-on-surface-variant">Manager</span>
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center">
+<img class="w-full h-full rounded-full object-cover" data-alt="A professional headshot of a restaurant manager with a friendly expression, captured in a clean, brightly lit modern office setting. The style is crisp and professional, using a minimalist color palette with soft neutral backgrounds and sharp focus on the subject to represent reliability and operational precision." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlA7OwNc5fPILrBSlEpAzzkr7hR12VP4ww9I5c2ll4NI-hCKaDaRpRen8PTKngzJJ5sDbkUCaxRRhn3B0z3qhTA4jRMVOefM_24DFjQ-pKLSFHJZRvRjA_3MlDoL6iea_qVeMXqho1XOP9Ahhi1Qgf8GWhOzhVmIMtHW8rOUsH-Q33IYpC4K3zJBdw_PXIPsRV5gK3P8RqglxqfIBJK7WuwZZzzp_NCAo5tPtPycbt1Z_pksPze__0"/>
+</div>
+</div>
+</div>
+</nav>
+<!-- Sidebar & Main Content Wrapper -->
+<div class="flex">
+<!-- SideNavBar (Desktop Only) -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-4rem)] w-64 hidden md:flex flex-col border-r border-border-subtle bg-surface py-gutter-desktop">
+<div class="flex flex-col gap-1 px-4 mb-auto">
+<a class="flex items-center gap-base px-gutter-desktop py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-base px-gutter-desktop py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-md text-label-md">Orders</span>
+</a>
+<a class="flex items-center gap-base px-gutter-desktop py-3 bg-primary-container text-on-primary-container rounded-lg" href="#">
+<span class="material-symbols-outlined">restaurant_menu</span>
+<span class="font-label-md text-label-md">Menu</span>
+</a>
+<a class="flex items-center gap-base px-gutter-desktop py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-label-md text-label-md">Inventory</span>
+</a>
+<a class="flex items-center gap-base px-gutter-desktop py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined">assessment</span>
+<span class="font-label-md text-label-md">Reports</span>
+</a>
+</div>
+<div class="px-4 flex flex-col gap-1 border-t border-border-subtle pt-4">
+<a class="flex items-center gap-base px-gutter-desktop py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+<a class="flex items-center gap-base px-gutter-desktop py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-label-md text-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 md:ml-64 p-gutter-mobile md:p-gutter-desktop min-h-[calc(100vh-4rem)] bg-background">
+<!-- Header Section -->
+<header class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-mobile mb-gutter-desktop">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-text-main">Menu Management</h1>
+<p class="font-body-md text-text-muted">Configure and update your restaurant's digital menu items.</p>
+</div>
+<button class="bg-primary text-on-primary font-label-md px-6 py-3 rounded-lg flex items-center justify-center gap-base shadow-md hover:opacity-90 active:scale-95 transition-all">
+<span class="material-symbols-outlined">add</span>
+                    Add New Dish
+                </button>
+</header>
+<!-- Filters & Controls -->
+<section class="bg-surface-card border border-border-subtle rounded-xl p-4 mb-gutter-desktop shadow-sm flex flex-col md:flex-row items-center gap-4">
+<div class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 w-full md:w-auto custom-scrollbar">
+<button class="whitespace-nowrap px-4 py-2 rounded-full bg-primary-fixed text-on-primary-fixed font-label-md">All Items</button>
+<button class="whitespace-nowrap px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md">Main Course</button>
+<button class="whitespace-nowrap px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md">Appetizers</button>
+<button class="whitespace-nowrap px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md">Desserts</button>
+<button class="whitespace-nowrap px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md">Beverages</button>
+</div>
+<div class="flex items-center gap-3 ml-auto">
+<div class="flex border border-border-subtle rounded-lg overflow-hidden">
+<button class="p-2 bg-surface-container-high text-primary"><span class="material-symbols-outlined">view_list</span></button>
+<button class="p-2 bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high"><span class="material-symbols-outlined">grid_view</span></button>
+</div>
+<button class="flex items-center gap-1 px-3 py-2 border border-border-subtle rounded-lg text-on-surface-variant font-label-md hover:bg-surface-container-low">
+<span class="material-symbols-outlined text-[20px]">filter_list</span>
+                        More Filters
+                    </button>
+</div>
+</section>
+<!-- Menu Items List -->
+<div class="bg-surface-card border border-border-subtle rounded-xl shadow-sm overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-border-subtle">
+<th class="px-6 py-4 font-label-md text-text-muted">Item Details</th>
+<th class="px-6 py-4 font-label-md text-text-muted hidden md:table-cell">Category</th>
+<th class="px-6 py-4 font-label-md text-text-muted">Price</th>
+<th class="px-6 py-4 font-label-md text-text-muted text-center">Status</th>
+<th class="px-6 py-4 font-label-md text-text-muted text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border-subtle">
+<!-- Item 1 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A gourmet close-up of a flame-grilled wagyu beef burger topped with melting aged cheddar, caramelized onions, and crisp lettuce. The burger is presented on a minimalist white ceramic plate under soft, warm directional lighting that highlights the textures of the brioche bun and juicy meat. The aesthetic is clean, appetizing, and modern." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYUwZPurRnwmV_Fn1okGJu6OUEsmapI6yVMQe4HpFZ9KdAqmfpsb-HAbtK8FpGqWvqIKxY0InPyrV4B8hKCDcaL0-uTKb-iDajdoCRUtSBwqxicd1ep9mJB7sUNEjsOq1umjaw7zwrytPODyk6SPmzzDdJHu1k5FX0haCgWQjBOqrreMbyu8ANf_esYTaGH9BIiLJyadEVtomeiNi7hp7567khYCdngJpBqzEGecJutrhe_69Oav21"/>
+</div>
+<div>
+<p class="font-label-md text-text-main">Truffle Wagyu Burger</p>
+<p class="font-label-sm text-text-muted truncate max-w-[200px]">Premium wagyu with black truffle aioli...</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 hidden md:table-cell">
+<span class="bg-surface-container-highest px-3 py-1 rounded-full font-label-sm text-on-surface-variant">Main Course</span>
+</td>
+<td class="px-6 py-4 font-label-md text-text-main">$24.50</td>
+<td class="px-6 py-4">
+<div class="flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only toggle-switch" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full toggle-slider before:content-[''] before:absolute before:top-0.5 before:left-[2px] before:bg-white before:border-gray-300 before:border before:rounded-full before:h-5 before:w-5 before:transition-all"></div>
+</label>
+</div>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="p-2 hover:bg-surface-container-high rounded-full text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined">edit</span>
+</button>
+<button class="p-2 hover:bg-error-container hover:text-error rounded-full text-on-surface-variant transition-colors ml-1">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</td>
+</tr>
+<!-- Item 2 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A vibrant and colorful Mediterranean Salmon Salad featuring pan-seared salmon fillet over a bed of fresh greens, cherry tomatoes, and kalamata olives. The lighting is bright and natural, suggesting a high-end lunch setting. The composition uses clean lines and a palette of fresh greens, oranges, and purples to emphasize health and quality." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYV1WbLoyrLtd-y12ZAwQPXyA1pm-im0O22X-1YhcbbHWZJpf5TwZCRshTbUHzz20TRa2ffyBWyQVaZWwoP091NKaJ42NhmiDbJXQl68o3Vs1ceJRkVKeXH7Sr2ajbHoaCE7e5avEPJpb-cTtOc0O1oHNp1zYqsMil_U4SMG0CipJ7-YxIoqRE_MEBf1L8OmDoh0v8BmVBlkM35qUia4IY9mHZg5Xy-f3B2DKnrmDL4DJ8NgbjMcxQ"/>
+</div>
+<div>
+<p class="font-label-md text-text-main">Salmon Citrus Salad</p>
+<p class="font-label-sm text-text-muted truncate max-w-[200px]">Fresh Atlantic salmon with zesty dressing...</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 hidden md:table-cell">
+<span class="bg-surface-container-highest px-3 py-1 rounded-full font-label-sm text-on-surface-variant">Salads</span>
+</td>
+<td class="px-6 py-4 font-label-md text-text-main">$18.90</td>
+<td class="px-6 py-4">
+<div class="flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only toggle-switch" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full toggle-slider before:content-[''] before:absolute before:top-0.5 before:left-[2px] before:bg-white before:border-gray-300 before:border before:rounded-full before:h-5 before:w-5 before:transition-all"></div>
+</label>
+</div>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="p-2 hover:bg-surface-container-high rounded-full text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined">edit</span>
+</button>
+<button class="p-2 hover:bg-error-container hover:text-error rounded-full text-on-surface-variant transition-colors ml-1">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</td>
+</tr>
+<!-- Item 3 (Out of stock) -->
+<tr class="hover:bg-surface-container-low transition-colors group opacity-70">
+<td class="px-6 py-4">
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 grayscale">
+<img class="w-full h-full object-cover" data-alt="A decadent dark chocolate lava cake with a molten center, served with a scoop of vanilla bean gelato on a slate platter. The shot is moody and high-contrast, highlighting the rich brown of the chocolate and the creamy white of the gelato. Minimalist garnish of fresh mint adds a pop of color to the otherwise monochrome dessert scene." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYA3X0mk6dWYTyaSDGAELATYCQ__8HBv-93m5oVGLEaK5AAKxR_AqKX7-tTZmG4J4bjn_RCGAvo3eWhTEEvZm2JphgUzvthTEsvOyVy4v5EzqPdKEMKyAPaS13XEl46LEeIMVBJCDutR6Lyd4QHFcxDvSwly2YFwpGu65g5JsSwj-lpAWqJ_6dzKBk3P3VkkTzpfPDQemDuNCHQG8sOEYoz7lvvGvmB1CT5d95ClY_mvPV01TexfAE"/>
+</div>
+<div>
+<p class="font-label-md text-text-main">Lava Molten Cake</p>
+<p class="font-label-sm text-text-muted truncate max-w-[200px]">Rich cacao with vanilla gelato...</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 hidden md:table-cell">
+<span class="bg-surface-container-highest px-3 py-1 rounded-full font-label-sm text-on-surface-variant">Desserts</span>
+</td>
+<td class="px-6 py-4 font-label-md text-text-main">$12.00</td>
+<td class="px-6 py-4">
+<div class="flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only toggle-switch" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full toggle-slider before:content-[''] before:absolute before:top-0.5 before:left-[2px] before:bg-white before:border-gray-300 before:border before:rounded-full before:h-5 before:w-5 before:transition-all"></div>
+</label>
+</div>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="p-2 hover:bg-surface-container-high rounded-full text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined">edit</span>
+</button>
+<button class="p-2 hover:bg-error-container hover:text-error rounded-full text-on-surface-variant transition-colors ml-1">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</td>
+</tr>
+<!-- Item 4 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Artisanal sourdough bruschetta topped with heirloom tomatoes, fresh basil, and a drizzle of aged balsamic glaze. The lighting is crisp and overhead, making the tomatoes look vibrant and glossy. The image reflects high culinary standards and precision in preparation, set against a clean marble surface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgwYKwCkJ3QAyN82FacSLRewjk3LvRN7QGR4RV4wNDkDyA5bZpb1qCG3tU7TMus_I4FB844hNGjRU5Vha3yWIdqUVf0GBKCPuDqNJa8hJItnfPxD-oplbK1vc7qLk5DInGhIsqOj-O4QkWxZoaip3sC4WJpIQZXU2mMNFZO82GslmCZAfE9MeBIJ2Ls5LyulQY9L2Yr7PPtRQDRetuqQ6dTHCGGSCv1hrfBShq0vXqi85yr2iF2KnP"/>
+</div>
+<div>
+<p class="font-label-md text-text-main">Classic Bruschetta</p>
+<p class="font-label-sm text-text-muted truncate max-w-[200px]">Heirloom tomatoes &amp; aged balsamic...</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 hidden md:table-cell">
+<span class="bg-surface-container-highest px-3 py-1 rounded-full font-label-sm text-on-surface-variant">Appetizers</span>
+</td>
+<td class="px-6 py-4 font-label-md text-text-main">$14.00</td>
+<td class="px-6 py-4">
+<div class="flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only toggle-switch" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full toggle-slider before:content-[''] before:absolute before:top-0.5 before:left-[2px] before:bg-white before:border-gray-300 before:border before:rounded-full before:h-5 before:w-5 before:transition-all"></div>
+</label>
+</div>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="p-2 hover:bg-surface-container-high rounded-full text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined">edit</span>
+</button>
+<button class="p-2 hover:bg-error-container hover:text-error rounded-full text-on-surface-variant transition-colors ml-1">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="px-6 py-4 bg-surface-container-low border-t border-border-subtle flex justify-between items-center">
+<p class="font-label-sm text-text-muted">Showing 4 of 48 items</p>
+<div class="flex gap-2">
+<button class="p-2 border border-border-subtle rounded-lg hover:bg-surface-container-high disabled:opacity-50" disabled=""><span class="material-symbols-outlined">chevron_left</span></button>
+<button class="p-2 border border-border-subtle rounded-lg hover:bg-surface-container-high"><span class="material-symbols-outlined">chevron_right</span></button>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-16 px-2 pb-safe bg-surface border-t border-border-subtle backdrop-blur-md md:hidden shadow-lg">
+<button class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container transition-all">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container transition-all">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-sm text-label-sm">Orders</span>
+</button>
+<button class="flex flex-col items-center justify-center text-primary font-bold scale-95 transition-all">
+<span class="material-symbols-outlined">restaurant_menu</span>
+<span class="font-label-sm text-label-sm">Menu</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container transition-all">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-label-sm text-label-sm">Stock</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container transition-all">
+<span class="material-symbols-outlined">assessment</span>
+<span class="font-label-sm text-label-sm">Stats</span>
+</button>
+</nav>
+<!-- Floating Action Button (Mobile Only, contextual for adding item) -->
+<button class="fixed bottom-20 right-6 md:hidden w-14 h-14 rounded-full bg-primary text-on-primary shadow-xl flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined">add</span>
+</button>
+<script>
+        // Simple Interaction logic for demo
+        document.querySelectorAll('.toggle-switch').forEach(toggle => {
+            toggle.addEventListener('change', function() {
+                const row = this.closest('tr');
+                if (this.checked) {
+                    row.classList.remove('opacity-70');
+                    row.querySelector('.grayscale')?.classList.remove('grayscale');
+                } else {
+                    row.classList.add('opacity-70');
+                    row.querySelector('img').classList.add('grayscale');
+                }
+            });
+        });
+
+        // Search Bar Focus Effect
+        const searchInput = document.querySelector('input[type="text"]');
+        searchInput?.addEventListener('focus', () => {
+            searchInput.parentElement.classList.add('ring-2', 'ring-primary');
+        });
+        searchInput?.addEventListener('blur', () => {
+            searchInput.parentElement.classList.remove('ring-2', 'ring-primary');
+        });
+    </script>
+</body></html>
