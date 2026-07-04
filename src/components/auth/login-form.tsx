@@ -1,17 +1,31 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { resolveLoginIdentifier } from '@/lib/username-auth';
+import { useAuth } from '@/lib/hooks/use-auth';
 
 export function LoginForm() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const router = useRouter();
+  const { user } = useAuth();
+
+  // Navigate only once useAuth's context has actually caught up with the new session
+  // (its onAuthStateChanged handler + forced token refresh are async and can take a
+  // couple hundred ms) — pushing to /dashboard immediately after signIn resolves races
+  // ProtectedRoute, which reads the still-stale (pre-login) `user`/`loading` state and
+  // bounces straight back to /login before the context updates.
+  useEffect(() => {
+    if (submitted && user) {
+      router.push('/dashboard');
+    }
+  }, [submitted, user, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,10 +33,9 @@ export function LoginForm() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, resolveLoginIdentifier(identifier), password);
-      router.push('/dashboard');
+      setSubmitted(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
-    } finally {
       setLoading(false);
     }
   };

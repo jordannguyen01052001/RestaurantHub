@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { registerUser } from '@/lib/auth';
+import { useAuth } from '@/lib/hooks/use-auth';
 
 export function SignUpForm() {
   const [email, setEmail] = useState('');
@@ -11,7 +12,18 @@ export function SignUpForm() {
   const [restaurantName, setRestaurantName] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const router = useRouter();
+  const { user } = useAuth();
+
+  // Same race fix as LoginForm: wait for useAuth's context to actually reflect the new
+  // session before navigating, rather than pushing immediately after registerUser
+  // resolves (which would race ProtectedRoute's stale-context check).
+  useEffect(() => {
+    if (submitted && user) {
+      router.push('/dashboard');
+    }
+  }, [submitted, user, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,10 +31,9 @@ export function SignUpForm() {
     setLoading(true);
     try {
       await registerUser(email, password, displayName, restaurantName);
-      router.push('/dashboard');
+      setSubmitted(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign up failed');
-    } finally {
       setLoading(false);
     }
   };
