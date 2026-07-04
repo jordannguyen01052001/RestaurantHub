@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { firestore } from '../firebase';
 import { RestaurantUser, UserRole } from '../types';
-import { createStaffAccount, activateStaff } from '../auth';
+import { createStaffAccount, activateStaff, deleteStaffAccount } from '../auth';
 import { updateTeamMember, deleteTeamMember } from '../firestore';
 import { useAuth } from './use-auth';
 
@@ -62,9 +62,18 @@ export function useTeam() {
   );
 
   const removeStaff = useCallback(
-    (uid: string) => {
+    async (uid: string): Promise<{ fullyDeleted: boolean }> => {
       if (!user?.restaurantId) throw new Error('Not authenticated');
-      return deleteTeamMember(user.restaurantId, uid);
+      // Try the server-side path first: deletes both the Firestore doc AND the Firebase
+      // Auth account via the Admin SDK - a genuine permanent removal.
+      const fullyDeleted = await deleteStaffAccount(uid, user.restaurantId);
+      if (!fullyDeleted) {
+        // Fall back to a client-side Firestore-only delete (old behavior) - the Auth
+        // account still exists and must be deactivated manually (see the UI's follow-up
+        // command).
+        await deleteTeamMember(user.restaurantId, uid);
+      }
+      return { fullyDeleted };
     },
     [user?.restaurantId]
   );

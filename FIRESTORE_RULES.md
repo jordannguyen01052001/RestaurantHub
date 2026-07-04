@@ -50,11 +50,14 @@ platform-operator-onboarded restaurants (per the design spec), not self-serve si
   run manually.
 - **Changing a staff member's role**: same automatic-with-fallback behavior — editing a
   member's role in Team re-calls the API route with the new role.
-- **Removing a staff member**: deleting a Firestore document does **not** revoke access on its
-  own — the account's existing token keeps working under its old claims until explicitly
-  cleared. This path is **not yet automated** (no `/api/deactivate-staff` route exists) — the
-  UI always shows `node scripts/deactivate-staff.js <uid>` to run manually, which disables the
-  Firebase Auth account and clears its custom claims.
+- **Removing a staff member**: automated by `src/app/api/delete-staff/route.ts`, called right
+  after the admin confirms removal in Team. Unlike a client-side Firestore delete (which never
+  revoked the account's actual access, since claims live on the token independently of the
+  document), this route uses the Admin SDK to delete BOTH the Firestore document AND the
+  Firebase Auth account outright — a genuine permanent removal, not just a deactivation. If
+  the route is unreachable, the UI falls back to a Firestore-only delete client-side and shows
+  `node scripts/deactivate-staff.js <uid>` to run manually (disables the Auth account and
+  clears its claims, without fully deleting it).
 
 After any claims change (automated or manual), the affected user must sign out and back in
 (or force-refresh their ID token) for `request.auth.token` to reflect the new claims.

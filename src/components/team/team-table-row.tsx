@@ -24,7 +24,7 @@ export function TeamTableRow({
     uid: string,
     updates: Partial<Pick<RestaurantUser, 'displayName' | 'role' | 'status'>>
   ) => Promise<{ activated: boolean | null }>;
-  onDelete: (uid: string) => Promise<void>;
+  onDelete: (member: RestaurantUser) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [displayName, setDisplayName] = useState(member.displayName);
@@ -59,13 +59,9 @@ export function TeamTableRow({
     }
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!confirm(`Remove ${member.displayName}? This cannot be undone.`)) return;
-    await onDelete(member.id);
-    setFollowUp({
-      success: false,
-      text: `One more step — run this to fully revoke access: node scripts/deactivate-staff.js ${member.id}`,
-    });
+    onDelete(member);
   };
 
   if (editing) {

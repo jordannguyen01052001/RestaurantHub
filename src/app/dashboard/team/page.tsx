@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { useTeam } from '@/lib/hooks/use-team';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { useAuth } from '@/lib/hooks/use-auth';
+import { RestaurantUser } from '@/lib/types';
 import { AccessDenied } from '@/components/common/access-denied';
 import { TeamStatCard } from '@/components/team/team-stat-card';
 import { TeamTableRow } from '@/components/team/team-table-row';
@@ -17,6 +18,13 @@ export default function TeamPage() {
   const { staff, loading, error, addStaff, updateStaff, removeStaff } = useTeam();
   const [showAddModal, setShowAddModal] = useState(false);
   const [page, setPage] = useState(0);
+  const [deleteResult, setDeleteResult] = useState<{ name: string; fullyDeleted: boolean; uid: string } | null>(null);
+
+  const handleDeleteMember = async (member: RestaurantUser) => {
+    setDeleteResult(null);
+    const { fullyDeleted } = await removeStaff(member.id);
+    setDeleteResult({ name: member.displayName, fullyDeleted, uid: member.id });
+  };
 
   const totalStaff = staff.length;
   const totalAdmins = useMemo(() => staff.filter((s) => s.role === 'admin').length, [staff]);
@@ -58,6 +66,41 @@ export default function TeamPage() {
         </button>
       </header>
 
+      {deleteResult && (
+        <div
+          className={`p-4 rounded-lg border flex justify-between items-start gap-4 ${
+            deleteResult.fullyDeleted
+              ? 'bg-status-ready/10 border-status-ready/30'
+              : 'bg-status-pending/10 border-status-pending/30'
+          }`}
+        >
+          <div>
+            {deleteResult.fullyDeleted ? (
+              <p className="font-label-sm text-label-sm text-status-ready">
+                {deleteResult.name} was fully removed — their Firebase account and all
+                access were deleted.
+              </p>
+            ) : (
+              <>
+                <p className="font-label-sm text-label-sm text-status-pending mb-2">
+                  {deleteResult.name}&apos;s data was removed, but automatic deactivation
+                  didn&apos;t run. Run this to fully revoke access:
+                </p>
+                <code className="block bg-surface-container-highest px-3 py-2 rounded text-label-sm select-all">
+                  node scripts/deactivate-staff.js {deleteResult.uid}
+                </code>
+              </>
+            )}
+          </div>
+          <button
+            onClick={() => setDeleteResult(null)}
+            className="text-on-surface-variant text-xl leading-none flex-shrink-0"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter-desktop">
         <TeamStatCard label="Total Staff" value={totalStaff} icon="groups" iconBg="bg-primary-fixed" iconColor="text-primary" />
         <TeamStatCard label="Admins" value={totalAdmins} icon="shield" iconBg="bg-secondary-container" iconColor="text-on-secondary" />
@@ -93,7 +136,7 @@ export default function TeamPage() {
                       restaurantId={restaurantId!}
                       isSelf={member.id === user?.uid}
                       onUpdate={updateStaff}
-                      onDelete={removeStaff}
+                      onDelete={handleDeleteMember}
                     />
                   ))}
                 </tbody>

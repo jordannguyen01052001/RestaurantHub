@@ -103,3 +103,24 @@ export async function createStaffAccount(
 
   return { uid, activated };
 }
+
+// Calls /api/delete-staff to fully delete a staff member: both their Firestore document
+// AND their Firebase Auth account (not just disable it), via the Admin SDK server-side.
+// Returns false (rather than throwing) if the call fails — e.g. the API route isn't
+// deployed/configured yet — so callers can fall back to deleting only the Firestore
+// document client-side and showing the manual `scripts/deactivate-staff.js` command.
+export async function deleteStaffAccount(uid: string, restaurantId: string): Promise<boolean> {
+  try {
+    const idToken = await auth.currentUser?.getIdToken();
+    if (!idToken) return false;
+
+    const response = await fetch('/api/delete-staff', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify({ uid, restaurantId }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
