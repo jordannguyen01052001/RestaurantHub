@@ -98,10 +98,14 @@ export async function createOrder(
   });
 
   if (tableId) {
-    await updateDoc(doc(firestore, 'restaurants', restaurantId, 'tables', tableId), {
+    const tableRef = doc(firestore, 'restaurants', restaurantId, 'tables', tableId);
+    const tableSnap = await getDoc(tableRef);
+    const wasAlreadyOccupied = tableSnap.data()?.status === 'occupied';
+    await updateDoc(tableRef, {
       status: 'occupied',
       currentOrderId: docRef.id,
       updatedAt: Timestamp.now(),
+      ...(wasAlreadyOccupied ? {} : { occupiedSince: Timestamp.now() }),
     });
   }
 
