@@ -12,6 +12,8 @@ toggle stub), reports, Team/staff management with automated activation, and Verc
 
 Design spec: `docs/superpowers/specs/2026-07-04-restauranthub-design.md`
 
+Onboarding a new restaurant customer? See `docs/onboarding-runbook.md`.
+
 ## Getting Started
 
 ```bash
