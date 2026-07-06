@@ -1273,3 +1273,7 @@ git commit -m "feat: bulk-import menu items from an Excel file"
 ## Known follow-up (found during Task 7 review, out of scope for this plan)
 
 `subscribeToOrders` (`src/lib/firestore.ts:148-156`) queries `orderBy('createdAt', 'desc')` with `limit(100)`. This plan's Architecture section assumed `useOrders()` already loads "full order history" — it doesn't. For a restaurant with more than 100 total orders, the Week/Month revenue chart (Task 5/6) and the Excel export (Task 7) will silently omit older paid orders that fall outside the most-recent-100 window, understating revenue with no warning to the user. Not introduced by this plan; flagged as a separate follow-up task (raise/increase the limit, or paginate, or query by `paidAt` range directly) rather than fixed here.
+
+## Known follow-up (found during final whole-branch review, out of scope for this plan)
+
+`xlsx@0.18.5` (SheetJS, installed in Task 7 as this plan's one new dependency) has known, npm-unpatched advisories: Prototype Pollution (CVE-2023-30533) and ReDoS (CVE-2024-22363). Fixes ship only via SheetJS's own CDN, not the npm registry. This matters because `parseMenuImportFile` (Task 9, `src/lib/excel-import.ts`) feeds an arbitrary user-uploaded `.xlsx` file straight into `XLSX.read`. The plan mandated `xlsx` as the only new dependency, so this isn't an implementation defect — flagged as a follow-up to either pin the package to SheetJS's patched CDN build or otherwise sandbox/validate untrusted uploads before parsing, rather than fixed in this branch.
