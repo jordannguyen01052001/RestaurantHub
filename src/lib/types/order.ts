@@ -9,12 +9,14 @@ export interface OrderItem {
 
 export type OrderStatus = 'pending' | 'preparing' | 'ready' | 'paid' | 'cancelled';
 export type PaymentMethod = 'qr_code' | 'cash' | null;
+export type OrderType = 'dine_in' | 'takeout';
 
 export interface Order {
   id: string;
   restaurantId: string;
   tableId: string | null;
   tableLabel: string | null;
+  orderType: OrderType;
   createdBy: string;
   createdAt: Date;
   items: OrderItem[];
