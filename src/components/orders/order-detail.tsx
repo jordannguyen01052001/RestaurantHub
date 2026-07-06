@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Order, OrderStatus } from '@/lib/types';
 import { useOrders } from '@/lib/hooks/use-orders';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
+import { useRestaurantSettings } from '@/lib/hooks/use-restaurant-settings';
 import { OrderStatusBadge } from './order-status-badge';
 import { PaymentModal } from '@/components/payment/payment-modal';
 
@@ -27,6 +28,7 @@ const ADVANCE_LABEL: Partial<Record<OrderStatus, string>> = {
 export function OrderDetail({ order }: { order: Order }) {
   const { updateStatus, recordPayment } = useOrders();
   const { canManage } = useRestaurant();
+  const { restaurant } = useRestaurantSettings();
   const [showPayment, setShowPayment] = useState(false);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -108,6 +110,8 @@ export function OrderDetail({ order }: { order: Order }) {
       {showPayment && (
         <PaymentModal
           amount={order.totalAmount}
+          orderId={order.id}
+          bankAccount={restaurant?.settings.bankAccount ?? null}
           onConfirm={async (method, changeAmount) => {
             await recordPayment(order.id, order.totalAmount, method, changeAmount);
             setShowPayment(false);

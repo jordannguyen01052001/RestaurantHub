@@ -1,7 +1,33 @@
 'use client';
 
-export function QRCodeDisplay({ amount }: { amount: number }) {
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=momo://pay?amount=${amount}`;
+import { BankAccount } from '@/lib/types';
+
+export function QRCodeDisplay({
+  amount,
+  bankAccount,
+  orderId,
+}: {
+  amount: number;
+  bankAccount: BankAccount | null;
+  orderId: string;
+}) {
+  if (!bankAccount) {
+    return (
+      <div className="flex flex-col items-center space-y-4 text-center">
+        <p className="text-body-md text-text-muted">
+          Nhà hàng chưa cấu hình tài khoản nhận tiền.
+        </p>
+        <a href="/dashboard/settings" className="text-primary underline font-label-md text-label-md">
+          Đi tới Cài đặt
+        </a>
+      </div>
+    );
+  }
+
+  const addInfo = `Thanh toan don ${orderId.slice(-6).toUpperCase()}`;
+  const qrCodeUrl =
+    `https://img.vietqr.io/image/${bankAccount.bin}-${bankAccount.accountNumber}-compact2.png` +
+    `?amount=${amount}&addInfo=${encodeURIComponent(addInfo)}&accountName=${encodeURIComponent(bankAccount.accountName)}`;
 
   return (
     <div className="flex flex-col items-center space-y-4">
@@ -12,7 +38,9 @@ export function QRCodeDisplay({ amount }: { amount: number }) {
         <p className="text-label-sm text-text-muted">Amount to pay</p>
         <p className="font-headline-lg text-headline-lg">{amount.toLocaleString()}đ</p>
       </div>
-      <p className="text-label-sm text-text-muted text-center">Customer scans with MoMo, QRPAY, or bank app</p>
+      <p className="text-label-sm text-text-muted text-center">
+        {bankAccount.bankShortName} · {bankAccount.accountNumber} · {bankAccount.accountName}
+      </p>
     </div>
   );
 }

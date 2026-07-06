@@ -3,13 +3,18 @@
 import { useState } from 'react';
 import { QRCodeDisplay } from './qr-code-display';
 import { CashPayment } from './cash-payment';
+import { BankAccount } from '@/lib/types';
 
 export function PaymentModal({
   amount,
+  orderId,
+  bankAccount,
   onConfirm,
   onCancel,
 }: {
   amount: number;
+  orderId: string;
+  bankAccount: BankAccount | null;
   onConfirm: (method: 'qr_code' | 'cash', changeAmount?: number) => Promise<void>;
   onCancel: () => void;
 }) {
@@ -56,7 +61,7 @@ export function PaymentModal({
           {method === 'qr_code' && (
             <div className="space-y-4">
               <button onClick={() => setMethod(null)} className="text-primary text-label-sm">← Back</button>
-              <QRCodeDisplay amount={amount} />
+              <QRCodeDisplay amount={amount} bankAccount={bankAccount} orderId={orderId} />
               <button
                 onClick={() => confirm()}
                 disabled={busy}
