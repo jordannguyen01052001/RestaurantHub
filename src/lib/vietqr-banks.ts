@@ -63,7 +63,7 @@ export const VIETQR_BANKS: VietQrBank[] = [
   { bin: "970441", shortName: "VIB", name: "Ngân hàng TMCP Quốc tế Việt Nam" },
   { bin: "971011", shortName: "VNPTMoney", name: "VNPT Money" },
   { bin: "970432", shortName: "VPBank", name: "Ngân hàng TMCP Việt Nam Thịnh Vượng" },
-  { bin: "970421", shortName: "VRB", name: "Ngân hàng Liên doann Việt - Nga" },
+  { bin: "970421", shortName: "VRB", name: "Ngân hàng Liên doanh Việt - Nga" },
   { bin: "970427", shortName: "VietABank", name: "Ngân hàng TMCP Việt Á" },
   { bin: "970433", shortName: "VietBank", name: "Ngân hàng TMCP Việt Nam Thương Tín" },
   { bin: "970454", shortName: "VietCapitalBank", name: "Ngân hàng TMCP Bản Việt" },
