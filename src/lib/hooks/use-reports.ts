@@ -2,8 +2,71 @@
 
 import { useMemo } from 'react';
 import { useOrders } from './use-orders';
+import { Order } from '../types';
+import { getWeekStart, formatDateShort } from '../date-range';
 
-export function useReports() {
+export type ReportRange = 'day' | 'week' | 'month';
+
+const WEEKDAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const MONTH_LABELS = [
+  'Thg 1', 'Thg 2', 'Thg 3', 'Thg 4', 'Thg 5', 'Thg 6',
+  'Thg 7', 'Thg 8', 'Thg 9', 'Thg 10', 'Thg 11', 'Thg 12',
+];
+
+function revenueInRange(orders: Order[], start: Date, end: Date): number {
+  return orders
+    .filter((o) => o.paidAt && o.paidAt >= start && o.paidAt < end)
+    .reduce((sum, o) => sum + o.totalAmount, 0);
+}
+
+function buildRevenueByDay(paidOrders: Order[]): Array<{ label: string; amount: number }> {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days: Array<{ label: string; amount: number }> = [];
+  for (let i = 6; i >= 0; i--) {
+    const day = new Date(today);
+    day.setDate(today.getDate() - i);
+    const nextDay = new Date(day);
+    nextDay.setDate(day.getDate() + 1);
+    days.push({
+      label: `${WEEKDAY_LABELS[day.getDay()]} ${formatDateShort(day)}`,
+      amount: revenueInRange(paidOrders, day, nextDay),
+    });
+  }
+  return days;
+}
+
+function buildRevenueByWeek(paidOrders: Order[]): Array<{ label: string; amount: number }> {
+  const currentWeekStart = getWeekStart(new Date());
+  const weeks: Array<{ label: string; amount: number }> = [];
+  for (let i = 7; i >= 0; i--) {
+    const weekStart = new Date(currentWeekStart);
+    weekStart.setDate(currentWeekStart.getDate() - i * 7);
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekStart.getDate() + 7);
+    weeks.push({
+      label: formatDateShort(weekStart),
+      amount: revenueInRange(paidOrders, weekStart, weekEnd),
+    });
+  }
+  return weeks;
+}
+
+function buildRevenueByMonth(paidOrders: Order[]): Array<{ label: string; amount: number }> {
+  const now = new Date();
+  const months: Array<{ label: string; amount: number }> = [];
+  for (let i = 5; i >= 0; i--) {
+    const monthStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 1);
+    months.push({
+      label: MONTH_LABELS[monthStart.getMonth()],
+      amount: revenueInRange(paidOrders, monthStart, monthEnd),
+    });
+  }
+  return months;
+}
+
+export function useReports(range: ReportRange = 'day') {
   const { orders } = useOrders();
 
   return useMemo(() => {
@@ -11,6 +74,7 @@ export function useReports() {
     today.setHours(0, 0, 0, 0);
     const todays = orders.filter((o) => o.createdAt >= today);
     const paid = todays.filter((o) => o.status === 'paid');
+    const allPaid = orders.filter((o) => o.status === 'paid');
 
     const totalRevenue = paid.reduce((sum, o) => sum + o.totalAmount, 0);
     const averageOrder = paid.length ? totalRevenue / paid.length : 0;
@@ -32,11 +96,10 @@ export function useReports() {
     });
     const methodTotal = byMethod.qr_code + byMethod.cash || 1;
 
-    const dayLabels = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-    const byDay = dayLabels.map((_, idx) => {
-      const dayOrders = orders.filter((o) => o.status === 'paid' && ((o.paidAt?.getDay() ?? 8) === (idx + 1) % 7));
-      return dayOrders.reduce((sum, o) => sum + o.totalAmount, 0);
-    });
+    const revenueByPeriod =
+      range === 'week' ? buildRevenueByWeek(allPaid)
+      : range === 'month' ? buildRevenueByMonth(allPaid)
+      : buildRevenueByDay(allPaid);
 
     return {
       totalRevenue,
@@ -47,8 +110,8 @@ export function useReports() {
         qrPct: Math.round((byMethod.qr_code / methodTotal) * 100),
         cashPct: Math.round((byMethod.cash / methodTotal) * 100),
       },
-      revenueByDay: dayLabels.map((label, i) => ({ label, amount: byDay[i] })),
+      revenueByPeriod,
       recentTransactions: paid.slice(0, 10),
     };
-  }, [orders]);
+  }, [orders, range]);
 }
