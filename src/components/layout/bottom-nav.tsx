@@ -8,6 +8,7 @@ import { UserRole } from '@/lib/types';
 const NAV_ITEMS: Array<{ href: string; label: string; icon: string; roles: UserRole[] }> = [
   { href: '/dashboard', label: 'Home', icon: 'dashboard', roles: ['employee', 'manager', 'admin'] },
   { href: '/dashboard/orders', label: 'Orders', icon: 'receipt_long', roles: ['employee', 'manager', 'admin'] },
+  { href: '/dashboard/tables', label: 'Tables', icon: 'table_restaurant', roles: ['employee', 'manager', 'admin'] },
   { href: '/dashboard/menu', label: 'Menu', icon: 'restaurant_menu', roles: ['manager', 'admin'] },
   { href: '/dashboard/inventory', label: 'Stock', icon: 'inventory_2', roles: ['manager', 'admin'] },
   { href: '/dashboard/reports', label: 'Stats', icon: 'assessment', roles: ['manager', 'admin'] },

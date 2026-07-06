@@ -51,7 +51,9 @@ export function TableGrid({
     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
       {tables.map((table) => {
         const elapsedMs =
-          table.status === 'occupied' && table.occupiedSince ? now - table.occupiedSince.getTime() : null;
+          table.status === 'occupied' && table.occupiedSince
+            ? Math.max(0, now - table.occupiedSince.getTime())
+            : null;
         const isOverdue = elapsedMs !== null && elapsedMs >= WARNING_THRESHOLD_MS;
         const style = isOverdue ? OVERDUE_STYLE : STATUS_STYLES[table.status];
 
