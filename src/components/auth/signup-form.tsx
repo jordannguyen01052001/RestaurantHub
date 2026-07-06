@@ -72,6 +72,12 @@ export function SignUpForm() {
         Already have an account?{' '}
         <a href="/login" className="text-primary font-label-md text-label-md hover:underline">Log in</a>
       </p>
+      <p className="text-center text-xs text-text-muted">
+        Bằng việc đăng ký, bạn đồng ý với{' '}
+        <a href="/terms" className="text-primary underline">Điều khoản dịch vụ</a>{' '}
+        và{' '}
+        <a href="/privacy" className="text-primary underline">Chính sách bảo mật</a>.
+      </p>
     </form>
   );
 }
