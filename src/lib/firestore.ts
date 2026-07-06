@@ -3,7 +3,7 @@ import {
   onSnapshot, Timestamp, orderBy, limit,
 } from 'firebase/firestore';
 import { firestore } from './firebase';
-import { Order, MenuItem, RestaurantTable, RestaurantUser, AppNotification, NotificationType } from './types';
+import { Order, MenuItem, RestaurantTable, RestaurantUser, AppNotification, NotificationType, Restaurant } from './types';
 
 function toOrder(id: string, data: any): Order {
   return {
@@ -359,4 +359,42 @@ export async function updateTeamMember(
 // account and strip its claims.
 export async function deleteTeamMember(restaurantId: string, uid: string): Promise<void> {
   await deleteDoc(doc(firestore, 'restaurants', restaurantId, 'users', uid));
+}
+
+// --- Restaurant ---
+
+export function subscribeToRestaurant(
+  restaurantId: string,
+  callback: (restaurant: Restaurant) => void
+): () => void {
+  return onSnapshot(
+    doc(firestore, 'restaurants', restaurantId),
+    (snap) => {
+      const data = snap.data();
+      if (!data) return;
+      callback({
+        id: snap.id,
+        ...data,
+        createdAt: data.createdAt?.toDate?.() || new Date(),
+        updatedAt: data.updatedAt?.toDate?.() || new Date(),
+      } as Restaurant);
+    },
+    (error) => {
+      console.error('subscribeToRestaurant failed:', error);
+    }
+  );
+}
+
+export async function updateRestaurantSettings(
+  restaurantId: string,
+  updates: Partial<Restaurant['settings']>
+): Promise<void> {
+  const settingsUpdate: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(updates)) {
+    settingsUpdate[`settings.${key}`] = value;
+  }
+  await updateDoc(doc(firestore, 'restaurants', restaurantId), {
+    ...settingsUpdate,
+    updatedAt: Timestamp.now(),
+  });
 }
