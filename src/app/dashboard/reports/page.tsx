@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useReports, ReportRange } from '@/lib/hooks/use-reports';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
-import { useOrders } from '@/lib/hooks/use-orders';
+import { usePaidOrders } from '@/lib/hooks/use-paid-orders';
 import { getWeekRange, getMonthRange } from '@/lib/date-range';
 import { exportOrdersToExcel } from '@/lib/excel-export';
 import { MetricBentoCard } from '@/components/reports/metric-bento-card';
@@ -28,14 +28,14 @@ export default function ReportsPage() {
   const { canManage } = useRestaurant();
   const [range, setRange] = useState<ReportRange>('day');
   const stats = useReports(range);
-  const { orders } = useOrders();
+  const { orders: paidOrders } = usePaidOrders();
   const [exportType, setExportType] = useState<'week' | 'month'>('week');
   const [exportValue, setExportValue] = useState('');
 
   const handleExport = () => {
     if (!exportValue) return;
     const { start, end } = exportType === 'week' ? getWeekRange(exportValue) : getMonthRange(exportValue);
-    const filtered = orders.filter((o) => o.status === 'paid' && o.paidAt && o.paidAt >= start && o.paidAt <= end);
+    const filtered = paidOrders.filter((o) => o.paidAt && o.paidAt >= start && o.paidAt <= end);
     exportOrdersToExcel(filtered, `revenue-${exportValue}.xlsx`);
   };
 

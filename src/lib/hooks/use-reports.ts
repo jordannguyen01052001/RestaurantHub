@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { useOrders } from './use-orders';
+import { usePaidOrders } from './use-paid-orders';
 import { Order } from '../types';
 import { getWeekStart, formatDateShort } from '../date-range';
 
@@ -68,13 +69,14 @@ function buildRevenueByMonth(paidOrders: Order[]): Array<{ label: string; amount
 
 export function useReports(range: ReportRange = 'day') {
   const { orders } = useOrders();
+  const { orders: paidHistory } = usePaidOrders();
 
   return useMemo(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const todays = orders.filter((o) => o.createdAt >= today);
     const paid = todays.filter((o) => o.status === 'paid');
-    const allPaid = orders.filter((o) => o.status === 'paid');
+    const allPaid = paidHistory;
 
     const totalRevenue = paid.reduce((sum, o) => sum + o.totalAmount, 0);
     const averageOrder = paid.length ? totalRevenue / paid.length : 0;
@@ -113,5 +115,5 @@ export function useReports(range: ReportRange = 'day') {
       revenueByPeriod,
       recentTransactions: paid.slice(0, 10),
     };
-  }, [orders, range]);
+  }, [orders, paidHistory, range]);
 }
