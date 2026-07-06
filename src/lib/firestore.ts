@@ -280,6 +280,7 @@ export async function createTable(
     capacity,
     status: 'free',
     currentOrderId: null,
+    occupiedSince: null,
     section: section || null,
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
@@ -314,6 +315,7 @@ export function subscribeToTables(
         snapshot.docs.map((d) => ({
           id: d.id,
           ...d.data(),
+          occupiedSince: d.data().occupiedSince?.toDate?.() || null,
           createdAt: d.data().createdAt?.toDate?.() || new Date(),
           updatedAt: d.data().updatedAt?.toDate?.() || new Date(),
         })) as RestaurantTable[]
