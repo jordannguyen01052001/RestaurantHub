@@ -7,6 +7,7 @@ import { useMenus } from '@/lib/hooks/use-menus';
 import { useTables } from '@/lib/hooks/use-tables';
 import { useCart } from '@/lib/hooks/use-cart';
 import { useOrders } from '@/lib/hooks/use-orders';
+import { OrderType } from '@/lib/types';
 import { CategoryTabs } from '@/components/orders/category-tabs';
 import { MenuBrowseGrid } from '@/components/orders/menu-browse-grid';
 import { CartSummaryBar } from '@/components/orders/cart-summary-bar';
@@ -36,11 +37,11 @@ export default function OrdersPage() {
     [menus, category]
   );
 
-  const handleSubmit = async (tableId: string | null, notes: string) => {
+  const handleSubmit = async (orderType: OrderType, tableId: string | null, notes: string) => {
     setSubmitting(true);
     try {
       const table = tables.find((t) => t.id === tableId);
-      const orderId = await createNewOrder(cart.items, cart.total, tableId, table?.label || null, notes);
+      const orderId = await createNewOrder(cart.items, cart.total, orderType, tableId, table?.label || null, notes);
       cart.clear();
       setCartOpen(false);
       router.push(`/dashboard/orders/${orderId}`);

@@ -76,6 +76,7 @@ export async function createOrder(
   userId: string,
   items: Order['items'],
   totalAmount: number,
+  orderType: Order['orderType'],
   tableId: string | null,
   tableLabel: string | null,
   notes?: string
@@ -84,6 +85,7 @@ export async function createOrder(
     restaurantId,
     tableId,
     tableLabel,
+    orderType,
     createdBy: userId,
     createdAt: Timestamp.now(),
     items,

@@ -29,10 +29,17 @@ export function useOrders() {
   }, [user?.restaurantId]);
 
   const createNewOrder = useCallback(
-    async (items: OrderItem[], totalAmount: number, tableId: string | null, tableLabel: string | null, notes?: string) => {
+    async (
+      items: OrderItem[],
+      totalAmount: number,
+      orderType: Order['orderType'],
+      tableId: string | null,
+      tableLabel: string | null,
+      notes?: string
+    ) => {
       if (!user?.uid || !user?.restaurantId) throw new Error('Not authenticated');
       try {
-        return await createOrder(user.restaurantId, user.uid, items, totalAmount, tableId, tableLabel, notes);
+        return await createOrder(user.restaurantId, user.uid, items, totalAmount, orderType, tableId, tableLabel, notes);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to create order');
         throw err;

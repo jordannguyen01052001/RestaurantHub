@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { OrderItem, RestaurantTable } from '@/lib/types';
+import { OrderItem, RestaurantTable, OrderType } from '@/lib/types';
 
 export function CartDrawer({
   items,
@@ -19,15 +19,18 @@ export function CartDrawer({
   onUpdateQuantity: (dishId: string, quantity: number) => void;
   onRemove: (dishId: string) => void;
   onClose: () => void;
-  onSubmit: (tableId: string | null, notes: string) => Promise<void>;
+  onSubmit: (orderType: OrderType, tableId: string | null, notes: string) => Promise<void>;
   submitting: boolean;
 }) {
+  const [orderType, setOrderType] = useState<OrderType>('takeout');
   const [tableId, setTableId] = useState<string>('');
   const [notes, setNotes] = useState('');
   const freeTables = tables.filter((t) => t.status === 'free');
 
+  const canSubmit = orderType === 'takeout' || (orderType === 'dine_in' && tableId !== '');
+
   const handleSubmit = async () => {
-    await onSubmit(tableId || null, notes);
+    await onSubmit(orderType, orderType === 'dine_in' ? tableId : null, notes);
   };
 
   return (
@@ -39,6 +42,31 @@ export function CartDrawer({
         </div>
 
         <div className="p-gutter-desktop space-y-stack-default pb-8">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setOrderType('dine_in')}
+              className={`flex-1 py-3 rounded-lg font-label-md text-label-md border ${
+                orderType === 'dine_in'
+                  ? 'bg-primary text-on-primary border-primary'
+                  : 'bg-surface-container-low text-on-surface-variant border-border-subtle'
+              }`}
+            >
+              Ăn tại quán
+            </button>
+            <button
+              type="button"
+              onClick={() => setOrderType('takeout')}
+              className={`flex-1 py-3 rounded-lg font-label-md text-label-md border ${
+                orderType === 'takeout'
+                  ? 'bg-primary text-on-primary border-primary'
+                  : 'bg-surface-container-low text-on-surface-variant border-border-subtle'
+              }`}
+            >
+              Mang về
+            </button>
+          </div>
+
           {items.map((item) => (
             <div key={item.dishId} className="flex justify-between items-center border-b border-border-subtle pb-3">
               <div className="flex-1">
@@ -66,19 +94,21 @@ export function CartDrawer({
             </div>
           ))}
 
-          <div>
-            <label className="font-label-md text-label-md text-on-surface-variant">Table (optional)</label>
-            <select
-              value={tableId}
-              onChange={(e) => setTableId(e.target.value)}
-              className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
-            >
-              <option value="">No table (takeout)</option>
-              {freeTables.map((t) => (
-                <option key={t.id} value={t.id}>{t.label}</option>
-              ))}
-            </select>
-          </div>
+          {orderType === 'dine_in' && (
+            <div>
+              <label className="font-label-md text-label-md text-on-surface-variant">Chọn bàn</label>
+              <select
+                value={tableId}
+                onChange={(e) => setTableId(e.target.value)}
+                className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
+              >
+                <option value="">-- Chọn bàn --</option>
+                {freeTables.map((t) => (
+                  <option key={t.id} value={t.id}>{t.label}</option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div>
             <label className="font-label-md text-label-md text-on-surface-variant">Notes</label>
@@ -97,7 +127,7 @@ export function CartDrawer({
 
           <button
             onClick={handleSubmit}
-            disabled={submitting || items.length === 0}
+            disabled={submitting || items.length === 0 || !canSubmit}
             className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 disabled:opacity-50 transition-opacity"
           >
             {submitting ? 'Placing order...' : 'Place Order'}
