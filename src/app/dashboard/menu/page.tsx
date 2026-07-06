@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { useMenus } from '@/lib/hooks/use-menus';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { MenuTable } from '@/components/menu/menu-table';
 import { MenuCardGrid } from '@/components/menu/menu-card-grid';
 import { DishForm } from '@/components/menu/dish-form';
 import { AccessDenied } from '@/components/common/access-denied';
+import { parseMenuImportFile } from '@/lib/excel-import';
 
 export default function MenuPage() {
   const { canManage } = useRestaurant();
@@ -14,6 +15,9 @@ export default function MenuPage() {
   const [category, setCategory] = useState('All Items');
   const [showForm, setShowForm] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importSummary, setImportSummary] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const categories = useMemo(() => Array.from(new Set(menus.map((m) => m.category))), [menus]);
   const filtered = useMemo(
@@ -28,6 +32,22 @@ export default function MenuPage() {
       setShowForm(false);
     } finally {
       setAdding(false);
+    }
+  };
+
+  const handleImport = async (file: File) => {
+    setImporting(true);
+    setImportSummary(null);
+    try {
+      const { valid, errorCount } = await parseMenuImportFile(file);
+      for (const row of valid) {
+        await addMenu(row.name, row.category, row.price, row.description, undefined, row.available);
+      }
+      setImportSummary(`${valid.length} món đã import, ${errorCount} dòng lỗi.`);
+    } catch (err) {
+      setImportSummary(`Import thất bại: ${err instanceof Error ? err.message : 'Unknown error'}`);
+    } finally {
+      setImporting(false);
     }
   };
 
@@ -54,14 +74,41 @@ export default function MenuPage() {
           <h1 className="font-headline-lg text-headline-lg text-text-main">Menu Management</h1>
           <p className="font-body-md text-body-md text-text-muted">Configure and update your restaurant&apos;s digital menu items.</p>
         </div>
-        <button
-          onClick={() => setShowForm(true)}
-          className="hidden md:flex bg-primary text-on-primary font-label-md text-label-md px-6 py-3 rounded-lg items-center gap-base"
-        >
-          <span className="material-symbols-outlined">add</span>
-          Add New Dish
-        </button>
+        <div className="hidden md:flex items-center gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".xlsx"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) handleImport(file);
+              e.target.value = '';
+            }}
+          />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={importing}
+            className="bg-surface-container-low text-on-surface-variant font-label-md text-label-md px-6 py-3 rounded-lg flex items-center gap-base disabled:opacity-50"
+          >
+            <span className="material-symbols-outlined">upload_file</span>
+            {importing ? 'Đang import...' : 'Import Excel'}
+          </button>
+          <button
+            onClick={() => setShowForm(true)}
+            className="bg-primary text-on-primary font-label-md text-label-md px-6 py-3 rounded-lg flex items-center gap-base"
+          >
+            <span className="material-symbols-outlined">add</span>
+            Add New Dish
+          </button>
+        </div>
       </header>
+
+      {importSummary && (
+        <p className="text-body-md text-on-surface-variant bg-surface-container-low rounded-lg px-4 py-3">
+          {importSummary}
+        </p>
+      )}
 
       <div className="bg-surface-card border border-border-subtle rounded-xl p-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
         {['All Items', ...categories].map((cat) => (
