@@ -1,6 +1,7 @@
 'use client';
 
-import { useReports } from '@/lib/hooks/use-reports';
+import { useState } from 'react';
+import { useReports, ReportRange } from '@/lib/hooks/use-reports';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { MetricBentoCard } from '@/components/reports/metric-bento-card';
 import { RevenueBarChart } from '@/components/reports/revenue-bar-chart';
@@ -8,9 +9,22 @@ import { PaymentDonutChart } from '@/components/reports/payment-donut-chart';
 import { TransactionTable } from '@/components/reports/transaction-table';
 import { AccessDenied } from '@/components/common/access-denied';
 
+const RANGE_TITLES: Record<ReportRange, string> = {
+  day: 'Revenue by Day',
+  week: 'Revenue by Week',
+  month: 'Revenue by Month',
+};
+
+const RANGE_TABS: Array<{ value: ReportRange; label: string }> = [
+  { value: 'day', label: 'Ngày' },
+  { value: 'week', label: 'Tuần' },
+  { value: 'month', label: 'Tháng' },
+];
+
 export default function ReportsPage() {
   const { canManage } = useRestaurant();
-  const stats = useReports();
+  const [range, setRange] = useState<ReportRange>('day');
+  const stats = useReports(range);
 
   if (!canManage) return <AccessDenied message="Reports are available to managers and admins only." />;
 
@@ -48,8 +62,22 @@ export default function ReportsPage() {
         />
       </div>
 
+      <div className="flex gap-2">
+        {RANGE_TABS.map((tab) => (
+          <button
+            key={tab.value}
+            onClick={() => setRange(tab.value)}
+            className={`px-4 py-2 rounded-full font-label-md text-label-md ${
+              range === tab.value ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-stack-loose">
-        <RevenueBarChart data={stats.revenueByDay} />
+        <RevenueBarChart data={stats.revenueByPeriod} title={RANGE_TITLES[range]} />
         <PaymentDonutChart qrPct={stats.paymentBreakdown.qrPct} cashPct={stats.paymentBreakdown.cashPct} />
       </div>
 

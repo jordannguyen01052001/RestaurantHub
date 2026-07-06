@@ -1,11 +1,17 @@
 'use client';
 
-export function RevenueBarChart({ data }: { data: Array<{ label: string; amount: number }> }) {
+export function RevenueBarChart({
+  data,
+  title,
+}: {
+  data: Array<{ label: string; amount: number }>;
+  title: string;
+}) {
   const max = Math.max(...data.map((d) => d.amount), 1);
 
   return (
     <div className="lg:col-span-2 bg-surface-card p-gutter-desktop rounded-xl border border-border-subtle">
-      <h3 className="font-headline-md text-headline-md text-on-surface mb-stack-loose">Revenue by Day</h3>
+      <h3 className="font-headline-md text-headline-md text-on-surface mb-stack-loose">{title}</h3>
       <div className="h-64 flex items-end justify-between gap-2 pt-8">
         {data.map((d) => (
           <div key={d.label} className="flex-1 flex flex-col items-center group">
