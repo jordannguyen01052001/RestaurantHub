@@ -6,11 +6,21 @@ export function QRCodeDisplay({
   amount,
   bankAccount,
   orderId,
+  loading,
 }: {
   amount: number;
   bankAccount: BankAccount | null;
   orderId: string;
+  loading: boolean;
 }) {
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center space-y-4 text-center">
+        <p className="text-body-md text-text-muted">Đang tải...</p>
+      </div>
+    );
+  }
+
   if (!bankAccount) {
     return (
       <div className="flex flex-col items-center space-y-4 text-center">

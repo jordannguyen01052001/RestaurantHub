@@ -9,12 +9,14 @@ export function PaymentModal({
   amount,
   orderId,
   bankAccount,
+  loading,
   onConfirm,
   onCancel,
 }: {
   amount: number;
   orderId: string;
   bankAccount: BankAccount | null;
+  loading: boolean;
   onConfirm: (method: 'qr_code' | 'cash', changeAmount?: number) => Promise<void>;
   onCancel: () => void;
 }) {
@@ -61,7 +63,7 @@ export function PaymentModal({
           {method === 'qr_code' && (
             <div className="space-y-4">
               <button onClick={() => setMethod(null)} className="text-primary text-label-sm">← Back</button>
-              <QRCodeDisplay amount={amount} bankAccount={bankAccount} orderId={orderId} />
+              <QRCodeDisplay amount={amount} bankAccount={bankAccount} orderId={orderId} loading={loading} />
               <button
                 onClick={() => confirm()}
                 disabled={busy}

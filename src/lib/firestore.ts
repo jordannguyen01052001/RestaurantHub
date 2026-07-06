@@ -365,7 +365,8 @@ export async function deleteTeamMember(restaurantId: string, uid: string): Promi
 
 export function subscribeToRestaurant(
   restaurantId: string,
-  callback: (restaurant: Restaurant) => void
+  callback: (restaurant: Restaurant) => void,
+  onError?: (error: Error) => void
 ): () => void {
   return onSnapshot(
     doc(firestore, 'restaurants', restaurantId),
@@ -381,6 +382,7 @@ export function subscribeToRestaurant(
     },
     (error) => {
       console.error('subscribeToRestaurant failed:', error);
+      onError?.(error);
     }
   );
 }

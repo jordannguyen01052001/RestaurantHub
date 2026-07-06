@@ -18,10 +18,17 @@ export function useRestaurantSettings() {
       return;
     }
     setLoading(true);
-    const unsubscribe = subscribeToRestaurant(user.restaurantId, (r) => {
-      setRestaurant(r);
-      setLoading(false);
-    });
+    const unsubscribe = subscribeToRestaurant(
+      user.restaurantId,
+      (r) => {
+        setRestaurant(r);
+        setLoading(false);
+      },
+      (err) => {
+        setError(err instanceof Error ? err.message : 'Failed to load restaurant');
+        setLoading(false);
+      }
+    );
     return unsubscribe;
   }, [user?.restaurantId]);
 

@@ -28,7 +28,7 @@ const ADVANCE_LABEL: Partial<Record<OrderStatus, string>> = {
 export function OrderDetail({ order }: { order: Order }) {
   const { updateStatus, recordPayment } = useOrders();
   const { canManage } = useRestaurant();
-  const { restaurant } = useRestaurantSettings();
+  const { restaurant, loading: restaurantLoading } = useRestaurantSettings();
   const [showPayment, setShowPayment] = useState(false);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -112,6 +112,7 @@ export function OrderDetail({ order }: { order: Order }) {
           amount={order.totalAmount}
           orderId={order.id}
           bankAccount={restaurant?.settings.bankAccount ?? null}
+          loading={restaurantLoading}
           onConfirm={async (method, changeAmount) => {
             await recordPayment(order.id, order.totalAmount, method, changeAmount);
             setShowPayment(false);
