@@ -13,6 +13,7 @@ export function useRestaurantSettings() {
 
   useEffect(() => {
     if (!user?.restaurantId) {
+      setRestaurant(null);
       setLoading(false);
       return;
     }
@@ -27,6 +28,7 @@ export function useRestaurantSettings() {
   const updateSettings = useCallback(
     async (updates: Partial<Restaurant['settings']>) => {
       if (!user?.restaurantId) throw new Error('Not authenticated');
+      setError(null);
       try {
         await updateRestaurantSettings(user.restaurantId, updates);
       } catch (err) {
