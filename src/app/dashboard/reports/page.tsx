@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { useReports, ReportRange } from '@/lib/hooks/use-reports';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
+import { useOrders } from '@/lib/hooks/use-orders';
+import { getWeekRange, getMonthRange } from '@/lib/date-range';
+import { exportOrdersToExcel } from '@/lib/excel-export';
 import { MetricBentoCard } from '@/components/reports/metric-bento-card';
 import { RevenueBarChart } from '@/components/reports/revenue-bar-chart';
 import { PaymentDonutChart } from '@/components/reports/payment-donut-chart';
@@ -25,6 +28,16 @@ export default function ReportsPage() {
   const { canManage } = useRestaurant();
   const [range, setRange] = useState<ReportRange>('day');
   const stats = useReports(range);
+  const { orders } = useOrders();
+  const [exportType, setExportType] = useState<'week' | 'month'>('week');
+  const [exportValue, setExportValue] = useState('');
+
+  const handleExport = () => {
+    if (!exportValue) return;
+    const { start, end } = exportType === 'week' ? getWeekRange(exportValue) : getMonthRange(exportValue);
+    const filtered = orders.filter((o) => o.status === 'paid' && o.paidAt && o.paidAt >= start && o.paidAt <= end);
+    exportOrdersToExcel(filtered, `revenue-${exportValue}.xlsx`);
+  };
 
   if (!canManage) return <AccessDenied message="Reports are available to managers and admins only." />;
 
@@ -74,6 +87,39 @@ export default function ReportsPage() {
             {tab.label}
           </button>
         ))}
+      </div>
+
+      <div className="bg-surface-card p-gutter-desktop rounded-xl border border-border-subtle flex flex-wrap items-end gap-4">
+        <div>
+          <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">Loại kỳ</label>
+          <select
+            value={exportType}
+            onChange={(e) => {
+              setExportType(e.target.value as 'week' | 'month');
+              setExportValue('');
+            }}
+            className="px-3 py-2 border border-border-subtle rounded-lg"
+          >
+            <option value="week">Tuần</option>
+            <option value="month">Tháng</option>
+          </select>
+        </div>
+        <div>
+          <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">Chọn kỳ</label>
+          <input
+            type={exportType}
+            value={exportValue}
+            onChange={(e) => setExportValue(e.target.value)}
+            className="px-3 py-2 border border-border-subtle rounded-lg"
+          />
+        </div>
+        <button
+          onClick={handleExport}
+          disabled={!exportValue}
+          className="px-6 py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md disabled:opacity-50"
+        >
+          Xuất Excel
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-stack-loose">
