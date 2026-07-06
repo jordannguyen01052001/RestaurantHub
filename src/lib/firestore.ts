@@ -190,6 +190,7 @@ export async function createTransaction(
     await updateDoc(doc(firestore, 'restaurants', restaurantId, 'tables', tableId), {
       status: 'free',
       currentOrderId: null,
+      occupiedSince: null,
       updatedAt: Timestamp.now(),
     });
   }
@@ -301,7 +302,7 @@ export async function updateTableStatus(
 ): Promise<void> {
   await updateDoc(doc(firestore, 'restaurants', restaurantId, 'tables', tableId), {
     status,
-    ...(status === 'free' ? { currentOrderId: null } : {}),
+    ...(status === 'free' ? { currentOrderId: null, occupiedSince: null } : {}),
     updatedAt: Timestamp.now(),
   });
 }
