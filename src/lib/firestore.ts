@@ -167,6 +167,29 @@ export function subscribeToOrders(
   );
 }
 
+export function subscribeToPaidOrders(
+  restaurantId: string,
+  callback: (orders: Order[]) => void,
+  onError?: (error: Error) => void
+): () => void {
+  const q = query(
+    collection(firestore, 'restaurants', restaurantId, 'orders'),
+    where('status', '==', 'paid'),
+    orderBy('paidAt', 'desc'),
+    limit(5000)
+  );
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      callback(snapshot.docs.map((d) => toOrder(d.id, d.data())));
+    },
+    (error) => {
+      console.error('subscribeToPaidOrders failed:', error);
+      onError?.(error);
+    }
+  );
+}
+
 export async function createTransaction(
   restaurantId: string,
   orderId: string,
