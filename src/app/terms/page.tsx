@@ -17,11 +17,11 @@ export default function TermsPage() {
         <section className="space-y-2">
           <h2 className="font-headline-md text-headline-md">1. Giới thiệu dịch vụ</h2>
           <p>
-            RestaurantHub ("Dịch vụ") là phần mềm quản lý nhà hàng, cung cấp các chức năng:
+            RestaurantHub (&ldquo;Dịch vụ&rdquo;) là phần mềm quản lý nhà hàng, cung cấp các chức năng:
             quản lý đơn hàng, quản lý thực đơn, quản lý bàn, xử lý thanh toán (quét mã QR
             chuyển khoản ngân hàng hoặc tiền mặt, xác nhận thủ công bởi nhân viên), báo cáo
             doanh thu, và quản lý nhân viên. Dịch vụ được cung cấp bởi [TÊN CÔNG TY/CHỦ SỞ
-            HỮU] ("chúng tôi").
+            HỮU] (&ldquo;chúng tôi&rdquo;).
           </p>
         </section>
 
@@ -59,7 +59,7 @@ export default function TermsPage() {
         <section className="space-y-2">
           <h2 className="font-headline-md text-headline-md">5. Giới hạn trách nhiệm</h2>
           <p>
-            Dịch vụ được cung cấp "nguyên trạng". Trong phạm vi pháp luật cho phép, [TÊN CÔNG
+            Dịch vụ được cung cấp &ldquo;nguyên trạng&rdquo;. Trong phạm vi pháp luật cho phép, [TÊN CÔNG
             TY/CHỦ SỞ HỮU] không chịu trách nhiệm cho các thiệt hại gián tiếp phát sinh từ
             việc sử dụng hoặc không thể sử dụng Dịch vụ, bao gồm nhưng không giới hạn ở sai
             sót trong xác nhận thanh toán thủ công, gián đoạn dịch vụ, hoặc mất dữ liệu.
