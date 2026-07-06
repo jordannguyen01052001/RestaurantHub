@@ -37,6 +37,7 @@ module.exports = {
         'status-preparing': '#03A9F4',
         'status-ready': '#4CAF50',
         'status-paid': '#1A237E',
+        'status-overdue': '#F57C00',
       },
       borderRadius: {
         DEFAULT: '0.25rem',

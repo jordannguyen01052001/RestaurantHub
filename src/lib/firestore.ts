@@ -98,10 +98,14 @@ export async function createOrder(
   });
 
   if (tableId) {
-    await updateDoc(doc(firestore, 'restaurants', restaurantId, 'tables', tableId), {
+    const tableRef = doc(firestore, 'restaurants', restaurantId, 'tables', tableId);
+    const tableSnap = await getDoc(tableRef);
+    const wasAlreadyOccupied = tableSnap.data()?.status === 'occupied';
+    await updateDoc(tableRef, {
       status: 'occupied',
       currentOrderId: docRef.id,
       updatedAt: Timestamp.now(),
+      ...(wasAlreadyOccupied ? {} : { occupiedSince: Timestamp.now() }),
     });
   }
 
@@ -186,6 +190,7 @@ export async function createTransaction(
     await updateDoc(doc(firestore, 'restaurants', restaurantId, 'tables', tableId), {
       status: 'free',
       currentOrderId: null,
+      occupiedSince: null,
       updatedAt: Timestamp.now(),
     });
   }
@@ -280,6 +285,7 @@ export async function createTable(
     capacity,
     status: 'free',
     currentOrderId: null,
+    occupiedSince: null,
     section: section || null,
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
@@ -296,7 +302,7 @@ export async function updateTableStatus(
 ): Promise<void> {
   await updateDoc(doc(firestore, 'restaurants', restaurantId, 'tables', tableId), {
     status,
-    ...(status === 'free' ? { currentOrderId: null } : {}),
+    ...(status === 'free' ? { currentOrderId: null, occupiedSince: null } : {}),
     updatedAt: Timestamp.now(),
   });
 }
@@ -314,6 +320,7 @@ export function subscribeToTables(
         snapshot.docs.map((d) => ({
           id: d.id,
           ...d.data(),
+          occupiedSince: d.data().occupiedSince?.toDate?.() || null,
           createdAt: d.data().createdAt?.toDate?.() || new Date(),
           updatedAt: d.data().updatedAt?.toDate?.() || new Date(),
         })) as RestaurantTable[]
