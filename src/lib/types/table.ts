@@ -7,6 +7,7 @@ export interface RestaurantTable {
   capacity: number;
   status: TableStatus;
   currentOrderId: string | null;
+  occupiedSince: Date | null; // set when status transitions to 'occupied'; cleared when freed
   section?: string;
   createdAt: Date;
   updatedAt: Date;
