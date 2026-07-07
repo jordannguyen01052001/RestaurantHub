@@ -5,6 +5,7 @@ export interface MenuImportRow {
   category: string;
   price: number;
   description?: string;
+  image?: string;
   available: boolean;
 }
 
@@ -32,6 +33,7 @@ export async function parseMenuImportFile(file: File): Promise<MenuImportResult>
     const category = typeof normalized.category === 'string' ? normalized.category.trim() : '';
     const price = Number(normalized.price);
     const description = typeof normalized.description === 'string' ? normalized.description.trim() : '';
+    const image = typeof normalized.image === 'string' ? normalized.image.trim() : '';
     const availableRaw = normalized.available;
     const available =
       availableRaw === undefined || availableRaw === ''
@@ -45,7 +47,7 @@ export async function parseMenuImportFile(file: File): Promise<MenuImportResult>
       continue;
     }
 
-    valid.push({ name, category, price, description: description || undefined, available });
+    valid.push({ name, category, price, description: description || undefined, image: image || undefined, available });
   }
 
   return { valid, errorCount };

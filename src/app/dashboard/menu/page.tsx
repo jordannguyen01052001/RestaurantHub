@@ -43,7 +43,7 @@ export default function MenuPage() {
     try {
       const { valid, errorCount } = await parseMenuImportFile(file);
       for (const row of valid) {
-        await addMenu(row.name, row.category, row.price, row.description, undefined, row.available);
+        await addMenu(row.name, row.category, row.price, row.description, row.image, row.available);
       }
       setImportSummary(`${valid.length} món đã import, ${errorCount} dòng lỗi.`);
     } catch (err) {
