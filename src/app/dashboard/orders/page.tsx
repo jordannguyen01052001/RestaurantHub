@@ -25,6 +25,7 @@ export default function OrdersPage() {
 
   const [view, setView] = useState<'browse' | 'active'>('browse');
   const [category, setCategory] = useState('All');
+  const [search, setSearch] = useState('');
   const [cartOpen, setCartOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -34,9 +35,16 @@ export default function OrdersPage() {
   );
 
   const categories = useMemo(() => Array.from(new Set(menus.map((m) => m.category))), [menus]);
+  const normalizedSearch = search.trim().toLowerCase();
   const visibleItems = useMemo(
-    () => menus.filter((m) => m.available && (category === 'All' || m.category === category)),
-    [menus, category]
+    () =>
+      menus.filter(
+        (m) =>
+          m.available &&
+          (category === 'All' || m.category === category) &&
+          (normalizedSearch === '' || m.name.toLowerCase().includes(normalizedSearch))
+      ),
+    [menus, category, normalizedSearch]
   );
 
   const handleSubmit = async (orderType: OrderType, tableId: string | null, notes: string) => {
@@ -86,13 +94,31 @@ export default function OrdersPage() {
           </div>
         </div>
         {view === 'browse' && (
-          <CategoryTabs categories={categories} active={category} onChange={setCategory} />
+          <>
+            <div className="relative w-full mb-4">
+              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
+                search
+              </span>
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                type="text"
+                placeholder={t('orders.searchDishesPlaceholder')}
+                className="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-border-subtle rounded-full text-body-md focus:ring-2 focus:ring-primary focus:outline-none"
+              />
+            </div>
+            <CategoryTabs categories={categories} active={category} onChange={setCategory} />
+          </>
         )}
       </div>
 
       {view === 'browse' && (
         <div className="px-gutter-mobile md:px-gutter-desktop">
-          <MenuBrowseGrid items={visibleItems} onAdd={(item) => cart.addItem(item)} />
+          <MenuBrowseGrid
+            items={visibleItems}
+            onAdd={(item) => cart.addItem(item)}
+            emptyMessage={normalizedSearch !== '' ? t('orders.noDishesMatchSearch') : undefined}
+          />
         </div>
       )}
 

@@ -6,14 +6,16 @@ import { useLanguage } from '@/lib/hooks/use-language';
 export function MenuBrowseGrid({
   items,
   onAdd,
+  emptyMessage,
 }: {
   items: MenuItem[];
   onAdd: (item: MenuItem) => void;
+  emptyMessage?: string;
 }) {
   const { t } = useLanguage();
 
   if (items.length === 0) {
-    return <p className="text-center text-text-muted py-12">{t('orders.noDishesInCategory')}</p>;
+    return <p className="text-center text-text-muted py-12">{emptyMessage ?? t('orders.noDishesInCategory')}</p>;
   }
 
   return (
