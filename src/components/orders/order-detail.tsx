@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Order, OrderStatus } from '@/lib/types';
 import { useOrders } from '@/lib/hooks/use-orders';
-import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { useRestaurantSettings } from '@/lib/hooks/use-restaurant-settings';
 import { useLanguage } from '@/lib/hooks/use-language';
 import { OrderStatusBadge } from './order-status-badge';
@@ -23,7 +23,6 @@ const NEXT_STATUS: Record<OrderStatus, OrderStatus | null> = {
 
 export function OrderDetail({ order }: { order: Order }) {
   const { updateStatus, recordPayment } = useOrders();
-  const { canManage } = useRestaurant();
   const { restaurant, loading: restaurantLoading } = useRestaurantSettings();
   const [showPayment, setShowPayment] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -87,7 +86,7 @@ export function OrderDetail({ order }: { order: Order }) {
         </div>
       )}
 
-      {canManage && order.status !== 'paid' && order.status !== 'cancelled' && (
+      {order.status !== 'paid' && order.status !== 'cancelled' && (
         <div className="space-y-3">
           {NEXT_STATUS[order.status] && (
             <button
@@ -106,6 +105,12 @@ export function OrderDetail({ order }: { order: Order }) {
               {t('orders.recordPayment')}
             </button>
           )}
+          <Link
+            href={`/dashboard/orders/${order.id}/edit`}
+            className="tap-target w-full block text-center border border-border-subtle rounded-lg font-label-md text-label-md py-3"
+          >
+            {t('orders.editOrder')}
+          </Link>
         </div>
       )}
 
