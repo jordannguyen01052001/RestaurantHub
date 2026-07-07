@@ -33,7 +33,15 @@ export function MenuTable({ items }: { items: MenuItem[] }) {
               <td className="px-6 py-4">
                 <div className="flex items-center gap-4">
                   <div className={`w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-low ${!item.available ? 'grayscale' : ''}`}>
-                    {item.image && <img src={item.image} alt={item.name} className="w-full h-full object-cover" />}
+                    {item.image && (
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover"
+                      />
+                    )}
                   </div>
                   <div>
                     <p className="font-label-md text-label-md text-text-main">{item.name}</p>
