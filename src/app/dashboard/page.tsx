@@ -9,8 +9,8 @@ import { LiveOrdersPanel } from '@/components/dashboard/live-orders-panel';
 import { SalesTrendChart } from '@/components/dashboard/sales-trend-chart';
 
 export default function DashboardPage() {
-  const { orders } = useOrders();
-  const { occupiedCount, totalCount } = useTables();
+  const { orders, loading: ordersLoading } = useOrders();
+  const { occupiedCount, totalCount, loading: tablesLoading } = useTables();
   const { t } = useLanguage();
 
   const todaysOrders = useMemo(() => {
@@ -33,6 +33,7 @@ export default function DashboardPage() {
           icon="payments"
           iconBg="bg-primary-fixed"
           iconColor="text-primary"
+          isLoading={ordersLoading}
         />
         <MetricCard
           label={t('dashboard.totalOrdersToday')}
@@ -40,6 +41,7 @@ export default function DashboardPage() {
           icon="receipt_long"
           iconBg="bg-secondary-container"
           iconColor="text-secondary"
+          isLoading={ordersLoading}
         />
         <MetricCard
           label={t('dashboard.activeTables')}
@@ -47,6 +49,7 @@ export default function DashboardPage() {
           icon="table_restaurant"
           iconBg="bg-primary-fixed"
           iconColor="text-tertiary"
+          isLoading={tablesLoading}
           footer={
             <div className="w-full bg-surface-container rounded-full h-2 mt-2">
               <div
@@ -60,10 +63,10 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop">
         <section className="lg:col-span-5">
-          <LiveOrdersPanel orders={orders} />
+          <LiveOrdersPanel orders={orders} isLoading={ordersLoading} />
         </section>
         <section className="lg:col-span-7">
-          <SalesTrendChart orders={todaysOrders} />
+          <SalesTrendChart orders={todaysOrders} isLoading={ordersLoading} />
         </section>
       </div>
     </div>
