@@ -33,10 +33,16 @@ export function TableGrid({
   tables,
   canManage,
   onSetStatus,
+  selectionMode,
+  selectedIds,
+  onToggleSelect,
 }: {
   tables: RestaurantTable[];
   canManage: boolean;
   onSetStatus: (tableId: string, status: RestaurantTable['status']) => Promise<void>;
+  selectionMode: boolean;
+  selectedIds: string[];
+  onToggleSelect: (tableId: string) => void;
 }) {
   const [now, setNow] = useState(() => Date.now());
   const { t } = useLanguage();
@@ -64,14 +70,39 @@ export function TableGrid({
             : null;
         const isOverdue = elapsedMs !== null && elapsedMs >= WARNING_THRESHOLD_MS;
         const style = isOverdue ? OVERDUE_STYLE : STATUS_STYLES[table.status];
+        const isSelected = selectedIds.includes(table.id);
+        const groupLabels =
+          table.groupTableIds && table.groupTableIds.length > 1
+            ? table.groupTableIds
+                .filter((id) => id !== table.id)
+                .map((id) => tables.find((t) => t.id === id)?.label)
+                .filter((label): label is string => Boolean(label))
+            : [];
 
         return (
-          <div key={table.id} className={`border-2 rounded-xl p-4 text-center ${style}`}>
+          <div
+            key={table.id}
+            onClick={selectionMode ? () => onToggleSelect(table.id) : undefined}
+            className={`relative border-2 rounded-xl p-4 text-center ${style} ${
+              selectionMode ? 'cursor-pointer' : ''
+            } ${isSelected ? 'ring-4 ring-primary' : ''}`}
+          >
+            {selectionMode && (
+              <input
+                type="checkbox"
+                checked={isSelected}
+                readOnly
+                className="absolute top-2 left-2 w-5 h-5"
+              />
+            )}
             <p className="font-headline-md text-headline-md">{table.label}</p>
             <p className="font-label-sm text-label-sm uppercase mt-1">{t(`tables.${STATUS_KEY[table.status]}`)}</p>
             <p className="text-label-sm mt-1">{t('tables.seats', { count: table.capacity })}</p>
             {elapsedMs !== null && <p className="text-label-sm mt-1">{formatDuration(elapsedMs)}</p>}
-            {table.currentOrderId && (
+            {groupLabels.length > 0 && (
+              <p className="text-label-sm mt-1 italic">{t('tables.mergedBadge', { labels: groupLabels.join(', ') })}</p>
+            )}
+            {!selectionMode && table.currentOrderId && (
               <Link
                 href={`/dashboard/orders/${table.currentOrderId}`}
                 className="mt-2 inline-block text-label-sm underline"
@@ -79,7 +110,7 @@ export function TableGrid({
                 {t('tables.viewOrder')}
               </Link>
             )}
-            {canManage && table.status !== 'free' && (
+            {!selectionMode && canManage && table.status !== 'free' && (
               <button
                 onClick={() => handleFree(table)}
                 className="mt-2 block w-full text-label-sm underline text-on-surface-variant"
