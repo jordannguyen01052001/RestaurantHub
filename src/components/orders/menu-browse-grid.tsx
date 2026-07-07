@@ -1,6 +1,7 @@
 'use client';
 
 import { MenuItem } from '@/lib/types';
+import { useLanguage } from '@/lib/hooks/use-language';
 
 export function MenuBrowseGrid({
   items,
@@ -9,8 +10,10 @@ export function MenuBrowseGrid({
   items: MenuItem[];
   onAdd: (item: MenuItem) => void;
 }) {
+  const { t } = useLanguage();
+
   if (items.length === 0) {
-    return <p className="text-center text-text-muted py-12">No dishes in this category</p>;
+    return <p className="text-center text-text-muted py-12">{t('orders.noDishesInCategory')}</p>;
   }
 
   return (
@@ -44,7 +47,7 @@ export function MenuBrowseGrid({
               className="mt-auto tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md flex items-center justify-center gap-2 active:scale-95 transition-transform mt-3"
             >
               <span className="material-symbols-outlined text-[20px]">add</span>
-              <span>Add</span>
+              <span>{t('orders.add')}</span>
             </button>
           </div>
         </div>
