@@ -92,6 +92,11 @@ const vi = {
     recordPayment: 'Ghi nhận thanh toán',
     orderNotFound: 'Không tìm thấy đơn hàng',
     loadingOrder: 'Đang tải đơn hàng...',
+    editOrder: 'Chỉnh sửa đơn',
+    currentItems: 'Món trong đơn',
+    noItemsYet: 'Chưa có món nào',
+    savingChanges: 'Đang lưu...',
+    saveChanges: 'Lưu thay đổi',
   },
   menu: {
     title: 'Quản lý thực đơn',
@@ -394,6 +399,11 @@ const en: Dictionary = {
     recordPayment: 'Record Payment',
     orderNotFound: 'Order not found',
     loadingOrder: 'Loading order...',
+    editOrder: 'Edit order',
+    currentItems: 'Items in order',
+    noItemsYet: 'No items yet',
+    savingChanges: 'Saving...',
+    saveChanges: 'Save changes',
   },
   menu: {
     title: 'Menu Management',
