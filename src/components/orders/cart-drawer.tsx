@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { OrderItem, RestaurantTable, OrderType } from '@/lib/types';
+import { useLanguage } from '@/lib/hooks/use-language';
 
 export function CartDrawer({
   items,
@@ -22,6 +23,7 @@ export function CartDrawer({
   onSubmit: (orderType: OrderType, tableId: string | null, notes: string) => Promise<void>;
   submitting: boolean;
 }) {
+  const { t } = useLanguage();
   const [orderType, setOrderType] = useState<OrderType>('takeout');
   const [tableId, setTableId] = useState<string>('');
   const [notes, setNotes] = useState('');
@@ -37,7 +39,7 @@ export function CartDrawer({
     <div className="fixed inset-0 bg-black/50 flex items-end md:items-center justify-center z-[60]">
       <div className="bg-surface-card rounded-t-2xl md:rounded-2xl shadow-2xl w-full md:max-w-lg max-h-[calc(100vh-5rem)] md:max-h-[85vh] overflow-y-auto">
         <div className="sticky top-0 bg-surface-card border-b border-border-subtle p-gutter-desktop flex justify-between items-center">
-          <h2 className="font-headline-md text-headline-md">Your Order</h2>
+          <h2 className="font-headline-md text-headline-md">{t('orders.yourOrder')}</h2>
           <button onClick={onClose} className="text-on-surface-variant text-2xl leading-none">×</button>
         </div>
 
@@ -52,7 +54,7 @@ export function CartDrawer({
                   : 'bg-surface-container-low text-on-surface-variant border-border-subtle'
               }`}
             >
-              Ăn tại quán
+              {t('orders.dineIn')}
             </button>
             <button
               type="button"
@@ -63,7 +65,7 @@ export function CartDrawer({
                   : 'bg-surface-container-low text-on-surface-variant border-border-subtle'
               }`}
             >
-              Mang về
+              {t('orders.takeoutOption')}
             </button>
           </div>
 
@@ -71,7 +73,7 @@ export function CartDrawer({
             <div key={item.dishId} className="flex justify-between items-center border-b border-border-subtle pb-3">
               <div className="flex-1">
                 <p className="font-label-md text-label-md">{item.dishName}</p>
-                <p className="text-label-sm text-text-muted">{item.unitPrice.toLocaleString()}đ each</p>
+                <p className="text-label-sm text-text-muted">{item.unitPrice.toLocaleString()}đ {t('orders.each')}</p>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -96,13 +98,13 @@ export function CartDrawer({
 
           {orderType === 'dine_in' && (
             <div>
-              <label className="font-label-md text-label-md text-on-surface-variant">Chọn bàn</label>
+              <label className="font-label-md text-label-md text-on-surface-variant">{t('orders.chooseTable')}</label>
               <select
                 value={tableId}
                 onChange={(e) => setTableId(e.target.value)}
                 className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
               >
-                <option value="">-- Chọn bàn --</option>
+                <option value="">{t('orders.selectTablePlaceholder')}</option>
                 {freeTables.map((t) => (
                   <option key={t.id} value={t.id}>{t.label}</option>
                 ))}
@@ -111,7 +113,7 @@ export function CartDrawer({
           )}
 
           <div>
-            <label className="font-label-md text-label-md text-on-surface-variant">Notes</label>
+            <label className="font-label-md text-label-md text-on-surface-variant">{t('orders.notes')}</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -121,7 +123,7 @@ export function CartDrawer({
           </div>
 
           <div className="flex justify-between font-headline-md text-headline-md pt-2">
-            <span>Total</span>
+            <span>{t('orders.total')}</span>
             <span>{total.toLocaleString()}đ</span>
           </div>
 
@@ -130,7 +132,7 @@ export function CartDrawer({
             disabled={submitting || items.length === 0 || !canSubmit}
             className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 disabled:opacity-50 transition-opacity"
           >
-            {submitting ? 'Placing order...' : 'Place Order'}
+            {submitting ? t('orders.placingOrder') : t('orders.placeOrder')}
           </button>
         </div>
       </div>

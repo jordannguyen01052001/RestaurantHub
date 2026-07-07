@@ -1,5 +1,7 @@
 'use client';
 
+import { useLanguage } from '@/lib/hooks/use-language';
+
 export function CartSummaryBar({
   itemCount,
   total,
@@ -9,6 +11,7 @@ export function CartSummaryBar({
   total: number;
   onViewCart: () => void;
 }) {
+  const { t } = useLanguage();
   const visible = itemCount > 0;
 
   return (
@@ -20,7 +23,7 @@ export function CartSummaryBar({
       <div className="bg-secondary text-on-secondary p-4 rounded-2xl shadow-2xl flex justify-between items-center">
         <div className="flex flex-col">
           <span className="font-label-sm text-label-sm opacity-80 uppercase tracking-wider">
-            {itemCount} Item{itemCount !== 1 ? 's' : ''} Selected
+            {t('orders.itemsSelected', { count: itemCount })}
           </span>
           <span className="font-headline-md text-headline-md">{total.toLocaleString()}đ</span>
         </div>
@@ -28,7 +31,7 @@ export function CartSummaryBar({
           onClick={onViewCart}
           className="tap-target bg-on-secondary text-secondary px-8 rounded-xl font-bold flex items-center gap-2 active:scale-95 transition-transform"
         >
-          <span>View Cart</span>
+          <span>{t('orders.viewCart')}</span>
           <span className="material-symbols-outlined">shopping_cart_checkout</span>
         </button>
       </div>
