@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { Order } from '@/lib/types';
+import { useLanguage } from '@/lib/hooks/use-language';
 
 const HOUR_LABELS = [
   '12 AM', '2 AM', '4 AM', '6 AM', '8 AM', '10 AM',
@@ -9,6 +10,7 @@ const HOUR_LABELS = [
 ];
 
 export function SalesTrendChart({ orders }: { orders: Order[] }) {
+  const { t } = useLanguage();
   const points = useMemo(() => {
     const hours = Array.from({ length: 12 }, (_, i) => i * 2); // full day, 0..22
     const paidToday = orders.filter((o) => o.status === 'paid');
@@ -27,7 +29,7 @@ export function SalesTrendChart({ orders }: { orders: Order[] }) {
 
   return (
     <div className="bg-surface-card rounded-xl border border-border-subtle p-gutter-desktop h-full min-h-[400px] flex flex-col">
-      <h4 className="font-headline-md text-headline-md mb-6">Sales Trend (Today)</h4>
+      <h4 className="font-headline-md text-headline-md mb-6">{t('dashboard.salesTrendToday')}</h4>
       <div className="flex-1 relative">
         <svg className="w-full h-full text-primary" viewBox="0 0 400 200">
           <path d={`${path} V200 H0 Z`} fill="currentColor" opacity="0.1" />

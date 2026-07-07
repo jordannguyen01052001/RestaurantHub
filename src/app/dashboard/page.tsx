@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { useOrders } from '@/lib/hooks/use-orders';
 import { useTables } from '@/lib/hooks/use-tables';
+import { useLanguage } from '@/lib/hooks/use-language';
 import { MetricCard } from '@/components/dashboard/metric-card';
 import { LiveOrdersPanel } from '@/components/dashboard/live-orders-panel';
 import { SalesTrendChart } from '@/components/dashboard/sales-trend-chart';
@@ -10,6 +11,7 @@ import { SalesTrendChart } from '@/components/dashboard/sales-trend-chart';
 export default function DashboardPage() {
   const { orders } = useOrders();
   const { occupiedCount, totalCount } = useTables();
+  const { t } = useLanguage();
 
   const todaysOrders = useMemo(() => {
     const start = new Date();
@@ -26,21 +28,21 @@ export default function DashboardPage() {
     <div className="p-gutter-mobile md:p-gutter-desktop space-y-gutter-desktop">
       <section className="grid grid-cols-1 md:grid-cols-3 gap-gutter-desktop">
         <MetricCard
-          label="Daily Revenue"
+          label={t('dashboard.dailyRevenue')}
           value={`${dailyRevenue.toLocaleString()}đ`}
           icon="payments"
           iconBg="bg-primary-fixed"
           iconColor="text-primary"
         />
         <MetricCard
-          label="Total Orders (Today)"
+          label={t('dashboard.totalOrdersToday')}
           value={String(todaysOrders.length)}
           icon="receipt_long"
           iconBg="bg-secondary-container"
           iconColor="text-secondary"
         />
         <MetricCard
-          label="Active Tables"
+          label={t('dashboard.activeTables')}
           value={`${occupiedCount}/${totalCount}`}
           icon="table_restaurant"
           iconBg="bg-primary-fixed"
