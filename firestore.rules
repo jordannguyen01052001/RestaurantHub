@@ -35,7 +35,7 @@ service cloud.firestore {
           && request.resource.data.createdBy == request.auth.uid;
         allow update: if request.auth != null
           && getUserRestaurantId() == restaurantId
-          && isManager()
+          && isEmployee()
           && resource.data.restaurantId == restaurantId;
       }
 
