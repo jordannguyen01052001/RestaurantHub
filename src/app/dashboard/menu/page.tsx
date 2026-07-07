@@ -3,6 +3,7 @@
 import { useState, useMemo, useRef } from 'react';
 import { useMenus } from '@/lib/hooks/use-menus';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
+import { useLanguage } from '@/lib/hooks/use-language';
 import { MenuTable } from '@/components/menu/menu-table';
 import { MenuCardGrid } from '@/components/menu/menu-card-grid';
 import { DishForm } from '@/components/menu/dish-form';
@@ -10,6 +11,7 @@ import { AccessDenied } from '@/components/common/access-denied';
 import { parseMenuImportFile } from '@/lib/excel-import';
 
 export default function MenuPage() {
+  const { t } = useLanguage();
   const { canManage } = useRestaurant();
   const { menus, loading, error, addMenu } = useMenus();
   const [category, setCategory] = useState('All Items');
@@ -52,16 +54,14 @@ export default function MenuPage() {
   };
 
   if (!canManage) return <AccessDenied message="Menu management is available to managers and admins only." />;
-  if (loading) return <div className="text-center py-12 text-text-muted">Loading menu...</div>;
+  if (loading) return <div className="text-center py-12 text-text-muted">{t('orders.loadingMenu')}</div>;
   if (error) {
     return (
       <div className="text-center py-12 text-error">
-        Failed to load menu: {error}
+        {t('menu.failedToLoadMenu', { error })}
         <br />
         <span className="text-label-sm text-text-muted">
-          This is usually a Firestore permissions issue — check that your account has the
-          correct custom claims (restaurantId/role) set, and that you signed in fresh after
-          they were set.
+          {t('menu.permissionHint')}
         </span>
       </div>
     );
@@ -71,8 +71,8 @@ export default function MenuPage() {
     <div className="p-gutter-mobile md:p-gutter-desktop space-y-gutter-desktop pb-24 md:pb-8">
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-mobile">
         <div>
-          <h1 className="font-headline-lg text-headline-lg text-text-main">Menu Management</h1>
-          <p className="font-body-md text-body-md text-text-muted">Configure and update your restaurant&apos;s digital menu items.</p>
+          <h1 className="font-headline-lg text-headline-lg text-text-main">{t('menu.title')}</h1>
+          <p className="font-body-md text-body-md text-text-muted">{t('menu.subtitle')}</p>
         </div>
         <div className="hidden md:flex items-center gap-2">
           <input
@@ -92,14 +92,14 @@ export default function MenuPage() {
             className="bg-surface-container-low text-on-surface-variant font-label-md text-label-md px-6 py-3 rounded-lg flex items-center gap-base disabled:opacity-50"
           >
             <span className="material-symbols-outlined">upload_file</span>
-            {importing ? 'Đang import...' : 'Import Excel'}
+            {importing ? t('menu.importing') : t('menu.importExcel')}
           </button>
           <button
             onClick={() => setShowForm(true)}
             className="bg-primary text-on-primary font-label-md text-label-md px-6 py-3 rounded-lg flex items-center gap-base"
           >
             <span className="material-symbols-outlined">add</span>
-            Add New Dish
+            {t('menu.addNewDish')}
           </button>
         </div>
       </header>
@@ -126,7 +126,7 @@ export default function MenuPage() {
 
       {showForm && (
         <div className="bg-surface-card p-gutter-desktop rounded-xl border border-border-subtle">
-          <h2 className="font-headline-md text-headline-md mb-4">Add New Dish</h2>
+          <h2 className="font-headline-md text-headline-md mb-4">{t('menu.addNewDish')}</h2>
           <DishForm onSubmit={handleAdd} onCancel={() => setShowForm(false)} loading={adding} />
         </div>
       )}
