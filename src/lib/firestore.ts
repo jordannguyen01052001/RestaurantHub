@@ -1,6 +1,6 @@
 import {
   collection, query, where, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc,
-  onSnapshot, Timestamp, orderBy, limit,
+  onSnapshot, Timestamp, orderBy, limit, writeBatch,
 } from 'firebase/firestore';
 import { firestore } from './firebase';
 import { Order, MenuItem, RestaurantTable, RestaurantUser, AppNotification, NotificationType, Restaurant } from './types';
@@ -354,6 +354,44 @@ export async function updateTableStatus(
     ...(status === 'free' ? { currentOrderId: null, occupiedSince: null } : {}),
     updatedAt: Timestamp.now(),
   });
+}
+
+// Merges 2+ tables into one group sharing a single order. Caller (useTables.mergeTables)
+// has already validated: none of `tables` is already in another group, and at most one
+// has an active order — this function trusts that and just applies the writes atomically.
+export async function mergeTables(
+  restaurantId: string,
+  tables: RestaurantTable[],
+  userId: string
+): Promise<void> {
+  const batch = writeBatch(firestore);
+  const tableIds = tables.map((t) => t.id);
+  const occupiedTable = tables.find((t) => t.currentOrderId) ?? null;
+  const groupLabel = tables.map((t) => t.label).join(' + ');
+  const now = Timestamp.now();
+
+  if (occupiedTable?.currentOrderId) {
+    const orderRef = doc(firestore, 'restaurants', restaurantId, 'orders', occupiedTable.currentOrderId);
+    batch.update(orderRef, {
+      tableIds,
+      tableLabel: groupLabel,
+      updatedAt: now,
+      updatedBy: userId,
+    });
+  }
+
+  for (const table of tables) {
+    const tableRef = doc(firestore, 'restaurants', restaurantId, 'tables', table.id);
+    batch.update(tableRef, {
+      groupTableIds: tableIds,
+      status: 'occupied',
+      currentOrderId: occupiedTable?.currentOrderId ?? null,
+      occupiedSince: occupiedTable?.occupiedSince ? Timestamp.fromDate(occupiedTable.occupiedSince) : now,
+      updatedAt: now,
+    });
+  }
+
+  await batch.commit();
 }
 
 export function subscribeToTables(
