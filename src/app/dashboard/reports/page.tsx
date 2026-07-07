@@ -11,18 +11,7 @@ import { RevenueBarChart } from '@/components/reports/revenue-bar-chart';
 import { PaymentDonutChart } from '@/components/reports/payment-donut-chart';
 import { TransactionTable } from '@/components/reports/transaction-table';
 import { AccessDenied } from '@/components/common/access-denied';
-
-const RANGE_TITLES: Record<ReportRange, string> = {
-  day: 'Revenue by Day',
-  week: 'Revenue by Week',
-  month: 'Revenue by Month',
-};
-
-const RANGE_TABS: Array<{ value: ReportRange; label: string }> = [
-  { value: 'day', label: 'Ngày' },
-  { value: 'week', label: 'Tuần' },
-  { value: 'month', label: 'Tháng' },
-];
+import { useLanguage } from '@/lib/hooks/use-language';
 
 export default function ReportsPage() {
   const { canManage } = useRestaurant();
@@ -31,6 +20,19 @@ export default function ReportsPage() {
   const { orders: paidOrders } = usePaidOrders();
   const [exportType, setExportType] = useState<'week' | 'month'>('week');
   const [exportValue, setExportValue] = useState('');
+  const { t } = useLanguage();
+
+  const RANGE_TITLES: Record<ReportRange, string> = {
+    day: t('reports.revenueByDay'),
+    week: t('reports.revenueByWeek'),
+    month: t('reports.revenueByMonth'),
+  };
+
+  const RANGE_TABS: Array<{ value: ReportRange; label: string }> = [
+    { value: 'day', label: t('reports.rangeDay') },
+    { value: 'week', label: t('reports.rangeWeek') },
+    { value: 'month', label: t('reports.rangeMonth') },
+  ];
 
   const handleExport = () => {
     if (!exportValue) return;
@@ -44,31 +46,31 @@ export default function ReportsPage() {
   return (
     <div className="p-gutter-mobile md:p-gutter-desktop space-y-gutter-desktop pb-24 md:pb-8">
       <div>
-        <h1 className="font-headline-lg text-headline-lg text-on-surface">Analytics & Reporting</h1>
-        <p className="text-body-md text-text-muted">Insightful data to drive your kitchen&apos;s efficiency.</p>
+        <h1 className="font-headline-lg text-headline-lg text-on-surface">{t('reports.pageTitle')}</h1>
+        <p className="text-body-md text-text-muted">{t('reports.pageSubtitle')}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-stack-loose">
         <MetricBentoCard
-          label="Total Revenue (Today)"
+          label={t('reports.totalRevenueToday')}
           value={`${stats.totalRevenue.toLocaleString()}đ`}
-          changeLabel="Today"
+          changeLabel={t('reports.today')}
           changeTone="positive"
           barColor="bg-primary"
           barWidthPct={75}
         />
         <MetricBentoCard
-          label="Average Order"
+          label={t('reports.averageOrder')}
           value={`${Math.round(stats.averageOrder).toLocaleString()}đ`}
-          changeLabel="Today"
+          changeLabel={t('reports.today')}
           changeTone="neutral"
           barColor="bg-secondary"
           barWidthPct={50}
         />
         <MetricBentoCard
-          label="Active Orders"
+          label={t('reports.activeOrders')}
           value={String(stats.activeOrders)}
-          changeLabel="Now"
+          changeLabel={t('reports.now')}
           changeTone="neutral"
           barColor="bg-tertiary"
           barWidthPct={65}
@@ -91,7 +93,7 @@ export default function ReportsPage() {
 
       <div className="bg-surface-card p-gutter-desktop rounded-xl border border-border-subtle flex flex-wrap items-end gap-4">
         <div>
-          <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">Loại kỳ</label>
+          <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">{t('reports.periodType')}</label>
           <select
             value={exportType}
             onChange={(e) => {
@@ -100,12 +102,12 @@ export default function ReportsPage() {
             }}
             className="px-3 py-2 border border-border-subtle rounded-lg"
           >
-            <option value="week">Tuần</option>
-            <option value="month">Tháng</option>
+            <option value="week">{t('reports.rangeWeek')}</option>
+            <option value="month">{t('reports.rangeMonth')}</option>
           </select>
         </div>
         <div>
-          <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">Chọn kỳ</label>
+          <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">{t('reports.selectPeriod')}</label>
           <input
             type={exportType}
             value={exportValue}
@@ -118,7 +120,7 @@ export default function ReportsPage() {
           disabled={!exportValue}
           className="px-6 py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md disabled:opacity-50"
         >
-          Xuất Excel
+          {t('reports.exportExcel')}
         </button>
       </div>
 
@@ -129,16 +131,16 @@ export default function ReportsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-stack-loose">
         <div className="bg-surface-card p-gutter-desktop rounded-xl border border-border-subtle">
-          <h3 className="font-headline-md text-headline-md text-on-surface mb-gutter-desktop">Top Sellers</h3>
+          <h3 className="font-headline-md text-headline-md text-on-surface mb-gutter-desktop">{t('reports.topSellers')}</h3>
           <div className="space-y-gutter-desktop">
             {stats.topItems.length === 0 ? (
-              <p className="text-text-muted text-center py-4">No sales yet today</p>
+              <p className="text-text-muted text-center py-4">{t('reports.noSalesToday')}</p>
             ) : (
               stats.topItems.map((item) => (
                 <div key={item.name} className="flex items-center justify-between">
                   <div>
                     <p className="font-label-md text-label-md text-on-surface">{item.name}</p>
-                    <p className="text-xs text-text-muted">{item.count} units sold</p>
+                    <p className="text-xs text-text-muted">{t('reports.unitsSold', { count: item.count })}</p>
                   </div>
                   <p className="font-bold text-on-surface">{item.revenue.toLocaleString()}đ</p>
                 </div>
