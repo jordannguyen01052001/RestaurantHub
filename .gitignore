@@ -11,3 +11,6 @@ serviceAccountKey.json
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# Claude Code local worktrees (full repo copies, not meant to be tracked)
+.claude/worktrees/
