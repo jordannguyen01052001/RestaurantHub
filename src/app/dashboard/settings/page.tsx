@@ -5,10 +5,12 @@ import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { useRestaurantSettings } from '@/lib/hooks/use-restaurant-settings';
 import { VIETQR_BANKS } from '@/lib/vietqr-banks';
 import { AccessDenied } from '@/components/common/access-denied';
+import { useLanguage } from '@/lib/hooks/use-language';
 
 export default function SettingsPage() {
   const { canEdit } = useRestaurant();
   const { restaurant, loading, updateSettings } = useRestaurantSettings();
+  const { t } = useLanguage();
 
   const [bin, setBin] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
@@ -48,34 +50,34 @@ export default function SettingsPage() {
 
   return (
     <div className="p-gutter-mobile md:p-gutter-desktop space-y-gutter-desktop">
-      <h1 className="font-headline-lg text-headline-lg">Settings</h1>
+      <h1 className="font-headline-lg text-headline-lg">{t('nav.settings')}</h1>
       <p className="text-text-muted">
-        Restaurant configuration options will live here. Looking to manage staff? Head to{' '}
-        <a href="/dashboard/team" className="text-primary underline">Team</a>.
+        {t('settings.configTextPrefix')}{' '}
+        <a href="/dashboard/team" className="text-primary underline">{t('nav.team')}</a>{t('settings.configTextSuffix')}
       </p>
 
       <div className="bg-surface-card p-gutter-desktop rounded-xl border border-border-subtle max-w-md">
-        <h2 className="font-headline-md text-headline-md text-on-surface mb-4">Tài khoản nhận tiền</h2>
+        <h2 className="font-headline-md text-headline-md text-on-surface mb-4">{t('settings.bankAccountSection')}</h2>
         {loading ? (
-          <p className="text-text-muted">Đang tải...</p>
+          <p className="text-text-muted">{t('common.loading')}</p>
         ) : (
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">Ngân hàng</label>
+              <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">{t('settings.bank')}</label>
               <select
                 value={bin}
                 onChange={(e) => setBin(e.target.value)}
                 required
                 className="w-full px-3 py-2 border border-border-subtle rounded-lg"
               >
-                <option value="">-- Chọn ngân hàng --</option>
+                <option value="">{t('settings.selectBankPlaceholder')}</option>
                 {VIETQR_BANKS.map((b) => (
                   <option key={b.bin} value={b.bin}>{b.shortName}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">Số tài khoản</label>
+              <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">{t('settings.accountNumber')}</label>
               <input
                 value={accountNumber}
                 onChange={(e) => setAccountNumber(e.target.value)}
@@ -84,7 +86,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">Tên chủ tài khoản</label>
+              <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">{t('settings.accountHolderName')}</label>
               <input
                 value={accountName}
                 onChange={(e) => setAccountName(e.target.value)}
@@ -97,9 +99,9 @@ export default function SettingsPage() {
               disabled={saving}
               className="px-4 py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md disabled:opacity-50"
             >
-              {saving ? 'Đang lưu...' : 'Lưu'}
+              {saving ? t('menu.saving') : t('common.save')}
             </button>
-            {saved && <p className="text-status-ready text-label-sm">Đã lưu.</p>}
+            {saved && <p className="text-status-ready text-label-sm">{t('settings.saved')}</p>}
           </form>
         )}
       </div>
