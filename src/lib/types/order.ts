@@ -16,6 +16,7 @@ export interface Order {
   restaurantId: string;
   tableId: string | null;
   tableLabel: string | null;
+  tableIds?: string[] | null;
   orderType: OrderType;
   createdBy: string;
   createdAt: Date;

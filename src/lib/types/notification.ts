@@ -1,4 +1,4 @@
-export type NotificationType = 'new_order' | 'order_ready';
+export type NotificationType = 'new_order' | 'order_ready' | 'order_updated';
 
 export interface AppNotification {
   id: string;
