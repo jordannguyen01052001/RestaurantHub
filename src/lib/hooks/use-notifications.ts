@@ -1,14 +1,17 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { AppNotification } from '../types';
 import { subscribeToNotifications, markNotificationRead } from '../firestore';
+import { playNotificationSound } from '../sound';
 import { useAuth } from './use-auth';
 
 export function useNotifications() {
   const { user } = useAuth();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
+  const latestSeenIdRef = useRef<string | null>(null);
+  const isFirstLoadRef = useRef(true);
 
   useEffect(() => {
     // Firestore rules restrict notification reads to managers/admins — skip subscribing
@@ -20,9 +23,20 @@ export function useNotifications() {
       return;
     }
     setLoading(true);
+    isFirstLoadRef.current = true;
+    latestSeenIdRef.current = null;
     return subscribeToNotifications(
       user.restaurantId,
       (n) => {
+        // Notifications are ordered newest-first; only chime for a genuinely new
+        // latest id, and never on the initial snapshot (that would fire on every login).
+        const latest = n[0] ?? null;
+        const latestId = latest?.id ?? null;
+        if (!isFirstLoadRef.current && latestId && latestId !== latestSeenIdRef.current && latest?.type === 'new_order') {
+          playNotificationSound();
+        }
+        isFirstLoadRef.current = false;
+        latestSeenIdRef.current = latestId;
         setNotifications(n);
         setLoading(false);
       },
