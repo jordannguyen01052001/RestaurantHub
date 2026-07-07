@@ -36,7 +36,7 @@ export function SalesTrendChart({ orders }: { orders: Order[] }) {
           <path d={path} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         </svg>
         <div className="flex justify-between mt-4 text-label-sm text-on-surface-variant">
-          {HOUR_LABELS.map((t) => <span key={t}>{t}</span>)}
+          {HOUR_LABELS.map((label) => <span key={label}>{label}</span>)}
         </div>
       </div>
     </div>
