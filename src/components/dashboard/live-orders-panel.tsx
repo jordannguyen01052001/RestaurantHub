@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Order } from '@/lib/types';
 import { useLanguage } from '@/lib/hooks/use-language';
+import { OrderStatusBadge } from '@/components/orders/order-status-badge';
 
 const STRIPE: Record<Order['status'], string> = {
   pending: 'bg-status-pending',
@@ -39,9 +40,7 @@ export function LiveOrdersPanel({ orders }: { orders: Order[] }) {
                   <p className="text-body-md text-on-surface-variant mt-1">
                     {order.items.map((i) => `${i.quantity}x ${i.dishName}`).join(', ')}
                   </p>
-                  <span className="font-label-sm text-label-sm mt-2 inline-block uppercase text-on-surface-variant">
-                    {order.status}
-                  </span>
+                  <OrderStatusBadge status={order.status} />
                 </div>
               </div>
             </Link>
