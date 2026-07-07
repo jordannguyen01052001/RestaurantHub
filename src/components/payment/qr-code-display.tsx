@@ -1,6 +1,7 @@
 'use client';
 
 import { BankAccount } from '@/lib/types';
+import { useLanguage } from '@/lib/hooks/use-language';
 
 export function QRCodeDisplay({
   amount,
@@ -13,10 +14,12 @@ export function QRCodeDisplay({
   orderId: string;
   loading: boolean;
 }) {
+  const { t } = useLanguage();
+
   if (loading) {
     return (
       <div className="flex flex-col items-center space-y-4 text-center">
-        <p className="text-body-md text-text-muted">Đang tải...</p>
+        <p className="text-body-md text-text-muted">{t('common.loading')}</p>
       </div>
     );
   }
@@ -25,10 +28,10 @@ export function QRCodeDisplay({
     return (
       <div className="flex flex-col items-center space-y-4 text-center">
         <p className="text-body-md text-text-muted">
-          Nhà hàng chưa cấu hình tài khoản nhận tiền.
+          {t('payment.notConfigured')}
         </p>
         <a href="/dashboard/settings" className="text-primary underline font-label-md text-label-md">
-          Đi tới Cài đặt
+          {t('payment.goToSettings')}
         </a>
       </div>
     );
@@ -45,7 +48,7 @@ export function QRCodeDisplay({
         <img src={qrCodeUrl} alt="Payment QR code" className="w-56 h-56" />
       </div>
       <div className="text-center">
-        <p className="text-label-sm text-text-muted">Amount to pay</p>
+        <p className="text-label-sm text-text-muted">{t('payment.amountToPay')}</p>
         <p className="font-headline-lg text-headline-lg">{amount.toLocaleString()}đ</p>
       </div>
       <p className="text-label-sm text-text-muted text-center">
