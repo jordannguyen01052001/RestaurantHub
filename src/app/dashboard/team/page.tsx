@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { useTeam } from '@/lib/hooks/use-team';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { useAuth } from '@/lib/hooks/use-auth';
+import { useLanguage } from '@/lib/hooks/use-language';
 import { RestaurantUser } from '@/lib/types';
 import { AccessDenied } from '@/components/common/access-denied';
 import { TeamStatCard } from '@/components/team/team-stat-card';
@@ -16,6 +17,7 @@ export default function TeamPage() {
   const { canEdit, restaurantId } = useRestaurant();
   const { user } = useAuth();
   const { staff, loading, error, addStaff, updateStaff, removeStaff } = useTeam();
+  const { t } = useLanguage();
   const [showAddModal, setShowAddModal] = useState(false);
   const [page, setPage] = useState(0);
   const [deleteResult, setDeleteResult] = useState<{ name: string; fullyDeleted: boolean; uid: string } | null>(null);
@@ -52,9 +54,9 @@ export default function TeamPage() {
     <div className="p-gutter-mobile md:p-gutter-desktop space-y-gutter-desktop pb-24 md:pb-8">
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-mobile">
         <div>
-          <h1 className="font-headline-lg text-headline-lg text-text-main">Staff Management</h1>
+          <h1 className="font-headline-lg text-headline-lg text-text-main">{t('team.title')}</h1>
           <p className="font-body-md text-body-md text-text-muted">
-            Manage your kitchen and floor team permissions.
+            {t('team.subtitle')}
           </p>
         </div>
         <button
@@ -62,7 +64,7 @@ export default function TeamPage() {
           className="bg-primary text-on-primary font-label-md text-label-md px-6 py-3 rounded-lg flex items-center gap-base whitespace-nowrap"
         >
           <span className="material-symbols-outlined">person_add</span>
-          Add New Employee
+          {t('team.addNewEmployee')}
         </button>
       </header>
 
@@ -77,14 +79,12 @@ export default function TeamPage() {
           <div>
             {deleteResult.fullyDeleted ? (
               <p className="font-label-sm text-label-sm text-status-ready">
-                {deleteResult.name} was fully removed — their Firebase account and all
-                access were deleted.
+                {t('team.fullyRemoved', { name: deleteResult.name })}
               </p>
             ) : (
               <>
                 <p className="font-label-sm text-label-sm text-status-pending mb-2">
-                  {deleteResult.name}&apos;s data was removed, but automatic deactivation
-                  didn&apos;t run. Run this to fully revoke access:
+                  {t('team.dataRemovedNoDeactivate', { name: deleteResult.name })}
                 </p>
                 <code className="block bg-surface-container-highest px-3 py-2 rounded text-label-sm select-all">
                   node scripts/deactivate-staff.js {deleteResult.uid}
@@ -102,30 +102,30 @@ export default function TeamPage() {
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter-desktop">
-        <TeamStatCard label="Total Staff" value={totalStaff} icon="groups" iconBg="bg-primary-fixed" iconColor="text-primary" />
-        <TeamStatCard label="Admins" value={totalAdmins} icon="shield" iconBg="bg-secondary-container" iconColor="text-on-secondary" />
-        <TeamStatCard label="Managers" value={totalManagers} icon="verified" iconBg="bg-surface-container-highest" iconColor="text-tertiary" />
-        <TeamStatCard label="Active Now" value={totalActive} icon="check_circle" iconBg="bg-status-ready/20" iconColor="text-status-ready" />
+        <TeamStatCard label={t('team.totalStaff')} value={totalStaff} icon="groups" iconBg="bg-primary-fixed" iconColor="text-primary" />
+        <TeamStatCard label={t('team.admins')} value={totalAdmins} icon="shield" iconBg="bg-secondary-container" iconColor="text-on-secondary" />
+        <TeamStatCard label={t('team.managers')} value={totalManagers} icon="verified" iconBg="bg-surface-container-highest" iconColor="text-tertiary" />
+        <TeamStatCard label={t('team.activeNow')} value={totalActive} icon="check_circle" iconBg="bg-status-ready/20" iconColor="text-status-ready" />
       </div>
 
       <div className="bg-surface-card border border-border-subtle rounded-xl shadow-sm overflow-hidden">
         {loading ? (
-          <div className="text-center py-12 text-text-muted">Loading team...</div>
+          <div className="text-center py-12 text-text-muted">{t('team.loadingTeam')}</div>
         ) : error ? (
-          <div className="text-center py-12 text-error">Failed to load team: {error}</div>
+          <div className="text-center py-12 text-error">{t('team.failedToLoadTeam', { error })}</div>
         ) : staff.length === 0 ? (
-          <p className="text-center py-12 text-text-muted">No staff yet — add your first employee above.</p>
+          <p className="text-center py-12 text-text-muted">{t('team.noStaffYet')}</p>
         ) : (
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-surface-container-low border-b border-border-subtle">
-                    <th className="px-6 py-4 font-label-md text-label-md text-text-muted">Employee</th>
-                    <th className="px-6 py-4 font-label-md text-label-md text-text-muted">Username</th>
-                    <th className="px-6 py-4 font-label-md text-label-md text-text-muted">Role</th>
-                    <th className="px-6 py-4 font-label-md text-label-md text-text-muted">Status</th>
-                    <th className="px-6 py-4 font-label-md text-label-md text-text-muted text-right">Actions</th>
+                    <th className="px-6 py-4 font-label-md text-label-md text-text-muted">{t('team.employeeCol')}</th>
+                    <th className="px-6 py-4 font-label-md text-label-md text-text-muted">{t('team.usernameCol')}</th>
+                    <th className="px-6 py-4 font-label-md text-label-md text-text-muted">{t('team.roleCol')}</th>
+                    <th className="px-6 py-4 font-label-md text-label-md text-text-muted">{t('menu.statusCol')}</th>
+                    <th className="px-6 py-4 font-label-md text-label-md text-text-muted text-right">{t('menu.actionsCol')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -144,7 +144,7 @@ export default function TeamPage() {
             </div>
             <div className="px-6 py-4 bg-surface-container-low border-t border-border-subtle flex justify-between items-center">
               <p className="font-label-sm text-label-sm text-text-muted">
-                Showing {Math.min(paginated.length, PAGE_SIZE)} of {staff.length} staff members
+                {t('team.showingCount', { shown: Math.min(paginated.length, PAGE_SIZE), total: staff.length })}
               </p>
               <div className="flex gap-2">
                 <button
