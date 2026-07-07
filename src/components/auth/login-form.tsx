@@ -7,6 +7,7 @@ import { auth } from '@/lib/firebase';
 import { resolveLoginIdentifier } from '@/lib/username-auth';
 import { useAuth } from '@/lib/hooks/use-auth';
 import { useLanguage } from '@/lib/hooks/use-language';
+import { LanguageToggle } from '@/components/common/language-toggle';
 
 export function LoginForm() {
   const [identifier, setIdentifier] = useState('');
@@ -72,10 +73,9 @@ export function LoginForm() {
       >
         {loading ? t('auth.loggingIn') : t('auth.login')}
       </button>
-      <p className="text-center text-body-md text-text-muted">
-        {t('auth.noAccount')}{' '}
-        <a href="/signup" className="text-primary font-label-md text-label-md hover:underline">{t('auth.signUpLink')}</a>
-      </p>
+      <div className="flex justify-center">
+        <LanguageToggle />
+      </div>
     </form>
   );
 }
