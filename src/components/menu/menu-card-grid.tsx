@@ -3,14 +3,16 @@
 import Link from 'next/link';
 import { MenuItem } from '@/lib/types';
 import { useMenus } from '@/lib/hooks/use-menus';
+import { useLanguage } from '@/lib/hooks/use-language';
 
 export function MenuCardGrid({ items }: { items: MenuItem[] }) {
   const { deleteMenu } = useMenus();
+  const { t } = useLanguage();
 
   const handleDelete = (e: React.MouseEvent, item: MenuItem) => {
     e.preventDefault();
     e.stopPropagation();
-    if (confirm(`Delete "${item.name}"? This cannot be undone.`)) {
+    if (confirm(t('menu.deleteConfirm', { name: item.name }))) {
       deleteMenu(item.id);
     }
   };
@@ -28,7 +30,7 @@ export function MenuCardGrid({ items }: { items: MenuItem[] }) {
               <button
                 onClick={(e) => handleDelete(e, item)}
                 className="absolute top-2 left-2 w-8 h-8 rounded-full bg-background/90 flex items-center justify-center text-error"
-                aria-label={`Delete ${item.name}`}
+                aria-label={t('menu.deleteAriaLabel', { name: item.name })}
               >
                 <span className="material-symbols-outlined text-[18px]">delete</span>
               </button>

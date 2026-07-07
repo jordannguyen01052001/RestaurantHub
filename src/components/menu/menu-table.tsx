@@ -3,12 +3,14 @@
 import Link from 'next/link';
 import { MenuItem } from '@/lib/types';
 import { useMenus } from '@/lib/hooks/use-menus';
+import { useLanguage } from '@/lib/hooks/use-language';
 
 export function MenuTable({ items }: { items: MenuItem[] }) {
   const { updateMenu, deleteMenu } = useMenus();
+  const { t } = useLanguage();
 
   const handleDelete = (item: MenuItem) => {
-    if (confirm(`Delete "${item.name}"? This cannot be undone.`)) {
+    if (confirm(t('menu.deleteConfirm', { name: item.name }))) {
       deleteMenu(item.id);
     }
   };
@@ -18,11 +20,11 @@ export function MenuTable({ items }: { items: MenuItem[] }) {
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="bg-surface-container-low border-b border-border-subtle">
-            <th className="px-6 py-4 font-label-md text-label-md text-text-muted">Item Details</th>
-            <th className="px-6 py-4 font-label-md text-label-md text-text-muted">Category</th>
-            <th className="px-6 py-4 font-label-md text-label-md text-text-muted">Price</th>
-            <th className="px-6 py-4 font-label-md text-label-md text-text-muted text-center">Status</th>
-            <th className="px-6 py-4 font-label-md text-label-md text-text-muted text-right">Actions</th>
+            <th className="px-6 py-4 font-label-md text-label-md text-text-muted">{t('menu.itemDetailsCol')}</th>
+            <th className="px-6 py-4 font-label-md text-label-md text-text-muted">{t('menu.categoryCol')}</th>
+            <th className="px-6 py-4 font-label-md text-label-md text-text-muted">{t('menu.priceCol')}</th>
+            <th className="px-6 py-4 font-label-md text-label-md text-text-muted text-center">{t('menu.statusCol')}</th>
+            <th className="px-6 py-4 font-label-md text-label-md text-text-muted text-right">{t('menu.actionsCol')}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border-subtle">
@@ -65,7 +67,7 @@ export function MenuTable({ items }: { items: MenuItem[] }) {
                 <button
                   onClick={() => handleDelete(item)}
                   className="p-2 hover:bg-error-container hover:text-error rounded-full inline-flex text-on-surface-variant ml-1"
-                  aria-label={`Delete ${item.name}`}
+                  aria-label={t('menu.deleteAriaLabel', { name: item.name })}
                 >
                   <span className="material-symbols-outlined">delete</span>
                 </button>
