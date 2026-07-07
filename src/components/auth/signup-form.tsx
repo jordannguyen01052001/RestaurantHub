@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { registerUser } from '@/lib/auth';
 import { useAuth } from '@/lib/hooks/use-auth';
+import { useLanguage } from '@/lib/hooks/use-language';
 
 export function SignUpForm() {
   const [email, setEmail] = useState('');
@@ -15,6 +16,7 @@ export function SignUpForm() {
   const [submitted, setSubmitted] = useState(false);
   const router = useRouter();
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   // Same race fix as LoginForm: wait for useAuth's context to actually reflect the new
   // session before navigating, rather than pushing immediately after registerUser
@@ -33,16 +35,16 @@ export function SignUpForm() {
       await registerUser(email, password, displayName, restaurantName);
       setSubmitted(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign up failed');
+      setError(err instanceof Error ? err.message : t('auth.signUpFailed'));
       setLoading(false);
     }
   };
 
   const fields: Array<{ label: string; value: string; setter: (v: string) => void; type: string }> = [
-    { label: 'Restaurant Name', value: restaurantName, setter: setRestaurantName, type: 'text' },
-    { label: 'Your Name', value: displayName, setter: setDisplayName, type: 'text' },
-    { label: 'Email', value: email, setter: setEmail, type: 'email' },
-    { label: 'Password', value: password, setter: setPassword, type: 'password' },
+    { label: t('auth.restaurantName'), value: restaurantName, setter: setRestaurantName, type: 'text' },
+    { label: t('auth.yourName'), value: displayName, setter: setDisplayName, type: 'text' },
+    { label: t('auth.email'), value: email, setter: setEmail, type: 'email' },
+    { label: t('auth.password'), value: password, setter: setPassword, type: 'password' },
   ];
 
   return (
@@ -66,11 +68,11 @@ export function SignUpForm() {
         disabled={loading}
         className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 disabled:opacity-50 transition-opacity"
       >
-        {loading ? 'Creating account...' : 'Sign Up'}
+        {loading ? t('auth.creatingAccount') : t('auth.signUp')}
       </button>
       <p className="text-center text-body-md text-text-muted">
-        Already have an account?{' '}
-        <a href="/login" className="text-primary font-label-md text-label-md hover:underline">Log in</a>
+        {t('auth.haveAccount')}{' '}
+        <a href="/login" className="text-primary font-label-md text-label-md hover:underline">{t('auth.logInLink')}</a>
       </p>
       <p className="text-center text-xs text-text-muted">
         Bằng việc đăng ký, bạn đồng ý với{' '}

@@ -6,6 +6,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { resolveLoginIdentifier } from '@/lib/username-auth';
 import { useAuth } from '@/lib/hooks/use-auth';
+import { useLanguage } from '@/lib/hooks/use-language';
 
 export function LoginForm() {
   const [identifier, setIdentifier] = useState('');
@@ -15,6 +16,7 @@ export function LoginForm() {
   const [submitted, setSubmitted] = useState(false);
   const router = useRouter();
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   // Navigate only once useAuth's context has actually caught up with the new session
   // (its onAuthStateChanged handler + forced token refresh are async and can take a
@@ -35,7 +37,7 @@ export function LoginForm() {
       await signInWithEmailAndPassword(auth, resolveLoginIdentifier(identifier), password);
       setSubmitted(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
+      setError(err instanceof Error ? err.message : t('auth.loginFailed'));
       setLoading(false);
     }
   };
@@ -43,7 +45,7 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-stack-loose w-full max-w-md mx-auto">
       <div>
-        <label className="font-label-md text-label-md text-on-surface-variant">Email or Username</label>
+        <label className="font-label-md text-label-md text-on-surface-variant">{t('auth.emailOrUsername')}</label>
         <input
           type="text"
           value={identifier}
@@ -53,7 +55,7 @@ export function LoginForm() {
         />
       </div>
       <div>
-        <label className="font-label-md text-label-md text-on-surface-variant">Password</label>
+        <label className="font-label-md text-label-md text-on-surface-variant">{t('auth.password')}</label>
         <input
           type="password"
           value={password}
@@ -68,11 +70,11 @@ export function LoginForm() {
         disabled={loading}
         className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 disabled:opacity-50 transition-opacity"
       >
-        {loading ? 'Logging in...' : 'Login'}
+        {loading ? t('auth.loggingIn') : t('auth.login')}
       </button>
       <p className="text-center text-body-md text-text-muted">
-        Don&apos;t have an account?{' '}
-        <a href="/signup" className="text-primary font-label-md text-label-md hover:underline">Sign up</a>
+        {t('auth.noAccount')}{' '}
+        <a href="/signup" className="text-primary font-label-md text-label-md hover:underline">{t('auth.signUpLink')}</a>
       </p>
     </form>
   );
