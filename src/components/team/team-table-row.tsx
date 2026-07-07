@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { RestaurantUser, UserRole } from '@/lib/types';
 import { emailToUsername } from '@/lib/username-auth';
+import { useLanguage } from '@/lib/hooks/use-language';
 
 const ROLE_STYLES: Record<UserRole, string> = {
   admin: 'bg-secondary-container text-on-secondary',
@@ -32,6 +33,7 @@ export function TeamTableRow({
   const [status, setStatus] = useState(member.status);
   const [saving, setSaving] = useState(false);
   const [followUp, setFollowUp] = useState<{ success: boolean; text: string } | null>(null);
+  const { t } = useLanguage();
 
   const username = emailToUsername(member.email);
   const initials = member.displayName
@@ -47,11 +49,11 @@ export function TeamTableRow({
       const { activated } = await onUpdate(member.id, { displayName, role, status });
       setEditing(false);
       if (activated === true) {
-        setFollowUp({ success: true, text: 'Role updated and re-activated automatically.' });
+        setFollowUp({ success: true, text: t('team.roleUpdatedReactivated') });
       } else if (activated === false) {
         setFollowUp({
           success: false,
-          text: `Automatic activation didn't run — run this manually: node scripts/set-staff-claims.js ${member.id} ${restaurantId} ${role}`,
+          text: t('team.activationDidntRun', { command: `node scripts/set-staff-claims.js ${member.id} ${restaurantId} ${role}` }),
         });
       }
     } finally {
@@ -60,7 +62,7 @@ export function TeamTableRow({
   };
 
   const handleDelete = () => {
-    if (!confirm(`Remove ${member.displayName}? This cannot be undone.`)) return;
+    if (!confirm(t('team.removeConfirm', { name: member.displayName }))) return;
     onDelete(member);
   };
 
@@ -79,31 +81,31 @@ export function TeamTableRow({
               onChange={(e) => setRole(e.target.value as UserRole)}
               className="px-3 py-2 border border-border-subtle rounded-lg text-label-md"
             >
-              <option value="employee">Employee</option>
-              <option value="manager">Manager</option>
-              <option value="admin">Admin</option>
+              <option value="employee">{t('dashboard.roleEmployee')}</option>
+              <option value="manager">{t('dashboard.roleManager')}</option>
+              <option value="admin">{t('dashboard.roleAdmin')}</option>
             </select>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as RestaurantUser['status'])}
               className="px-3 py-2 border border-border-subtle rounded-lg text-label-md"
             >
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="active">{t('team.statusActive')}</option>
+              <option value="inactive">{t('team.statusInactive')}</option>
             </select>
             <button
               onClick={() => setEditing(false)}
               disabled={saving}
               className="px-4 py-2 border border-border-subtle rounded-lg text-label-sm text-on-surface-variant"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               onClick={handleSave}
               disabled={saving}
               className="px-4 py-2 bg-primary text-on-primary rounded-lg text-label-sm disabled:opacity-50"
             >
-              {saving ? 'Saving...' : 'Save'}
+              {saving ? t('menu.saving') : t('common.save')}
             </button>
           </div>
         </td>
@@ -121,31 +123,31 @@ export function TeamTableRow({
             </div>
             <div>
               <p className="font-label-md text-label-md">
-                {member.displayName} {isSelf && <span className="text-text-muted">(you)</span>}
+                {member.displayName} {isSelf && <span className="text-text-muted">{t('team.you')}</span>}
               </p>
               <p className="text-label-sm text-text-muted">{member.email}</p>
             </div>
           </div>
         </td>
         <td className="px-6 py-4 text-body-md text-on-surface-variant">
-          {username ? `@${username}` : <span className="text-text-muted italic">email login</span>}
+          {username ? `@${username}` : <span className="text-text-muted italic">{t('team.emailLogin')}</span>}
         </td>
         <td className="px-6 py-4">
           <span className={`font-label-sm text-label-sm px-2 py-0.5 rounded-full uppercase ${ROLE_STYLES[member.role]}`}>
-            {member.role}
+            {t(`dashboard.role${member.role.charAt(0).toUpperCase()}${member.role.slice(1)}`)}
           </span>
         </td>
         <td className="px-6 py-4">
           <span className="flex items-center gap-1.5 text-label-sm text-on-surface-variant">
             <span className={`w-2 h-2 rounded-full ${member.status === 'active' ? 'bg-status-ready' : 'bg-text-muted'}`} />
-            {member.status === 'active' ? 'Active' : 'Inactive'}
+            {member.status === 'active' ? t('team.statusActive') : t('team.statusInactive')}
           </span>
         </td>
         <td className="px-6 py-4 text-right">
           <button
             onClick={() => setEditing(true)}
             className="p-2 hover:bg-surface-container-high rounded-full inline-flex text-on-surface-variant"
-            aria-label={`Edit ${member.displayName}`}
+            aria-label={t('team.editAriaLabel', { name: member.displayName })}
           >
             <span className="material-symbols-outlined text-[20px]">edit</span>
           </button>
@@ -153,7 +155,7 @@ export function TeamTableRow({
             <button
               onClick={handleDelete}
               className="p-2 hover:bg-error-container hover:text-error rounded-full inline-flex text-on-surface-variant ml-1"
-              aria-label={`Remove ${member.displayName}`}
+              aria-label={t('team.removeAriaLabel', { name: member.displayName })}
             >
               <span className="material-symbols-outlined text-[20px]">delete</span>
             </button>
