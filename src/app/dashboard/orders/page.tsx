@@ -51,7 +51,11 @@ export default function OrdersPage() {
     setSubmitting(true);
     try {
       const table = tables.find((t) => t.id === tableId);
-      const orderId = await createNewOrder(cart.items, cart.total, orderType, tableId, table?.label || null, notes);
+      const tableIds = table?.groupTableIds ?? (tableId ? [tableId] : null);
+      const tableLabel = table?.groupTableIds
+        ? table.groupTableIds.map((id) => tables.find((t) => t.id === id)?.label).filter(Boolean).join(' + ')
+        : table?.label || null;
+      const orderId = await createNewOrder(cart.items, cart.total, orderType, tableId, tableLabel, tableIds, notes);
       cart.clear();
       setCartOpen(false);
       router.push(`/dashboard/orders/${orderId}`);

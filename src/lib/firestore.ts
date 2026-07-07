@@ -79,12 +79,14 @@ export async function createOrder(
   orderType: Order['orderType'],
   tableId: string | null,
   tableLabel: string | null,
+  tableIds: string[] | null,
   notes?: string
 ): Promise<string> {
   const docRef = await addDoc(collection(firestore, 'restaurants', restaurantId, 'orders'), {
     restaurantId,
     tableId,
     tableLabel,
+    tableIds,
     orderType,
     createdBy: userId,
     createdAt: Timestamp.now(),
@@ -99,8 +101,9 @@ export async function createOrder(
     updatedBy: userId,
   });
 
-  if (tableId) {
-    const tableRef = doc(firestore, 'restaurants', restaurantId, 'tables', tableId);
+  const idsToOccupy = tableIds ?? (tableId ? [tableId] : []);
+  for (const id of idsToOccupy) {
+    const tableRef = doc(firestore, 'restaurants', restaurantId, 'tables', id);
     const tableSnap = await getDoc(tableRef);
     const wasAlreadyOccupied = tableSnap.data()?.status === 'occupied';
     await updateDoc(tableRef, {

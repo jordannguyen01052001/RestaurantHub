@@ -27,7 +27,20 @@ export function CartDrawer({
   const [orderType, setOrderType] = useState<OrderType>('takeout');
   const [tableId, setTableId] = useState<string>('');
   const [notes, setNotes] = useState('');
-  const freeTables = tables.filter((table) => table.status === 'free');
+  const freeTables = (() => {
+    const seenGroups = new Set<string>();
+    const options: RestaurantTable[] = [];
+    for (const table of tables) {
+      if (table.currentOrderId) continue;
+      if (table.groupTableIds && table.groupTableIds.length > 1) {
+        const groupKey = [...table.groupTableIds].sort().join(',');
+        if (seenGroups.has(groupKey)) continue;
+        seenGroups.add(groupKey);
+      }
+      options.push(table);
+    }
+    return options;
+  })();
 
   const canSubmit = orderType === 'takeout' || (orderType === 'dine_in' && tableId !== '');
 
@@ -106,7 +119,11 @@ export function CartDrawer({
               >
                 <option value="">{t('orders.selectTablePlaceholder')}</option>
                 {freeTables.map((table) => (
-                  <option key={table.id} value={table.id}>{table.label}</option>
+                  <option key={table.id} value={table.id}>
+                    {table.groupTableIds && table.groupTableIds.length > 1
+                      ? table.groupTableIds.map((id) => tables.find((t) => t.id === id)?.label).filter(Boolean).join(' + ')
+                      : table.label}
+                  </option>
                 ))}
               </select>
             </div>

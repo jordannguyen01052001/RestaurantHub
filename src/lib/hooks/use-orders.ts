@@ -35,11 +35,12 @@ export function useOrders() {
       orderType: Order['orderType'],
       tableId: string | null,
       tableLabel: string | null,
+      tableIds: string[] | null,
       notes?: string
     ) => {
       if (!user?.uid || !user?.restaurantId) throw new Error('Not authenticated');
       try {
-        return await createOrder(user.restaurantId, user.uid, items, totalAmount, orderType, tableId, tableLabel, notes);
+        return await createOrder(user.restaurantId, user.uid, items, totalAmount, orderType, tableId, tableLabel, tableIds, notes);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to create order');
         throw err;
