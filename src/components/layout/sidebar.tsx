@@ -5,21 +5,23 @@ import { usePathname } from 'next/navigation';
 import { logoutUser } from '@/lib/auth';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/use-auth';
+import { useLanguage } from '@/lib/hooks/use-language';
 import { UserRole } from '@/lib/types';
 
-const NAV_ITEMS: Array<{ href: string; label: string; icon: string; roles: UserRole[] }> = [
-  { href: '/dashboard', label: 'Dashboard', icon: 'dashboard', roles: ['employee', 'manager', 'admin'] },
-  { href: '/dashboard/orders', label: 'Orders', icon: 'receipt_long', roles: ['employee', 'manager', 'admin'] },
-  { href: '/dashboard/menu', label: 'Menu', icon: 'restaurant_menu', roles: ['manager', 'admin'] },
-  { href: '/dashboard/tables', label: 'Tables', icon: 'table_restaurant', roles: ['employee', 'manager', 'admin'] },
-  { href: '/dashboard/inventory', label: 'Inventory', icon: 'inventory_2', roles: ['manager', 'admin'] },
-  { href: '/dashboard/reports', label: 'Reports', icon: 'assessment', roles: ['manager', 'admin'] },
+const NAV_ITEMS: Array<{ href: string; key: string; icon: string; roles: UserRole[] }> = [
+  { href: '/dashboard', key: 'dashboard', icon: 'dashboard', roles: ['employee', 'manager', 'admin'] },
+  { href: '/dashboard/orders', key: 'orders', icon: 'receipt_long', roles: ['employee', 'manager', 'admin'] },
+  { href: '/dashboard/menu', key: 'menu', icon: 'restaurant_menu', roles: ['manager', 'admin'] },
+  { href: '/dashboard/tables', key: 'tables', icon: 'table_restaurant', roles: ['employee', 'manager', 'admin'] },
+  { href: '/dashboard/inventory', key: 'inventory', icon: 'inventory_2', roles: ['manager', 'admin'] },
+  { href: '/dashboard/reports', key: 'reports', icon: 'assessment', roles: ['manager', 'admin'] },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const role = user?.role || 'employee';
   const visibleItems = NAV_ITEMS.filter((item) => item.roles.includes(role));
 
@@ -33,7 +35,7 @@ export function Sidebar() {
       <div className="flex flex-col h-full py-gutter-desktop">
         <div className="px-gutter-desktop mb-8">
           <h1 className="font-headline-md text-headline-md font-bold text-primary">RestaurantHub</h1>
-          <p className="font-label-sm text-label-sm text-on-surface-variant">Admin Portal</p>
+          <p className="font-label-sm text-label-sm text-on-surface-variant">{t('nav.adminPortal')}</p>
         </div>
         <nav className="flex-1 px-4 space-y-1">
           {visibleItems.map((item) => {
@@ -49,7 +51,7 @@ export function Sidebar() {
                 }`}
               >
                 <span className="material-symbols-outlined">{item.icon}</span>
-                <span className="font-label-md text-label-md">{item.label}</span>
+                <span className="font-label-md text-label-md">{t(`nav.${item.key}`)}</span>
               </Link>
             );
           })}
@@ -62,14 +64,14 @@ export function Sidebar() {
                 className="flex items-center gap-base px-gutter-desktop py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg"
               >
                 <span className="material-symbols-outlined">groups</span>
-                <span className="font-label-md text-label-md">Team</span>
+                <span className="font-label-md text-label-md">{t('nav.team')}</span>
               </Link>
               <Link
                 href="/dashboard/settings"
                 className="flex items-center gap-base px-gutter-desktop py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-lg"
               >
                 <span className="material-symbols-outlined">settings</span>
-                <span className="font-label-md text-label-md">Settings</span>
+                <span className="font-label-md text-label-md">{t('nav.settings')}</span>
               </Link>
             </>
           )}
@@ -78,7 +80,7 @@ export function Sidebar() {
             className="w-full flex items-center gap-base px-gutter-desktop py-3 text-error hover:bg-surface-container-high transition-colors rounded-lg"
           >
             <span className="material-symbols-outlined">logout</span>
-            <span className="font-label-md text-label-md">Logout</span>
+            <span className="font-label-md text-label-md">{t('nav.logout')}</span>
           </button>
         </div>
       </div>

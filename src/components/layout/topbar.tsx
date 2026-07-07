@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/use-auth';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { useNotifications } from '@/lib/hooks/use-notifications';
+import { useLanguage } from '@/lib/hooks/use-language';
 import { LanguageToggle } from '@/components/common/language-toggle';
 
 function timeAgo(date: Date): string {
@@ -17,13 +18,19 @@ function timeAgo(date: Date): string {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
-export function Topbar({ title = 'Culinary Central', searchPlaceholder = 'Search...' }: {
+const ROLE_KEY: Record<string, 'roleAdmin' | 'roleManager' | 'roleEmployee'> = {
+  admin: 'roleAdmin',
+  manager: 'roleManager',
+  employee: 'roleEmployee',
+};
+
+export function Topbar({ title = 'Culinary Central' }: {
   title?: string;
-  searchPlaceholder?: string;
 }) {
   const { user } = useAuth();
   const { canManage } = useRestaurant();
   const { notifications, unreadCount, markRead } = useNotifications();
+  const { t } = useLanguage();
   const [showNotifications, setShowNotifications] = useState(false);
   const router = useRouter();
 
@@ -43,7 +50,7 @@ export function Topbar({ title = 'Culinary Central', searchPlaceholder = 'Search
           </span>
           <input
             className="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-border-subtle rounded-full text-body-md focus:ring-2 focus:ring-primary focus:outline-none"
-            placeholder={searchPlaceholder}
+            placeholder={t('dashboard.searchPlaceholder')}
             type="text"
           />
         </div>
@@ -67,13 +74,13 @@ export function Topbar({ title = 'Culinary Central', searchPlaceholder = 'Search
                 <div className="fixed inset-0 z-[55]" onClick={() => setShowNotifications(false)} />
                 <div className="absolute right-0 top-full mt-2 w-80 max-h-96 overflow-y-auto bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60]">
                   <div className="p-3 border-b border-border-subtle flex justify-between items-center">
-                    <span className="font-label-md text-label-md">Notifications</span>
+                    <span className="font-label-md text-label-md">{t('dashboard.notifications')}</span>
                     {unreadCount > 0 && (
-                      <span className="font-label-sm text-label-sm text-primary">{unreadCount} new</span>
+                      <span className="font-label-sm text-label-sm text-primary">{t('dashboard.newCount', { count: unreadCount })}</span>
                     )}
                   </div>
                   {notifications.length === 0 ? (
-                    <p className="text-center py-8 text-text-muted text-label-sm">No notifications yet</p>
+                    <p className="text-center py-8 text-text-muted text-label-sm">{t('dashboard.noNotifications')}</p>
                   ) : (
                     notifications.map((n) => (
                       <button
@@ -95,7 +102,7 @@ export function Topbar({ title = 'Culinary Central', searchPlaceholder = 'Search
         )}
         <div className="flex items-center gap-3 pl-4 border-l border-border-subtle">
           <div className="text-right hidden sm:block">
-            <p className="font-label-md text-label-md text-on-surface capitalize">{user?.role || 'employee'}</p>
+            <p className="font-label-md text-label-md text-on-surface">{t(`dashboard.${ROLE_KEY[user?.role || 'employee']}`)}</p>
             <p className="font-label-sm text-label-sm text-on-surface-variant">{user?.email}</p>
           </div>
           <div className="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary font-bold">
