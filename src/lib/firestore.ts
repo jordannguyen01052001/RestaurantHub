@@ -356,7 +356,7 @@ export async function updateTableStatus(
 ): Promise<void> {
   await updateDoc(doc(firestore, 'restaurants', restaurantId, 'tables', tableId), {
     status,
-    ...(status === 'free' ? { currentOrderId: null, occupiedSince: null } : {}),
+    ...(status === 'free' ? { currentOrderId: null, occupiedSince: null, groupTableIds: null } : {}),
     updatedAt: Timestamp.now(),
   });
 }
