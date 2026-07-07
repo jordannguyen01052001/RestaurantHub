@@ -876,3 +876,7 @@ git commit -m "feat: translate TeamTableRow"
 - [ ] Run `npx tsc --noEmit` one final time across the whole repo — expect zero errors.
 - [ ] Run `npm run lint` — expect zero new warnings/errors in files touched by this plan.
 - [ ] Manual walkthrough: toggle to EN, visit Floor Plan (add a table, view an occupied table's status/duration, free a table), Inventory (view availability badges), and Team (view stats, add an employee, edit a role, remove a staff member) — confirm every string this plan claims to cover is in English, and that the shell-command/file-name exclusions and the `jdoe_admin`/"Username" exclusions are unaffected by the toggle (expected, per scope).
+
+## Known follow-up (found during final whole-branch review, out of scope for this plan)
+
+`AccessDenied` messages on the Inventory and Team pages ("Inventory is available to managers and admins only." / "Team management is available to admins only.") stay hardcoded English regardless of the language toggle — unlike this plan's other exclusions (a shell command, a technical field name, example data), this is full user-facing prose shown to real staff who hit a permission gate. A VI-mode employee/manager blocked from one of these pages sees an English sentence. Flagged as a follow-up for a later plan (introduce a shared `common.accessDenied.*` set of keys, parameterized per page) rather than fixed here, since `AccessDenied` messages are used across many pages beyond this plan's scope.
