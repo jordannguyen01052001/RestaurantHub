@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { UserRole } from '@/lib/types';
 import { isValidUsername } from '@/lib/username-auth';
+import { useLanguage } from '@/lib/hooks/use-language';
 
 export function AddEmployeeModal({
   onSubmit,
@@ -24,21 +25,22 @@ export function AddEmployeeModal({
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<{ activated: boolean; command: string } | null>(null);
+  const { t } = useLanguage();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
     if (!displayName) {
-      setError('Please enter a full name.');
+      setError(t('team.pleaseEnterFullName'));
       return;
     }
     if (!isValidUsername(username)) {
-      setError('Username must be 3-30 characters: lowercase letters, numbers, "_" or "." only.');
+      setError(t('team.usernameValidation'));
       return;
     }
     if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
+      setError(t('team.passwordValidation'));
       return;
     }
 
@@ -46,7 +48,7 @@ export function AddEmployeeModal({
     try {
       setResult(await onSubmit(username, password, displayName, role));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create employee');
+      setError(err instanceof Error ? err.message : t('team.failedToCreateEmployee'));
     } finally {
       setSaving(false);
     }
@@ -58,7 +60,7 @@ export function AddEmployeeModal({
         <div className="p-gutter-desktop border-b border-border-subtle flex justify-between items-center">
           <div>
             <h2 className="font-headline-md text-headline-md">
-              {result ? 'Employee Added' : 'Add New Employee'}
+              {result ? t('team.employeeAdded') : t('team.addNewEmployee')}
             </h2>
           </div>
           <button onClick={onClose} className="text-on-surface-variant text-2xl leading-none">×</button>
@@ -69,20 +71,18 @@ export function AddEmployeeModal({
             <div className="space-y-4">
               {result.activated ? (
                 <p className="text-body-md text-on-surface">
-                  ✅ Account created and activated — they can log in right away with their
-                  username and password.
+                  {t('team.activatedMessage')}
                 </p>
               ) : (
                 <>
                   <p className="text-body-md text-on-surface">
-                    Account created, but automatic activation didn&apos;t run (the /api/activate-staff
-                    endpoint may not be deployed yet). Run this command manually to activate it:
+                    {t('team.notActivatedMessage')}
                   </p>
                   <code className="block bg-surface-container-highest px-3 py-2 rounded text-label-sm select-all">
                     {result.command}
                   </code>
                   <p className="text-label-sm text-text-muted">
-                    Until then, this account cannot log in — see FIRESTORE_RULES.md.
+                    {t('team.untilThenNote')}
                   </p>
                 </>
               )}
@@ -90,17 +90,17 @@ export function AddEmployeeModal({
                 onClick={onClose}
                 className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md"
               >
-                Done
+                {t('team.done')}
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-stack-loose">
               <div>
-                <label className="font-label-md text-label-md text-on-surface-variant">Full Name</label>
+                <label className="font-label-md text-label-md text-on-surface-variant">{t('team.fullName')}</label>
                 <input
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="e.g. John Doe"
+                  placeholder={t('team.fullNamePlaceholder')}
                   required
                   className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
                 />
@@ -119,7 +119,7 @@ export function AddEmployeeModal({
                 </div>
               </div>
               <div>
-                <label className="font-label-md text-label-md text-on-surface-variant">Password</label>
+                <label className="font-label-md text-label-md text-on-surface-variant">{t('auth.password')}</label>
                 <div className="mt-1 relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -139,18 +139,18 @@ export function AddEmployeeModal({
                     </span>
                   </button>
                 </div>
-                <p className="text-label-sm text-text-muted mt-1">Must be at least 8 characters</p>
+                <p className="text-label-sm text-text-muted mt-1">{t('team.passwordHint')}</p>
               </div>
               <div>
-                <label className="font-label-md text-label-md text-on-surface-variant">Access Role</label>
+                <label className="font-label-md text-label-md text-on-surface-variant">{t('team.accessRole')}</label>
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value as UserRole)}
                   className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
                 >
-                  <option value="employee">Employee (Staff)</option>
-                  <option value="manager">Manager</option>
-                  <option value="admin">Admin</option>
+                  <option value="employee">{t('team.roleEmployeeOption')}</option>
+                  <option value="manager">{t('dashboard.roleManager')}</option>
+                  <option value="admin">{t('dashboard.roleAdmin')}</option>
                 </select>
               </div>
 
@@ -163,14 +163,14 @@ export function AddEmployeeModal({
                   disabled={saving}
                   className="tap-target flex-1 border border-border-subtle text-on-surface-variant rounded-lg font-label-md text-label-md hover:bg-surface-container-low disabled:opacity-50"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
                   className="tap-target flex-1 bg-primary text-on-primary rounded-lg font-label-md text-label-md disabled:opacity-50"
                 >
-                  {saving ? 'Saving...' : 'Save Employee'}
+                  {saving ? t('menu.saving') : t('team.saveEmployee')}
                 </button>
               </div>
             </form>
