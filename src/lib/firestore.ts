@@ -145,6 +145,29 @@ export async function updateOrderStatus(
   }
 }
 
+export async function updateOrderItems(
+  restaurantId: string,
+  orderId: string,
+  items: Order['items'],
+  totalAmount: number,
+  userId: string
+): Promise<void> {
+  await updateDoc(doc(firestore, 'restaurants', restaurantId, 'orders', orderId), {
+    items,
+    totalAmount,
+    updatedAt: Timestamp.now(),
+    updatedBy: userId,
+  });
+
+  await createNotification(
+    restaurantId,
+    'order_updated',
+    `Order #${orderId.slice(-6).toUpperCase()} updated — ${totalAmount.toLocaleString()}đ`,
+    userId,
+    orderId
+  );
+}
+
 export function subscribeToOrders(
   restaurantId: string,
   callback: (orders: Order[]) => void,

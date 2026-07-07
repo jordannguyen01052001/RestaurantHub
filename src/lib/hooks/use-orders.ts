@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Order, OrderItem } from '../types';
-import { subscribeToOrders, createOrder, updateOrderStatus, createTransaction } from '../firestore';
+import { subscribeToOrders, createOrder, updateOrderStatus, updateOrderItems, createTransaction } from '../firestore';
 import { useAuth } from './use-auth';
 
 export function useOrders() {
@@ -64,5 +64,13 @@ export function useOrders() {
     [user?.uid, user?.restaurantId]
   );
 
-  return { orders, loading, error, createNewOrder, updateStatus, recordPayment };
+  const updateItems = useCallback(
+    async (orderId: string, items: OrderItem[], totalAmount: number) => {
+      if (!user?.uid || !user?.restaurantId) throw new Error('Not authenticated');
+      await updateOrderItems(user.restaurantId, orderId, items, totalAmount, user.uid);
+    },
+    [user?.uid, user?.restaurantId]
+  );
+
+  return { orders, loading, error, createNewOrder, updateStatus, recordPayment, updateItems };
 }
