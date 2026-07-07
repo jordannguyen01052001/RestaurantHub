@@ -6,6 +6,7 @@ import { Order, OrderStatus } from '@/lib/types';
 import { useOrders } from '@/lib/hooks/use-orders';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { useRestaurantSettings } from '@/lib/hooks/use-restaurant-settings';
+import { useLanguage } from '@/lib/hooks/use-language';
 import { OrderStatusBadge } from './order-status-badge';
 import { PaymentModal } from '@/components/payment/payment-modal';
 
@@ -20,11 +21,6 @@ const NEXT_STATUS: Record<OrderStatus, OrderStatus | null> = {
   cancelled: null,
 };
 
-const ADVANCE_LABEL: Partial<Record<OrderStatus, string>> = {
-  pending: 'Confirm',
-  preparing: 'Mark as ready',
-};
-
 export function OrderDetail({ order }: { order: Order }) {
   const { updateStatus, recordPayment } = useOrders();
   const { canManage } = useRestaurant();
@@ -32,6 +28,12 @@ export function OrderDetail({ order }: { order: Order }) {
   const [showPayment, setShowPayment] = useState(false);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+  const { t } = useLanguage();
+
+  const advanceLabel: Partial<Record<OrderStatus, string>> = {
+    pending: t('orders.confirm'),
+    preparing: t('orders.markAsReady'),
+  };
 
   const handleAdvance = async () => {
     const next = NEXT_STATUS[order.status];
@@ -51,12 +53,12 @@ export function OrderDetail({ order }: { order: Order }) {
         className="flex items-center gap-1 text-on-surface-variant hover:text-on-surface font-label-md text-label-md"
       >
         <span className="material-symbols-outlined text-[20px]">arrow_back</span>
-        Back
+        {t('common.back')}
       </button>
 
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="font-headline-lg text-headline-lg">{order.tableLabel || 'Takeout Order'}</h1>
+          <h1 className="font-headline-lg text-headline-lg">{order.tableLabel || t('orders.takeoutOrder')}</h1>
           <p className="text-label-sm text-text-muted">#{order.id.slice(-8)} · {order.createdAt.toLocaleString('vi-VN')}</p>
         </div>
         <OrderStatusBadge status={order.status} />
@@ -73,14 +75,14 @@ export function OrderDetail({ order }: { order: Order }) {
           </div>
         ))}
         <div className="flex justify-between font-headline-md text-headline-md pt-4 mt-2 border-t border-border-subtle">
-          <span>Total</span>
+          <span>{t('orders.total')}</span>
           <span>{order.totalAmount.toLocaleString()}đ</span>
         </div>
       </div>
 
       {order.notes && (
         <div className="bg-status-pending/10 border border-status-pending/30 rounded-lg p-4">
-          <p className="font-label-sm text-label-sm text-status-pending mb-1">Notes</p>
+          <p className="font-label-sm text-label-sm text-status-pending mb-1">{t('orders.notes')}</p>
           <p className="text-body-md">{order.notes}</p>
         </div>
       )}
@@ -93,7 +95,7 @@ export function OrderDetail({ order }: { order: Order }) {
               disabled={busy}
               className="tap-target w-full bg-secondary text-on-secondary rounded-lg font-label-md text-label-md disabled:opacity-50"
             >
-              {ADVANCE_LABEL[order.status] || `Mark as ${NEXT_STATUS[order.status]}`}
+              {advanceLabel[order.status] || `Mark as ${NEXT_STATUS[order.status]}`}
             </button>
           )}
           {order.status === 'ready' && (
@@ -101,7 +103,7 @@ export function OrderDetail({ order }: { order: Order }) {
               onClick={() => setShowPayment(true)}
               className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md"
             >
-              Record Payment
+              {t('orders.recordPayment')}
             </button>
           )}
         </div>
