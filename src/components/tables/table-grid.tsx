@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { RestaurantTable } from '@/lib/types';
+import { useLanguage } from '@/lib/hooks/use-language';
 
 const WARNING_THRESHOLD_MS = 60 * 60 * 1000;
 
@@ -13,6 +14,12 @@ const STATUS_STYLES: Record<RestaurantTable['status'], string> = {
 };
 
 const OVERDUE_STYLE = 'bg-status-overdue/10 border-status-overdue text-status-overdue';
+
+const STATUS_KEY: Record<RestaurantTable['status'], 'statusFree' | 'statusOccupied' | 'statusReserved'> = {
+  free: 'statusFree',
+  occupied: 'statusOccupied',
+  reserved: 'statusReserved',
+};
 
 function formatDuration(elapsedMs: number): string {
   const totalMinutes = Math.floor(elapsedMs / 60000);
@@ -32,6 +39,7 @@ export function TableGrid({
   onSetStatus: (tableId: string, status: RestaurantTable['status']) => Promise<void>;
 }) {
   const [now, setNow] = useState(() => Date.now());
+  const { t } = useLanguage();
 
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), 60000);
@@ -39,11 +47,11 @@ export function TableGrid({
   }, []);
 
   if (tables.length === 0) {
-    return <p className="text-center text-text-muted py-12">No tables configured yet</p>;
+    return <p className="text-center text-text-muted py-12">{t('tables.noTablesConfigured')}</p>;
   }
 
   const handleFree = (table: RestaurantTable) => {
-    if (!confirm(`Mark ${table.label} as free? Use this if a customer left without a formal checkout.`)) return;
+    if (!confirm(t('tables.freeConfirm', { label: table.label }))) return;
     onSetStatus(table.id, 'free');
   };
 
@@ -60,15 +68,15 @@ export function TableGrid({
         return (
           <div key={table.id} className={`border-2 rounded-xl p-4 text-center ${style}`}>
             <p className="font-headline-md text-headline-md">{table.label}</p>
-            <p className="font-label-sm text-label-sm uppercase mt-1">{table.status}</p>
-            <p className="text-label-sm mt-1">{table.capacity} seats</p>
+            <p className="font-label-sm text-label-sm uppercase mt-1">{t(`tables.${STATUS_KEY[table.status]}`)}</p>
+            <p className="text-label-sm mt-1">{t('tables.seats', { count: table.capacity })}</p>
             {elapsedMs !== null && <p className="text-label-sm mt-1">{formatDuration(elapsedMs)}</p>}
             {table.currentOrderId && (
               <Link
                 href={`/dashboard/orders/${table.currentOrderId}`}
                 className="mt-2 inline-block text-label-sm underline"
               >
-                View order
+                {t('tables.viewOrder')}
               </Link>
             )}
             {canManage && table.status !== 'free' && (
@@ -76,7 +84,7 @@ export function TableGrid({
                 onClick={() => handleFree(table)}
                 className="mt-2 block w-full text-label-sm underline text-on-surface-variant"
               >
-                Free Table
+                {t('tables.freeTable')}
               </button>
             )}
           </div>
