@@ -3,8 +3,8 @@
 import { useState, useCallback, useMemo } from 'react';
 import { MenuItem, OrderItem } from '../types';
 
-export function useCart() {
-  const [items, setItems] = useState<OrderItem[]>([]);
+export function useCart(initialItems: OrderItem[] = []) {
+  const [items, setItems] = useState<OrderItem[]>(initialItems);
 
   const addItem = useCallback((dish: MenuItem, quantity = 1) => {
     setItems((prev) => {
