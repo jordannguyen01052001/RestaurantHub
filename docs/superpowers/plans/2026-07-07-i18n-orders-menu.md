@@ -1015,3 +1015,7 @@ git commit -m "feat: translate MenuTable and MenuCardGrid"
 - [ ] Run `npx tsc --noEmit` one final time across the whole repo — expect zero errors.
 - [ ] Run `npm run lint` — expect zero new warnings/errors in files touched by this plan.
 - [ ] Manual walkthrough: toggle to EN, place a full order (browse → add to cart → dine-in/takeout → submit → view order detail → advance status → record payment), and separately add/edit/delete a menu item — confirm every string this plan claims to cover is in English, and that dish category names and the "All"/"All Items" filter sentinels are unaffected by the toggle (expected, per scope).
+
+## Known follow-up (found during final whole-branch review, out of scope for this plan)
+
+The Excel-import summary messages on the Menu page (`"{{count}} món đã import, {{count}} dòng lỗi."` / `"Import thất bại: {{message}}"`) are hardcoded Vietnamese, deliberately left untranslated by Task 6 since they predate this plan and translating them was judged a scope expansion, not a translation of existing English text. In EN mode this is a real, visible language-mixing surface (a manager importing dishes sees Vietnamese text mid-English-UI). Flagged as a follow-up for a later plan rather than fixed here.
