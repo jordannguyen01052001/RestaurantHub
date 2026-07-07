@@ -3,9 +3,14 @@
 import { useMemo } from 'react';
 import { Order } from '@/lib/types';
 
+const HOUR_LABELS = [
+  '12 AM', '2 AM', '4 AM', '6 AM', '8 AM', '10 AM',
+  '12 PM', '2 PM', '4 PM', '6 PM', '8 PM', '10 PM',
+];
+
 export function SalesTrendChart({ orders }: { orders: Order[] }) {
   const points = useMemo(() => {
-    const hours = Array.from({ length: 6 }, (_, i) => 12 + i * 2); // 12PM..10PM
+    const hours = Array.from({ length: 12 }, (_, i) => i * 2); // full day, 0..22
     const paidToday = orders.filter((o) => o.status === 'paid');
     return hours.map((h) => {
       const revenue = paidToday
@@ -17,7 +22,8 @@ export function SalesTrendChart({ orders }: { orders: Order[] }) {
 
   const max = Math.max(...points, 1);
   const toY = (v: number) => 180 - (v / max) * 160;
-  const path = points.map((v, i) => `${i === 0 ? 'M' : 'L'}${i * 80},${toY(v)}`).join(' ');
+  const xStep = 400 / (points.length - 1);
+  const path = points.map((v, i) => `${i === 0 ? 'M' : 'L'}${i * xStep},${toY(v)}`).join(' ');
 
   return (
     <div className="bg-surface-card rounded-xl border border-border-subtle p-gutter-desktop h-full min-h-[400px] flex flex-col">
@@ -28,7 +34,7 @@ export function SalesTrendChart({ orders }: { orders: Order[] }) {
           <path d={path} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         </svg>
         <div className="flex justify-between mt-4 text-label-sm text-on-surface-variant">
-          {['12 PM', '2 PM', '4 PM', '6 PM', '8 PM', '10 PM'].map((t) => <span key={t}>{t}</span>)}
+          {HOUR_LABELS.map((t) => <span key={t}>{t}</span>)}
         </div>
       </div>
     </div>
