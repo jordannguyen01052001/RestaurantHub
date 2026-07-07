@@ -1,8 +1,13 @@
+import { LanguageToggle } from '@/components/common/language-toggle';
+
 export default function TermsPage() {
   return (
     <div className="min-h-screen bg-background px-gutter-mobile md:px-gutter-desktop py-12">
       <div className="max-w-2xl mx-auto space-y-6 text-on-background">
-        <a href="/" className="text-primary underline text-sm">← Về trang chủ</a>
+        <div className="flex justify-between items-center">
+          <a href="/" className="text-primary underline text-sm">← Về trang chủ</a>
+          <LanguageToggle />
+        </div>
         <h1 className="font-headline-lg text-headline-lg">Điều khoản dịch vụ</h1>
 
         <div className="bg-status-pending/10 border border-status-pending/30 rounded-lg p-4 text-sm">

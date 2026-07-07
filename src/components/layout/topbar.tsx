@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/use-auth';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { useNotifications } from '@/lib/hooks/use-notifications';
+import { LanguageToggle } from '@/components/common/language-toggle';
 
 function timeAgo(date: Date): string {
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
@@ -48,6 +49,7 @@ export function Topbar({ title = 'Culinary Central', searchPlaceholder = 'Search
         </div>
       </div>
       <div className="flex items-center gap-4">
+        <LanguageToggle />
         {canManage && (
           <div className="relative">
             <button
