@@ -236,12 +236,14 @@ export async function createTransaction(
   });
 
   const orderSnap = await getDoc(doc(firestore, 'restaurants', restaurantId, 'orders', orderId));
-  const tableId = orderSnap.data()?.tableId;
-  if (tableId) {
-    await updateDoc(doc(firestore, 'restaurants', restaurantId, 'tables', tableId), {
+  const orderData = orderSnap.data();
+  const tableIdsToFree: string[] = orderData?.tableIds ?? (orderData?.tableId ? [orderData.tableId] : []);
+  for (const id of tableIdsToFree) {
+    await updateDoc(doc(firestore, 'restaurants', restaurantId, 'tables', id), {
       status: 'free',
       currentOrderId: null,
       occupiedSince: null,
+      groupTableIds: null,
       updatedAt: Timestamp.now(),
     });
   }
