@@ -27,7 +27,7 @@ export function CartDrawer({
   const [orderType, setOrderType] = useState<OrderType>('takeout');
   const [tableId, setTableId] = useState<string>('');
   const [notes, setNotes] = useState('');
-  const freeTables = tables.filter((t) => t.status === 'free');
+  const freeTables = tables.filter((table) => table.status === 'free');
 
   const canSubmit = orderType === 'takeout' || (orderType === 'dine_in' && tableId !== '');
 
@@ -105,8 +105,8 @@ export function CartDrawer({
                 className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
               >
                 <option value="">{t('orders.selectTablePlaceholder')}</option>
-                {freeTables.map((t) => (
-                  <option key={t.id} value={t.id}>{t.label}</option>
+                {freeTables.map((table) => (
+                  <option key={table.id} value={table.id}>{table.label}</option>
                 ))}
               </select>
             </div>
