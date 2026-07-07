@@ -8,14 +8,14 @@ import { useNotifications } from '@/lib/hooks/use-notifications';
 import { useLanguage } from '@/lib/hooks/use-language';
 import { LanguageToggle } from '@/components/common/language-toggle';
 
-function timeAgo(date: Date): string {
+function timeAgo(date: Date, t: (key: string, params?: Record<string, string | number>) => string): string {
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
-  if (seconds < 60) return 'just now';
+  if (seconds < 60) return t('dashboard.justNow');
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return t('dashboard.minutesAgo', { count: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
+  if (hours < 24) return t('dashboard.hoursAgo', { count: hours });
+  return t('dashboard.daysAgo', { count: Math.floor(hours / 24) });
 }
 
 const ROLE_KEY: Record<string, 'roleAdmin' | 'roleManager' | 'roleEmployee'> = {
@@ -91,7 +91,7 @@ export function Topbar({ title = 'Culinary Central' }: {
                         }`}
                       >
                         <p className="text-body-md text-on-surface">{n.message}</p>
-                        <p className="text-label-sm text-text-muted mt-1">{timeAgo(n.createdAt)}</p>
+                        <p className="text-label-sm text-text-muted mt-1">{timeAgo(n.createdAt, t)}</p>
                       </button>
                     ))
                   )}

@@ -50,6 +50,10 @@ const vi = {
     newCount: '{{count}} mới',
     noNotifications: 'Chưa có thông báo nào',
     searchPlaceholder: 'Tìm kiếm...',
+    justNow: 'Vừa xong',
+    minutesAgo: '{{count}} phút trước',
+    hoursAgo: '{{count}} giờ trước',
+    daysAgo: '{{count}} ngày trước',
   },
 };
 
@@ -108,6 +112,10 @@ const en: Dictionary = {
     newCount: '{{count}} new',
     noNotifications: 'No notifications yet',
     searchPlaceholder: 'Search...',
+    justNow: 'just now',
+    minutesAgo: '{{count}}m ago',
+    hoursAgo: '{{count}}h ago',
+    daysAgo: '{{count}}d ago',
   },
 };
 
