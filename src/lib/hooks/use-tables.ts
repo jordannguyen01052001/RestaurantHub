@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { RestaurantTable } from '../types';
-import { subscribeToTables, createTable, updateTableStatus } from '../firestore';
+import { subscribeToTables, createTable, updateTableStatus, mergeTables as mergeTablesFn } from '../firestore';
 import { useAuth } from './use-auth';
 
 export function useTables() {
@@ -44,7 +44,15 @@ export function useTables() {
     [user?.restaurantId]
   );
 
+  const mergeTables = useCallback(
+    (selected: RestaurantTable[]) => {
+      if (!user?.uid || !user?.restaurantId) throw new Error('Not authenticated');
+      return mergeTablesFn(user.restaurantId, selected, user.uid);
+    },
+    [user?.uid, user?.restaurantId]
+  );
+
   const occupiedCount = tables.filter((t) => t.status === 'occupied').length;
 
-  return { tables, loading, error, addTable, setTableStatus, occupiedCount, totalCount: tables.length };
+  return { tables, loading, error, addTable, setTableStatus, mergeTables, occupiedCount, totalCount: tables.length };
 }
