@@ -10,20 +10,20 @@ export function LanguageToggle() {
       <button
         type="button"
         onClick={() => setLanguage('vi')}
-        className={`px-3 py-1 transition-colors ${
+        className={`flex items-center gap-1.5 px-3 py-1 transition-colors ${
           language === 'vi' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant'
         }`}
       >
-        VIE
+        <span>🇻🇳</span> VIE
       </button>
       <button
         type="button"
         onClick={() => setLanguage('en')}
-        className={`px-3 py-1 transition-colors ${
+        className={`flex items-center gap-1.5 px-3 py-1 transition-colors ${
           language === 'en' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant'
         }`}
       >
-        EN
+        <span>🇬🇧</span> EN
       </button>
     </div>
   );
