@@ -409,6 +409,52 @@ export async function mergeTables(
   await batch.commit();
 }
 
+// Transfers an active order + occupancy from one table to another. Caller (useTables.transferTable)
+// validates: fromTable has no groupTableIds (a merged table must be un-merged before transfer),
+// toTable is free and has no groupTableIds — this function trusts that and just applies the writes
+// atomically. A transfer always resolves to a single destination table; it does not carry forward
+// any merge group.
+export async function transferTable(
+  restaurantId: string,
+  fromTable: RestaurantTable,
+  toTable: RestaurantTable,
+  userId: string
+): Promise<void> {
+  const batch = writeBatch(firestore);
+  const now = Timestamp.now();
+
+  if (fromTable.currentOrderId) {
+    const orderRef = doc(firestore, 'restaurants', restaurantId, 'orders', fromTable.currentOrderId);
+    batch.update(orderRef, {
+      tableId: toTable.id,
+      tableLabel: toTable.label,
+      tableIds: [toTable.id],
+      updatedAt: now,
+      updatedBy: userId,
+    });
+  }
+
+  const fromRef = doc(firestore, 'restaurants', restaurantId, 'tables', fromTable.id);
+  batch.update(fromRef, {
+    status: 'free',
+    currentOrderId: null,
+    occupiedSince: null,
+    groupTableIds: null,
+    updatedAt: now,
+  });
+
+  const toRef = doc(firestore, 'restaurants', restaurantId, 'tables', toTable.id);
+  batch.update(toRef, {
+    status: 'occupied',
+    currentOrderId: fromTable.currentOrderId ?? null,
+    occupiedSince: fromTable.occupiedSince ? Timestamp.fromDate(fromTable.occupiedSince) : now,
+    groupTableIds: null,
+    updatedAt: now,
+  });
+
+  await batch.commit();
+}
+
 export function subscribeToTables(
   restaurantId: string,
   callback: (tables: RestaurantTable[]) => void,
