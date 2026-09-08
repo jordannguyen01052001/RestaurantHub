@@ -23,8 +23,9 @@ export default function TablesPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [mergeError, setMergeError] = useState<string | null>(null);
   const [merging, setMerging] = useState(false);
-  const [detailTable, setDetailTable] = useState<RestaurantTable | null>(null);
+  const [detailTableId, setDetailTableId] = useState<string | null>(null);
   const [transferring, setTransferring] = useState(false);
+  const [transferError, setTransferError] = useState<string | null>(null);
   const [areaFilter, setAreaFilter] = useState('All');
 
   const handleAdd = async (e: React.FormEvent) => {
@@ -71,10 +72,25 @@ export default function TablesPage() {
 
   const handleTransfer = async (toTable: RestaurantTable) => {
     if (!detailTable) return;
+    if (detailTable.groupTableIds) {
+      setTransferError(t('tables.transferErrorGrouped'));
+      return;
+    }
+    if (toTable.status !== 'free' || toTable.groupTableIds) {
+      setTransferError(t('tables.transferErrorDestinationTaken'));
+      return;
+    }
+    if (!detailTable.currentOrderId) {
+      setTransferError(t('tables.transferErrorNoOrder'));
+      return;
+    }
     setTransferring(true);
+    setTransferError(null);
     try {
       await transferTable(detailTable, toTable);
-      setDetailTable(null);
+      setDetailTableId(null);
+    } catch (err) {
+      setTransferError(err instanceof Error ? err.message : t('tables.transferErrorGeneric'));
     } finally {
       setTransferring(false);
     }
@@ -93,6 +109,8 @@ export default function TablesPage() {
     () => (areaFilter === 'All' ? tables : tables.filter((tb) => tb.section === areaFilter)),
     [tables, areaFilter]
   );
+
+  const detailTable = detailTableId ? tables.find((tb) => tb.id === detailTableId) ?? null : null;
 
   const legendCounts = useMemo(
     () => ({
@@ -239,13 +257,13 @@ export default function TablesPage() {
       {mergeError && <p className="text-error text-label-md">{mergeError}</p>}
 
       <TableGrid
-        tables={filteredTables}
+        tables={mergeMode ? tables : filteredTables}
         canManage={canManage}
         onSetStatus={setTableStatus}
         selectionMode={mergeMode}
         selectedIds={selectedIds}
         onToggleSelect={handleToggleSelect}
-        onOpenDetail={(table) => setDetailTable(table)}
+        onOpenDetail={(table) => setDetailTableId(table.id)}
       />
 
       {mergeMode && selectedIds.length >= 2 && (
@@ -265,9 +283,10 @@ export default function TablesPage() {
           table={detailTable}
           order={orders.find((o) => o.id === detailTable.currentOrderId)}
           freeTables={tables.filter((tb) => tb.status === 'free' && !tb.groupTableIds && tb.id !== detailTable.id)}
-          onClose={() => setDetailTable(null)}
+          onClose={() => setDetailTableId(null)}
           onTransfer={handleTransfer}
           transferring={transferring}
+          transferError={transferError}
         />
       )}
     </div>

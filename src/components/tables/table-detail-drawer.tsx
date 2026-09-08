@@ -12,6 +12,7 @@ export function TableDetailDrawer({
   onClose,
   onTransfer,
   transferring,
+  transferError,
 }: {
   table: RestaurantTable;
   order?: Order;
@@ -19,6 +20,7 @@ export function TableDetailDrawer({
   onClose: () => void;
   onTransfer: (toTable: RestaurantTable) => Promise<void>;
   transferring: boolean;
+  transferError?: string | null;
 }) {
   const { t } = useLanguage();
   const [showTransferPicker, setShowTransferPicker] = useState(false);
@@ -115,6 +117,7 @@ export function TableDetailDrawer({
                   {t('tables.transferTable')}
                 </button>
               )}
+              {transferError && <p className="text-error text-label-sm mt-2">{transferError}</p>}
             </div>
           </>
         )}
