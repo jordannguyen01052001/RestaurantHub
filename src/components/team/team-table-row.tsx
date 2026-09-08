@@ -6,9 +6,9 @@ import { emailToUsername } from '@/lib/username-auth';
 import { useLanguage } from '@/lib/hooks/use-language';
 
 const ROLE_STYLES: Record<UserRole, string> = {
-  admin: 'bg-secondary-container text-on-secondary',
-  manager: 'bg-surface-container-highest text-tertiary',
-  employee: 'bg-surface-container-highest text-on-surface-variant',
+  admin: 'bg-primary-container text-on-primary-container',
+  manager: 'bg-secondary-container text-on-secondary-container',
+  employee: 'bg-surface-container-high text-on-surface-variant',
 };
 
 export function TeamTableRow({
@@ -138,8 +138,13 @@ export function TeamTableRow({
           </span>
         </td>
         <td className="px-6 py-4">
-          <span className="flex items-center gap-1.5 text-label-sm text-on-surface-variant">
-            <span className={`w-2 h-2 rounded-full ${member.status === 'active' ? 'bg-status-ready' : 'bg-text-muted'}`} />
+          <span
+            className={`font-label-sm text-label-sm px-2.5 py-1 rounded-full ${
+              member.status === 'active'
+                ? 'bg-[#EDF7EE] text-[#2F6E4A]'
+                : 'bg-[#FEF7EA] text-[#D9931E]'
+            }`}
+          >
             {member.status === 'active' ? t('team.statusActive') : t('team.statusInactive')}
           </span>
         </td>
