@@ -10,15 +10,15 @@ export function CategoryTabs({
   onChange: (category: string) => void;
 }) {
   return (
-    <div className="flex gap-stack-default overflow-x-auto no-scrollbar py-2">
+    <div className="flex gap-2 overflow-x-auto no-scrollbar py-2">
       {['All', ...categories].map((cat) => (
         <button
           key={cat}
           onClick={() => onChange(cat)}
           className={`whitespace-nowrap px-6 py-2 rounded-full font-label-md text-label-md transition-all active:scale-95 ${
             active === cat
-              ? 'bg-primary text-on-primary'
-              : 'bg-surface-card text-on-surface-variant border border-border-subtle'
+              ? 'bg-on-surface text-surface'
+              : 'bg-surface-card border border-border-subtle text-on-surface-variant'
           }`}
         >
           {cat}

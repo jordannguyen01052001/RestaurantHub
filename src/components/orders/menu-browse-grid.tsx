@@ -25,7 +25,7 @@ export function MenuBrowseGrid({
           key={dish.id}
           className="bg-surface-card rounded-xl border border-border-subtle overflow-hidden flex flex-col group transition-all hover:shadow-lg"
         >
-          <div className="h-32 md:h-40 overflow-hidden relative bg-surface-container-low">
+          <div className="relative w-full aspect-[16/10] overflow-hidden bg-surface-container-low">
             {dish.image ? (
               <img
                 src={dish.image}
@@ -39,16 +39,16 @@ export function MenuBrowseGrid({
                 <span className="material-symbols-outlined text-4xl">restaurant</span>
               </div>
             )}
-            <div className="absolute top-2 right-2 bg-background/90 backdrop-blur-sm px-2 py-1 rounded text-label-sm font-bold text-primary">
+            <div className="absolute top-2 right-2 bg-white/92 backdrop-blur px-2 py-1 rounded-full text-label-sm font-bold text-primary">
               {dish.price.toLocaleString()}đ
             </div>
           </div>
           <div className="p-3 flex flex-col flex-1">
-            <h3 className="font-label-md text-label-md text-on-surface line-clamp-1">{dish.name}</h3>
+            <h3 className="font-label-md text-label-md text-on-surface line-clamp-2">{dish.name}</h3>
             <p className="text-label-sm text-on-surface-variant mt-1 line-clamp-2">{dish.description}</p>
             <button
               onClick={() => onAdd(dish)}
-              className="mt-auto tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md flex items-center justify-center gap-2 active:scale-95 transition-transform mt-3"
+              className="mt-auto w-full h-11 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-1 active:scale-95 transition-transform mt-3"
             >
               <span className="material-symbols-outlined text-[20px]">add</span>
               <span>{t('orders.add')}</span>
