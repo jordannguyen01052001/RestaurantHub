@@ -13,6 +13,17 @@ import { TransactionTable } from '@/components/reports/transaction-table';
 import { AccessDenied } from '@/components/common/access-denied';
 import { useLanguage } from '@/lib/hooks/use-language';
 
+function getDeltaProps(
+  deltaPct: number | null,
+  neutralLabel: string
+): { changeLabel: string; changeTone: 'positive' | 'negative' | 'neutral' } {
+  if (deltaPct === null) return { changeLabel: neutralLabel, changeTone: 'neutral' };
+  return {
+    changeLabel: `${deltaPct >= 0 ? '+' : ''}${deltaPct}%`,
+    changeTone: deltaPct > 0 ? 'positive' : deltaPct < 0 ? 'negative' : 'neutral',
+  };
+}
+
 export default function ReportsPage() {
   const { canManage } = useRestaurant();
   const [range, setRange] = useState<ReportRange>('day');
@@ -34,6 +45,15 @@ export default function ReportsPage() {
     { value: 'month', label: t('reports.rangeMonth') },
   ];
 
+  const REVENUE_LABELS: Record<ReportRange, string> = {
+    day: t('reports.totalRevenueToday'),
+    week: t('reports.totalRevenueWeek'),
+    month: t('reports.totalRevenueMonth'),
+  };
+
+  const revenueDelta = getDeltaProps(stats.revenueDeltaPct, t('reports.noPriorPeriodData'));
+  const averageOrderDelta = getDeltaProps(stats.averageOrderDeltaPct, t('reports.noPriorPeriodData'));
+
   const handleExport = () => {
     if (!exportValue) return;
     const { start, end } = exportType === 'week' ? getWeekRange(exportValue) : getMonthRange(exportValue);
@@ -52,18 +72,18 @@ export default function ReportsPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-stack-loose">
         <MetricBentoCard
-          label={t('reports.totalRevenueToday')}
+          label={REVENUE_LABELS[range]}
           value={`${stats.totalRevenue.toLocaleString()}đ`}
-          changeLabel={t('reports.today')}
-          changeTone="positive"
+          changeLabel={revenueDelta.changeLabel}
+          changeTone={revenueDelta.changeTone}
           barColor="bg-primary"
           barWidthPct={75}
         />
         <MetricBentoCard
           label={t('reports.averageOrder')}
           value={`${Math.round(stats.averageOrder).toLocaleString()}đ`}
-          changeLabel={t('reports.today')}
-          changeTone="neutral"
+          changeLabel={averageOrderDelta.changeLabel}
+          changeTone={averageOrderDelta.changeTone}
           barColor="bg-secondary"
           barWidthPct={50}
         />
