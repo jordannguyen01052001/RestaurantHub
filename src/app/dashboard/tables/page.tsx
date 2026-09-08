@@ -2,13 +2,17 @@
 
 import { useState } from 'react';
 import { useTables } from '@/lib/hooks/use-tables';
+import { useOrders } from '@/lib/hooks/use-orders';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { TableGrid } from '@/components/tables/table-grid';
+import { TableDetailDrawer } from '@/components/tables/table-detail-drawer';
 import { useLanguage } from '@/lib/hooks/use-language';
+import { RestaurantTable } from '@/lib/types';
 
 export default function TablesPage() {
   const { canManage } = useRestaurant();
-  const { tables, loading, error, addTable, setTableStatus, mergeTables } = useTables();
+  const { tables, loading, error, addTable, setTableStatus, mergeTables, transferTable } = useTables();
+  const { orders } = useOrders();
   const { t } = useLanguage();
   const [label, setLabel] = useState('');
   const [capacity, setCapacity] = useState(4);
@@ -17,6 +21,8 @@ export default function TablesPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [mergeError, setMergeError] = useState<string | null>(null);
   const [merging, setMerging] = useState(false);
+  const [detailTable, setDetailTable] = useState<RestaurantTable | null>(null);
+  const [transferring, setTransferring] = useState(false);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,6 +63,17 @@ export default function TablesPage() {
       exitMergeMode();
     } finally {
       setMerging(false);
+    }
+  };
+
+  const handleTransfer = async (toTable: RestaurantTable) => {
+    if (!detailTable) return;
+    setTransferring(true);
+    try {
+      await transferTable(detailTable, toTable);
+      setDetailTable(null);
+    } finally {
+      setTransferring(false);
     }
   };
 
@@ -124,6 +141,7 @@ export default function TablesPage() {
         selectionMode={mergeMode}
         selectedIds={selectedIds}
         onToggleSelect={handleToggleSelect}
+        onOpenDetail={(table) => setDetailTable(table)}
       />
 
       {mergeMode && selectedIds.length >= 2 && (
@@ -136,6 +154,17 @@ export default function TablesPage() {
             {t('tables.mergeConfirm', { count: selectedIds.length })}
           </button>
         </div>
+      )}
+
+      {detailTable && (
+        <TableDetailDrawer
+          table={detailTable}
+          order={orders.find((o) => o.id === detailTable.currentOrderId)}
+          freeTables={tables.filter((tb) => tb.status === 'free' && !tb.groupTableIds && tb.id !== detailTable.id)}
+          onClose={() => setDetailTable(null)}
+          onTransfer={handleTransfer}
+          transferring={transferring}
+        />
       )}
     </div>
   );

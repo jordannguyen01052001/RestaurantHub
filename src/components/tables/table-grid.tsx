@@ -36,6 +36,7 @@ export function TableGrid({
   selectionMode,
   selectedIds,
   onToggleSelect,
+  onOpenDetail,
 }: {
   tables: RestaurantTable[];
   canManage: boolean;
@@ -43,6 +44,7 @@ export function TableGrid({
   selectionMode: boolean;
   selectedIds: string[];
   onToggleSelect: (tableId: string) => void;
+  onOpenDetail?: (table: RestaurantTable) => void;
 }) {
   const [now, setNow] = useState(() => Date.now());
   const { t } = useLanguage();
@@ -82,9 +84,15 @@ export function TableGrid({
         return (
           <div
             key={table.id}
-            onClick={selectionMode ? () => onToggleSelect(table.id) : undefined}
+            onClick={
+              selectionMode
+                ? () => onToggleSelect(table.id)
+                : onOpenDetail
+                  ? () => onOpenDetail(table)
+                  : undefined
+            }
             className={`relative border-2 rounded-xl p-4 text-center min-w-table-card-min-size min-h-table-card-min-size ${style} ${
-              selectionMode ? 'cursor-pointer' : ''
+              selectionMode || onOpenDetail ? 'cursor-pointer' : ''
             } ${isSelected ? 'ring-4 ring-primary' : ''}`}
           >
             {selectionMode && (
@@ -105,6 +113,7 @@ export function TableGrid({
             {!selectionMode && table.currentOrderId && (
               <Link
                 href={`/dashboard/orders/${table.currentOrderId}`}
+                onClick={(e) => e.stopPropagation()}
                 className="mt-2 inline-block text-label-sm underline"
               >
                 {t('tables.viewOrder')}
@@ -112,7 +121,10 @@ export function TableGrid({
             )}
             {!selectionMode && canManage && table.status !== 'free' && (
               <button
-                onClick={() => handleFree(table)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleFree(table);
+                }}
                 className="mt-2 block w-full text-label-sm underline text-on-surface-variant"
               >
                 {t('tables.freeTable')}
