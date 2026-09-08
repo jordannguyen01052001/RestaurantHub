@@ -8,6 +8,7 @@ import { useTables } from '@/lib/hooks/use-tables';
 import { useCart } from '@/lib/hooks/use-cart';
 import { useOrders } from '@/lib/hooks/use-orders';
 import { OrderType } from '@/lib/types';
+import { getTopSellingDishIds } from '@/lib/get-top-selling-dish-ids';
 import { CategoryTabs } from '@/components/orders/category-tabs';
 import { MenuBrowseGrid } from '@/components/orders/menu-browse-grid';
 import { CartPanel } from '@/components/orders/cart-panel';
@@ -36,6 +37,13 @@ export default function OrdersPage() {
     () => orders.filter((o) => o.status !== 'paid' && o.status !== 'cancelled'),
     [orders]
   );
+
+  const todaysOrders = useMemo(() => {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    return orders.filter((o) => o.createdAt >= start);
+  }, [orders]);
+  const bestsellerDishIds = useMemo(() => getTopSellingDishIds(todaysOrders, 3), [todaysOrders]);
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -143,6 +151,7 @@ export default function OrdersPage() {
               items={visibleItems}
               onAdd={(item, notes) => cart.addItem(item, 1, notes)}
               emptyMessage={normalizedSearch !== '' ? t('orders.noDishesMatchSearch') : undefined}
+              bestsellerDishIds={bestsellerDishIds}
             />
           </div>
           <aside className="hidden lg:block lg:w-[400px] shrink-0">

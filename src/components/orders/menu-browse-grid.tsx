@@ -8,10 +8,12 @@ export function MenuBrowseGrid({
   items,
   onAdd,
   emptyMessage,
+  bestsellerDishIds,
 }: {
   items: MenuItem[];
   onAdd: (item: MenuItem, notes?: string) => void;
   emptyMessage?: string;
+  bestsellerDishIds?: Set<string>;
 }) {
   const { t } = useLanguage();
   const [notePromptFor, setNotePromptFor] = useState<MenuItem | null>(null);
@@ -30,6 +32,12 @@ export function MenuBrowseGrid({
           className="bg-surface-card rounded-xl border border-border-subtle overflow-hidden flex flex-col group transition-all hover:shadow-lg"
         >
           <div className="relative w-full aspect-[16/10] overflow-hidden bg-surface-container-low">
+            {bestsellerDishIds?.has(dish.id) && (
+              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-primary text-on-primary font-label-sm text-label-sm shadow-sm flex items-center gap-1 z-10">
+                <span className="material-symbols-outlined text-[13px]">local_fire_department</span>
+                {t('orders.bestsellerBadge')}
+              </span>
+            )}
             {dish.image ? (
               <img
                 src={dish.image}
