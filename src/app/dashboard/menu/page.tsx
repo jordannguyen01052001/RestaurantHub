@@ -2,18 +2,21 @@
 
 import { useState, useMemo, useRef } from 'react';
 import { useMenus } from '@/lib/hooks/use-menus';
+import { useOrders } from '@/lib/hooks/use-orders';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { useLanguage } from '@/lib/hooks/use-language';
 import { MenuTable } from '@/components/menu/menu-table';
 import { MenuCardGrid } from '@/components/menu/menu-card-grid';
 import { DishForm } from '@/components/menu/dish-form';
 import { AccessDenied } from '@/components/common/access-denied';
+import { MetricCard } from '@/components/dashboard/metric-card';
 import { parseMenuImportFile } from '@/lib/excel-import';
 
 export default function MenuPage() {
   const { t } = useLanguage();
   const { canManage } = useRestaurant();
   const { menus, loading, error, addMenu } = useMenus();
+  const { orders } = useOrders();
   const [category, setCategory] = useState('All Items');
   const [showForm, setShowForm] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -26,6 +29,41 @@ export default function MenuPage() {
     () => (category === 'All Items' ? menus : menus.filter((m) => m.category === category)),
     [menus, category]
   );
+
+  const availableCount = useMemo(() => menus.filter((m) => m.available).length, [menus]);
+  const unavailableCount = menus.length - availableCount;
+  const availablePercent = menus.length > 0 ? Math.round((availableCount / menus.length) * 100) : 0;
+
+  const todaysOrders = useMemo(() => {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    return orders.filter((o) => o.createdAt >= start);
+  }, [orders]);
+
+  const todaysQuantityByDishId = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const order of todaysOrders) {
+      if (order.status === 'cancelled') continue;
+      for (const item of order.items) {
+        map.set(item.dishId, (map.get(item.dishId) || 0) + item.quantity);
+      }
+    }
+    return map;
+  }, [todaysOrders]);
+
+  const bestsellerToday = useMemo(() => {
+    let topDishId: string | null = null;
+    let topQuantity = 0;
+    for (const [dishId, quantity] of todaysQuantityByDishId) {
+      if (quantity > topQuantity) {
+        topDishId = dishId;
+        topQuantity = quantity;
+      }
+    }
+    if (!topDishId) return null;
+    const dish = menus.find((m) => m.id === topDishId);
+    return dish ? { name: dish.name, quantity: topQuantity } : null;
+  }, [todaysQuantityByDishId, menus]);
 
   const handleAdd = async (data: { name: string; category: string; price: number; description: string; image: string }) => {
     setAdding(true);
@@ -103,6 +141,44 @@ export default function MenuPage() {
           </button>
         </div>
       </header>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <MetricCard
+          label={t('menu.totalDishes')}
+          value={String(menus.length)}
+          icon="restaurant_menu"
+          iconBg="bg-primary-fixed"
+          iconColor="text-primary"
+        />
+        <MetricCard
+          label={t('menu.availableDishes')}
+          value={`${availableCount} (${availablePercent}%)`}
+          icon="check_circle"
+          iconBg="bg-secondary-container"
+          iconColor="text-secondary"
+        />
+        <MetricCard
+          label={t('menu.unavailableDishes')}
+          value={String(unavailableCount)}
+          icon="remove_shopping_cart"
+          iconBg="bg-primary-fixed"
+          iconColor="text-tertiary"
+        />
+        <MetricCard
+          label={t('menu.bestsellerToday')}
+          value={bestsellerToday ? bestsellerToday.name : '—'}
+          icon="local_fire_department"
+          iconBg="bg-surface-container-highest"
+          iconColor="text-on-surface-variant"
+          footer={
+            <p className="text-label-sm text-on-surface-variant mt-1">
+              {bestsellerToday
+                ? t('menu.bestsellerCallsToday', { count: bestsellerToday.quantity })
+                : t('menu.noBestsellerYet')}
+            </p>
+          }
+        />
+      </div>
 
       {importSummary && (
         <p className="text-body-md text-on-surface-variant bg-surface-container-low rounded-lg px-4 py-3">
