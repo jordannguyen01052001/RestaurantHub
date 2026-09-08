@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useTables } from '@/lib/hooks/use-tables';
 import { useOrders } from '@/lib/hooks/use-orders';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { TableGrid } from '@/components/tables/table-grid';
 import { TableDetailDrawer } from '@/components/tables/table-detail-drawer';
+import { CategoryTabs } from '@/components/orders/category-tabs';
 import { useLanguage } from '@/lib/hooks/use-language';
 import { RestaurantTable } from '@/lib/types';
 
@@ -23,6 +24,7 @@ export default function TablesPage() {
   const [merging, setMerging] = useState(false);
   const [detailTable, setDetailTable] = useState<RestaurantTable | null>(null);
   const [transferring, setTransferring] = useState(false);
+  const [areaFilter, setAreaFilter] = useState('All');
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,6 +79,29 @@ export default function TablesPage() {
     }
   };
 
+  const areaCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const tb of tables) {
+      if (!tb.section) continue;
+      counts.set(tb.section, (counts.get(tb.section) || 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
+  }, [tables]);
+
+  const filteredTables = useMemo(
+    () => (areaFilter === 'All' ? tables : tables.filter((tb) => tb.section === areaFilter)),
+    [tables, areaFilter]
+  );
+
+  const legendCounts = useMemo(
+    () => ({
+      free: filteredTables.filter((tb) => tb.status === 'free').length,
+      occupied: filteredTables.filter((tb) => tb.status === 'occupied').length,
+      reserved: filteredTables.filter((tb) => tb.status === 'reserved').length,
+    }),
+    [filteredTables]
+  );
+
   if (loading) return <div className="text-center py-12 text-text-muted">{t('tables.loadingTables')}</div>;
   if (error) return <div className="text-center py-12 text-error">{t('tables.failedToLoad', { error })}</div>;
 
@@ -100,6 +125,30 @@ export default function TablesPage() {
           </button>
         )}
       </div>
+
+      {!mergeMode && areaCounts.length > 0 && (
+        <CategoryTabs
+          categories={areaCounts}
+          active={areaFilter}
+          onChange={setAreaFilter}
+          allLabel={t('tables.allAreas')}
+          allCount={tables.length}
+        />
+      )}
+
+      {!mergeMode && (
+        <div className="flex flex-wrap gap-2">
+          <span className="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
+            {t('tables.statusFree')}: {legendCounts.free}
+          </span>
+          <span className="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
+            {t('tables.statusOccupied')}: {legendCounts.occupied}
+          </span>
+          <span className="px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+            {t('tables.statusReserved')}: {legendCounts.reserved}
+          </span>
+        </div>
+      )}
 
       {canManage && !mergeMode && (
         <form onSubmit={handleAdd} className="flex gap-2 flex-wrap items-end bg-surface-card p-4 rounded-xl border border-border-subtle">
@@ -135,7 +184,7 @@ export default function TablesPage() {
       {mergeError && <p className="text-error text-label-md">{mergeError}</p>}
 
       <TableGrid
-        tables={tables}
+        tables={filteredTables}
         canManage={canManage}
         onSetStatus={setTableStatus}
         selectionMode={mergeMode}

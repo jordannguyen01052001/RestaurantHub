@@ -178,6 +178,7 @@ const vi = {
   },
   tables: {
     title: 'Sơ đồ bàn',
+    allAreas: 'Tất cả',
     loadingTables: 'Đang tải bàn...',
     failedToLoad: 'Không thể tải bàn: {{error}}',
     tableLabel: 'Tên bàn',
@@ -551,6 +552,7 @@ const en: Dictionary = {
   },
   tables: {
     title: 'Floor Plan',
+    allAreas: 'All',
     loadingTables: 'Loading tables...',
     failedToLoad: 'Failed to load tables: {{error}}',
     tableLabel: 'Table Label',
