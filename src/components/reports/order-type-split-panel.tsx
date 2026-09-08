@@ -20,18 +20,24 @@ export function OrderTypeSplitPanel({
       <h3 className="font-headline-md text-headline-md text-on-surface mb-stack-loose">{t('reports.orderTypeSplit')}</h3>
       <div className="space-y-stack-default">
         <div>
-          <div className="flex justify-between text-body-md text-on-surface mb-1">
+          <div className="flex justify-between items-start text-body-md text-on-surface mb-1">
             <span>{t('orders.dineIn')}</span>
-            <span className="font-bold">{dineInPct}% ({t('reports.ordersCount', { count: dineInCount })})</span>
+            <div className="text-right">
+              <span className="font-bold">{t('reports.revenueSharePct', { pct: dineInPct })}</span>
+              <p className="text-xs text-text-muted">{t('reports.ordersCount', { count: dineInCount })}</p>
+            </div>
           </div>
           <div className="w-full h-2 bg-surface-container rounded-full overflow-hidden">
             <div className="h-full bg-primary" style={{ width: `${dineInPct}%` }} />
           </div>
         </div>
         <div>
-          <div className="flex justify-between text-body-md text-on-surface mb-1">
+          <div className="flex justify-between items-start text-body-md text-on-surface mb-1">
             <span>{t('orders.takeoutOption')}</span>
-            <span className="font-bold">{takeoutPct}% ({t('reports.ordersCount', { count: takeoutCount })})</span>
+            <div className="text-right">
+              <span className="font-bold">{t('reports.revenueSharePct', { pct: takeoutPct })}</span>
+              <p className="text-xs text-text-muted">{t('reports.ordersCount', { count: takeoutCount })}</p>
+            </div>
           </div>
           <div className="w-full h-2 bg-surface-container rounded-full overflow-hidden">
             <div className="h-full bg-secondary" style={{ width: `${takeoutPct}%` }} />

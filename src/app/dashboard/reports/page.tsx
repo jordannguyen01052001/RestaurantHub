@@ -166,7 +166,7 @@ export default function ReportsPage() {
           <h3 className="font-headline-md text-headline-md text-on-surface mb-gutter-desktop">{t('reports.topSellers')}</h3>
           <div className="space-y-gutter-desktop">
             {stats.topItems.length === 0 ? (
-              <p className="text-text-muted text-center py-4">{t('reports.noSalesToday')}</p>
+              <p className="text-text-muted text-center py-4">{t('reports.noSalesInPeriod')}</p>
             ) : (
               stats.topItems.map((item) => (
                 <div key={item.name} className="flex items-center justify-between">

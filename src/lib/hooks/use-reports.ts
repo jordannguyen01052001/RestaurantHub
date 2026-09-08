@@ -16,10 +16,10 @@ const MONTH_LABELS = [
 ];
 
 const HOUR_BUCKETS: Array<{ key: 'earlyMorning' | 'lunch' | 'afternoon' | 'dinner'; startHour: number; endHour: number }> = [
-  { key: 'earlyMorning', startHour: 6, endHour: 10 },
+  { key: 'earlyMorning', startHour: 0, endHour: 10 },
   { key: 'lunch', startHour: 10, endHour: 14 },
   { key: 'afternoon', startHour: 14, endHour: 18 },
-  { key: 'dinner', startHour: 18, endHour: 23 },
+  { key: 'dinner', startHour: 18, endHour: 24 },
 ];
 
 function revenueInRange(orders: Order[], start: Date, end: Date): number {
