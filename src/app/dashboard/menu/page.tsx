@@ -39,6 +39,27 @@ export default function MenuPage() {
     [filtered, normalizedSearch]
   );
 
+  const priceRange = useMemo(() => {
+    if (menus.length === 0) return null;
+    const prices = menus.map((m) => m.price);
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    if (min === max) return null;
+    const step = (max - min) / 3;
+    return { min, low: Math.round(min + step), high: Math.round(min + step * 2), max };
+  }, [menus]);
+
+  const [priceBucket, setPriceBucket] = useState<'all' | 'low' | 'mid' | 'high'>('all');
+
+  const priceFiltered = useMemo(() => {
+    if (!priceRange || priceBucket === 'all') return searched;
+    return searched.filter((m) => {
+      if (priceBucket === 'low') return m.price <= priceRange.low;
+      if (priceBucket === 'mid') return m.price > priceRange.low && m.price <= priceRange.high;
+      return m.price > priceRange.high;
+    });
+  }, [searched, priceBucket, priceRange]);
+
   const availableCount = useMemo(() => menus.filter((m) => m.available).length, [menus]);
   const unavailableCount = menus.length - availableCount;
   const availablePercent = menus.length > 0 ? Math.round((availableCount / menus.length) * 100) : 0;
@@ -77,7 +98,7 @@ export default function MenuPage() {
   const bestsellerDishIds = useMemo(() => getTopSellingDishIds(todaysOrders, 3), [todaysOrders]);
 
   const sorted = useMemo(() => {
-    const list = [...searched];
+    const list = [...priceFiltered];
     switch (sort) {
       case 'bestseller':
         return list.sort((a, b) => {
@@ -92,7 +113,7 @@ export default function MenuPage() {
       default:
         return list.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     }
-  }, [searched, sort, todaysQuantityByDishId]);
+  }, [priceFiltered, sort, todaysQuantityByDishId]);
 
   const handleAdd = async (data: { name: string; category: string; price: number; description: string; image: string }) => {
     setAdding(true);
@@ -248,6 +269,35 @@ export default function MenuPage() {
           <option value="price-desc">{t('menu.sortPriceDesc')}</option>
         </select>
       </div>
+
+      {priceRange && (
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setPriceBucket('all')}
+            className={`px-3 py-1 rounded-full font-label-sm text-label-sm ${priceBucket === 'all' ? 'bg-on-surface text-surface' : 'bg-surface-card border border-border-subtle text-on-surface-variant'}`}
+          >
+            {t('menu.priceFilterAll')}
+          </button>
+          <button
+            onClick={() => setPriceBucket('low')}
+            className={`px-3 py-1 rounded-full font-label-sm text-label-sm ${priceBucket === 'low' ? 'bg-on-surface text-surface' : 'bg-surface-card border border-border-subtle text-on-surface-variant'}`}
+          >
+            {t('menu.priceFilterUnder', { amount: priceRange.low.toLocaleString() })}
+          </button>
+          <button
+            onClick={() => setPriceBucket('mid')}
+            className={`px-3 py-1 rounded-full font-label-sm text-label-sm ${priceBucket === 'mid' ? 'bg-on-surface text-surface' : 'bg-surface-card border border-border-subtle text-on-surface-variant'}`}
+          >
+            {t('menu.priceFilterRange', { low: priceRange.low.toLocaleString(), high: priceRange.high.toLocaleString() })}
+          </button>
+          <button
+            onClick={() => setPriceBucket('high')}
+            className={`px-3 py-1 rounded-full font-label-sm text-label-sm ${priceBucket === 'high' ? 'bg-on-surface text-surface' : 'bg-surface-card border border-border-subtle text-on-surface-variant'}`}
+          >
+            {t('menu.priceFilterOver', { amount: priceRange.high.toLocaleString() })}
+          </button>
+        </div>
+      )}
 
       {showForm && (
         <div className="bg-surface-card p-gutter-desktop rounded-xl border border-border-subtle">
