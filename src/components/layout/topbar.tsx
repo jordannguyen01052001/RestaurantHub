@@ -1,12 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { logoutUser } from '@/lib/auth';
 import { useAuth } from '@/lib/hooks/use-auth';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
 import { useNotifications } from '@/lib/hooks/use-notifications';
 import { useLanguage } from '@/lib/hooks/use-language';
 import { LanguageToggle } from '@/components/common/language-toggle';
+import { SECONDARY_NAV_ITEMS, getNavTitleKey } from '@/lib/nav-config';
+import Link from 'next/link';
 
 function timeAgo(date: Date, t: (key: string, params?: Record<string, string | number>) => string): string {
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
@@ -24,15 +27,19 @@ const ROLE_KEY: Record<string, 'roleAdmin' | 'roleManager' | 'roleEmployee'> = {
   employee: 'roleEmployee',
 };
 
-export function Topbar({ title = 'Culinary Central' }: {
-  title?: string;
-}) {
+export function Topbar() {
+  const pathname = usePathname();
   const { user } = useAuth();
   const { canManage } = useRestaurant();
   const { notifications, unreadCount, markRead } = useNotifications();
   const { t } = useLanguage();
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
   const router = useRouter();
+
+  const titleKey = getNavTitleKey(pathname);
+  const title = titleKey ? t(titleKey) : t('nav.appName');
+  const visibleSecondaryItems = SECONDARY_NAV_ITEMS.filter((item) => item.roles.includes(user?.role || 'employee'));
 
   const handleNotificationClick = (notificationId: string, orderId: string | null) => {
     markRead(notificationId);
@@ -40,9 +47,14 @@ export function Topbar({ title = 'Culinary Central' }: {
     if (orderId) router.push(`/dashboard/orders/${orderId}`);
   };
 
+  const handleLogout = async () => {
+    await logoutUser();
+    router.push('/login');
+  };
+
   return (
     <header className="flex justify-between items-center w-full h-16 px-gutter-mobile md:px-gutter-desktop sticky top-0 z-40 bg-surface/80 backdrop-blur-md border-b border-border-subtle">
-      <h2 className="font-headline-md text-headline-md font-bold text-primary">{title}</h2>
+      <h2 className="font-headline text-headline-md font-bold text-primary">{title}</h2>
       <div className="hidden md:flex items-center flex-1 max-w-md mx-8">
         <div className="relative w-full">
           <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
@@ -100,14 +112,45 @@ export function Topbar({ title = 'Culinary Central' }: {
             )}
           </div>
         )}
-        <div className="flex items-center gap-3 pl-4 border-l border-border-subtle">
-          <div className="text-right hidden sm:block">
-            <p className="font-label-md text-label-md text-on-surface">{t(`dashboard.${ROLE_KEY[user?.role || 'employee']}`)}</p>
-            <p className="font-label-sm text-label-sm text-on-surface-variant">{user?.email}</p>
-          </div>
-          <div className="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary font-bold">
-            {user?.displayName?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || '?'}
-          </div>
+        <div className="relative">
+          <button
+            onClick={() => setShowProfileMenu((v) => !v)}
+            className="flex items-center gap-3 pl-4 border-l border-border-subtle"
+          >
+            <div className="text-right hidden sm:block">
+              <p className="font-label-md text-label-md text-on-surface">{t(`dashboard.${ROLE_KEY[user?.role || 'employee']}`)}</p>
+              <p className="font-label-sm text-label-sm text-on-surface-variant">{user?.email}</p>
+            </div>
+            <div className="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold">
+              {user?.displayName?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || '?'}
+            </div>
+          </button>
+
+          {showProfileMenu && (
+            <>
+              <div className="fixed inset-0 z-[55]" onClick={() => setShowProfileMenu(false)} />
+              <div className="absolute right-0 top-full mt-2 w-56 bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60] overflow-hidden">
+                {visibleSecondaryItems.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setShowProfileMenu(false)}
+                    className="flex items-center gap-base px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors"
+                  >
+                    <span className="material-symbols-outlined">{item.icon}</span>
+                    <span className="font-label-md text-label-md">{t(item.i18nKey)}</span>
+                  </Link>
+                ))}
+                <button
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-base px-4 py-3 text-error hover:bg-surface-container-low transition-colors"
+                >
+                  <span className="material-symbols-outlined">logout</span>
+                  <span className="font-label-md text-label-md">{t('nav.logout')}</span>
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </header>

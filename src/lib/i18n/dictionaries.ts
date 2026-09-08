@@ -27,6 +27,7 @@ const vi = {
     settings: 'Cài đặt',
     logout: 'Đăng xuất',
     adminPortal: 'Cổng quản trị',
+    appName: 'Culinary Central',
   },
   dashboard: {
     dailyRevenue: 'Doanh thu hôm nay',
@@ -337,6 +338,7 @@ const en: Dictionary = {
     settings: 'Settings',
     logout: 'Logout',
     adminPortal: 'Admin Portal',
+    appName: 'Culinary Central',
   },
   dashboard: {
     dailyRevenue: 'Daily Revenue',
