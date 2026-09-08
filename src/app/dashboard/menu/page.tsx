@@ -19,6 +19,8 @@ export default function MenuPage() {
   const { menus, loading, error, addMenu } = useMenus();
   const { orders } = useOrders();
   const [category, setCategory] = useState('All Items');
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<'newest' | 'bestseller' | 'price-asc' | 'price-desc'>('newest');
   const [showForm, setShowForm] = useState(false);
   const [adding, setAdding] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -29,6 +31,12 @@ export default function MenuPage() {
   const filtered = useMemo(
     () => (category === 'All Items' ? menus : menus.filter((m) => m.category === category)),
     [menus, category]
+  );
+
+  const normalizedSearch = search.trim().toLowerCase();
+  const searched = useMemo(
+    () => (normalizedSearch === '' ? filtered : filtered.filter((m) => m.name.toLowerCase().includes(normalizedSearch))),
+    [filtered, normalizedSearch]
   );
 
   const availableCount = useMemo(() => menus.filter((m) => m.available).length, [menus]);
@@ -67,6 +75,24 @@ export default function MenuPage() {
   }, [todaysQuantityByDishId, menus]);
 
   const bestsellerDishIds = useMemo(() => getTopSellingDishIds(todaysOrders, 3), [todaysOrders]);
+
+  const sorted = useMemo(() => {
+    const list = [...searched];
+    switch (sort) {
+      case 'bestseller':
+        return list.sort((a, b) => {
+          const diff = (todaysQuantityByDishId.get(b.id) ?? 0) - (todaysQuantityByDishId.get(a.id) ?? 0);
+          return diff !== 0 ? diff : a.name.localeCompare(b.name);
+        });
+      case 'price-asc':
+        return list.sort((a, b) => a.price - b.price);
+      case 'price-desc':
+        return list.sort((a, b) => b.price - a.price);
+      case 'newest':
+      default:
+        return list.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    }
+  }, [searched, sort, todaysQuantityByDishId]);
 
   const handleAdd = async (data: { name: string; category: string; price: number; description: string; image: string }) => {
     setAdding(true);
@@ -203,6 +229,26 @@ export default function MenuPage() {
         ))}
       </div>
 
+      <div className="flex flex-col md:flex-row gap-2">
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          type="text"
+          placeholder={t('menu.searchPlaceholder')}
+          className="flex-1 px-4 py-2 bg-surface-container-low border border-border-subtle rounded-lg text-body-md focus:ring-2 focus:ring-primary focus:outline-none"
+        />
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as typeof sort)}
+          className="px-4 py-2 bg-surface-container-low border border-border-subtle rounded-lg text-body-md"
+        >
+          <option value="newest">{t('menu.sortNewest')}</option>
+          <option value="bestseller">{t('menu.sortBestseller')}</option>
+          <option value="price-asc">{t('menu.sortPriceAsc')}</option>
+          <option value="price-desc">{t('menu.sortPriceDesc')}</option>
+        </select>
+      </div>
+
       {showForm && (
         <div className="bg-surface-card p-gutter-desktop rounded-xl border border-border-subtle">
           <h2 className="font-headline-md text-headline-md mb-4">{t('menu.addNewDish')}</h2>
@@ -210,8 +256,8 @@ export default function MenuPage() {
         </div>
       )}
 
-      <MenuTable items={filtered} bestsellerDishIds={bestsellerDishIds} />
-      <MenuCardGrid items={filtered} bestsellerDishIds={bestsellerDishIds} />
+      <MenuTable items={sorted} bestsellerDishIds={bestsellerDishIds} />
+      <MenuCardGrid items={sorted} bestsellerDishIds={bestsellerDishIds} />
 
       <button
         onClick={() => setShowForm(true)}

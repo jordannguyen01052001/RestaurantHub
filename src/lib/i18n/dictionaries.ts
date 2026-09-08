@@ -147,6 +147,11 @@ const vi = {
   menu: {
     title: 'Quản lý thực đơn',
     subtitle: 'Cấu hình và cập nhật thực đơn điện tử của nhà hàng.',
+    searchPlaceholder: 'Tìm món ăn...',
+    sortNewest: 'Mới nhất',
+    sortBestseller: 'Bán chạy nhất',
+    sortPriceAsc: 'Giá tăng dần',
+    sortPriceDesc: 'Giá giảm dần',
     importExcel: 'Nhập Excel',
     importing: 'Đang import...',
     addNewDish: 'Thêm món mới',
@@ -535,6 +540,11 @@ const en: Dictionary = {
   menu: {
     title: 'Menu Management',
     subtitle: "Configure and update your restaurant's digital menu items.",
+    searchPlaceholder: 'Search dishes...',
+    sortNewest: 'Newest',
+    sortBestseller: 'Bestselling',
+    sortPriceAsc: 'Price: low to high',
+    sortPriceDesc: 'Price: high to low',
     importExcel: 'Import Excel',
     importing: 'Importing...',
     addNewDish: 'Add New Dish',
