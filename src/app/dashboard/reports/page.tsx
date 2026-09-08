@@ -10,6 +10,7 @@ import { MetricBentoCard } from '@/components/reports/metric-bento-card';
 import { RevenueBarChart } from '@/components/reports/revenue-bar-chart';
 import { PaymentDonutChart } from '@/components/reports/payment-donut-chart';
 import { PeakHoursPanel } from '@/components/reports/peak-hours-panel';
+import { OrderTypeSplitPanel } from '@/components/reports/order-type-split-panel';
 import { TransactionTable } from '@/components/reports/transaction-table';
 import { AccessDenied } from '@/components/common/access-denied';
 import { useLanguage } from '@/lib/hooks/use-language';
@@ -152,6 +153,12 @@ export default function ReportsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-stack-loose">
         <PeakHoursPanel peakHours={stats.peakHours} />
+        <OrderTypeSplitPanel
+          dineInCount={stats.orderTypeSplit.dineInCount}
+          takeoutCount={stats.orderTypeSplit.takeoutCount}
+          dineInPct={stats.orderTypeSplit.dineInPct}
+          takeoutPct={stats.orderTypeSplit.takeoutPct}
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-stack-loose">
