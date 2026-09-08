@@ -30,7 +30,7 @@
 - Modify: `src/lib/i18n/dictionaries.ts` (new keys under `vi.settings`/`en.settings`)
 
 **Interfaces:**
-- Produces: `Restaurant.settings.vatRatePercent?: number` — consumed by Task 7 (CartDrawer's VAT breakdown). Fixes `updateRestaurantSettings` to safely accept `undefined` values for any settings field.
+- Produces: `Restaurant.settings.vatRatePercent?: number` — consumed by Task 7 (`CartPanel`'s VAT breakdown). Fixes `updateRestaurantSettings` to safely accept `undefined` values for any settings field.
 
 - [ ] **Step 1: Add the field to the `Restaurant` type**
 
@@ -160,7 +160,7 @@ Claude-Session: https://claude.ai/code/session_01JWvcf9jk7gGmppJgPctzYp"
 - Modify: `src/lib/hooks/use-orders.ts`
 
 **Interfaces:**
-- Produces: `Order.subtotal?: number`, `Order.taxAmount?: number`, `createOrder(..., subtotal?: number, taxAmount?: number)`, `createNewOrder(..., subtotal?: number, taxAmount?: number)` — consumed by Task 7 (CartDrawer/orders page submit wiring).
+- Produces: `Order.subtotal?: number`, `Order.taxAmount?: number`, `createOrder(..., subtotal?: number, taxAmount?: number)`, `createNewOrder(..., subtotal?: number, taxAmount?: number)` — consumed by Task 7 (`CartPanel`/orders page submit wiring).
 
 - [ ] **Step 1: Add the fields to the `Order` type**
 
@@ -246,7 +246,406 @@ Claude-Session: https://claude.ai/code/session_01JWvcf9jk7gGmppJgPctzYp"
 
 ---
 
-### Task 3: Per-item notes at add-to-cart, keyed cart merging
+### Task 3: Responsive cart layout — persistent desktop panel + mobile expand-in-place drawer
+
+**Files:**
+- Create: `src/components/orders/cart-panel.tsx`
+- Create: `src/components/orders/mobile-cart-drawer.tsx`
+- Modify: `src/app/dashboard/orders/page.tsx`
+- Modify: `src/lib/i18n/dictionaries.ts` (one new key under `vi.orders`/`en.orders`)
+- Delete: `src/components/orders/cart-drawer.tsx`
+- Delete: `src/components/orders/cart-summary-bar.tsx`
+
+**Interfaces:**
+- Produces: `CartPanel` — a controlled component (no internal order-config state, so both the desktop and mobile render sites share one source of truth even though both stay mounted simultaneously, one hidden via CSS `hidden`/`lg:hidden`, not unmounted).
+- Produces: `MobileCartDrawer` — a collapsible bottom-sheet wrapper (mockup's "Sticky Floating Order Summary & Drawer Sheet") that renders its `children` (a `CartPanel`) only when expanded, and is hidden entirely on `lg:` and above.
+
+Per the mockup: **desktop** (`n_h_ng_pos_culinary_central/code.html`) shows the cart as a persistent ~410px-wide right-side panel, always visible, no open/close interaction. **Mobile** (`..._mobile/code.html`) shows a sticky bottom sheet that's collapsed by default (header row: table, item count, total) and expands in place when tapped (not a full-screen modal) to reveal the item list/notes/checkout buttons. Both variants read/write the SAME cart-configuration state (order type, table, guest count, notes) — this is why `CartPanel` must be controlled from the parent page rather than owning its own `useState`, otherwise resizing the window between breakpoints (or a user glancing at one, editing, then the other) would show stale, diverged state.
+
+- [ ] **Step 1: Lift cart-config state into `dashboard/orders/page.tsx`**
+
+Read the current file in full (shown in this plan's context above). Remove the `cartOpen`/`setCartOpen` state entirely (no longer needed — there's no modal to open/close). Add:
+
+```ts
+  const [orderType, setOrderType] = useState<OrderType>('takeout');
+  const [tableId, setTableId] = useState('');
+  const [guestCount, setGuestCount] = useState('');
+  const [orderNotes, setOrderNotes] = useState('');
+```
+
+- [ ] **Step 2: Create `CartPanel` as a controlled component**
+
+```tsx
+'use client';
+
+import { OrderItem, RestaurantTable, OrderType } from '@/lib/types';
+import { useLanguage } from '@/lib/hooks/use-language';
+
+export function CartPanel({
+  items,
+  total,
+  tables,
+  orderType,
+  onOrderTypeChange,
+  tableId,
+  onTableIdChange,
+  guestCount,
+  onGuestCountChange,
+  notes,
+  onNotesChange,
+  onUpdateQuantity,
+  onRemove,
+  onSubmit,
+  submitting,
+}: {
+  items: OrderItem[];
+  total: number;
+  tables: RestaurantTable[];
+  orderType: OrderType;
+  onOrderTypeChange: (type: OrderType) => void;
+  tableId: string;
+  onTableIdChange: (id: string) => void;
+  guestCount: string;
+  onGuestCountChange: (value: string) => void;
+  notes: string;
+  onNotesChange: (value: string) => void;
+  onUpdateQuantity: (dishId: string, quantity: number, notes?: string) => void;
+  onRemove: (dishId: string, notes?: string) => void;
+  onSubmit: () => void;
+  submitting: boolean;
+}) {
+  const { t } = useLanguage();
+  const freeTables = (() => {
+    const seenGroups = new Set<string>();
+    const options: RestaurantTable[] = [];
+    for (const table of tables) {
+      if (table.currentOrderId) continue;
+      if (table.groupTableIds && table.groupTableIds.length > 1) {
+        const groupKey = [...table.groupTableIds].sort().join(',');
+        if (seenGroups.has(groupKey)) continue;
+        seenGroups.add(groupKey);
+      }
+      options.push(table);
+    }
+    return options;
+  })();
+  const selectedTable = tableId ? tables.find((t) => t.id === tableId) : undefined;
+  const canSubmit = orderType === 'takeout' || (orderType === 'dine_in' && tableId !== '');
+
+  return (
+    <div className="bg-surface-card rounded-xl border border-border-subtle flex flex-col">
+      <div className="p-gutter-desktop border-b border-border-subtle">
+        <h2 className="font-headline text-headline-md">{t('orders.yourOrder')}</h2>
+      </div>
+
+      <div className="p-gutter-desktop space-y-stack-default">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => onOrderTypeChange('dine_in')}
+            className={`flex-1 py-3 rounded-lg font-label-md text-label-md border ${
+              orderType === 'dine_in'
+                ? 'bg-primary text-on-primary border-primary'
+                : 'bg-surface-container-low text-on-surface-variant border-border-subtle'
+            }`}
+          >
+            {t('orders.dineIn')}
+          </button>
+          <button
+            type="button"
+            onClick={() => onOrderTypeChange('takeout')}
+            className={`flex-1 py-3 rounded-lg font-label-md text-label-md border ${
+              orderType === 'takeout'
+                ? 'bg-primary text-on-primary border-primary'
+                : 'bg-surface-container-low text-on-surface-variant border-border-subtle'
+            }`}
+          >
+            {t('orders.takeoutOption')}
+          </button>
+        </div>
+
+        {orderType === 'dine_in' && (
+          <div>
+            <label className="font-label-md text-label-md text-on-surface-variant">{t('orders.chooseTable')}</label>
+            <select
+              value={tableId}
+              onChange={(e) => onTableIdChange(e.target.value)}
+              className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
+            >
+              <option value="">{t('orders.selectTablePlaceholder')}</option>
+              {freeTables.map((table) => (
+                <option key={table.id} value={table.id}>
+                  {table.groupTableIds && table.groupTableIds.length > 1
+                    ? table.groupTableIds.map((id) => tables.find((t) => t.id === id)?.label).filter(Boolean).join(' + ')
+                    : table.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {orderType === 'dine_in' && selectedTable && (
+          <div className="flex items-center gap-2 px-3 py-2 bg-surface-container-low rounded-lg text-body-sm text-on-surface-variant">
+            <span className="material-symbols-outlined text-[16px] text-primary">table_restaurant</span>
+            <span className="font-medium text-on-surface">{selectedTable.label}</span>
+            {selectedTable.section && <span>({selectedTable.section})</span>}
+          </div>
+        )}
+
+        {orderType === 'dine_in' && (
+          <div>
+            <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">{t('orders.guestCount')}</label>
+            <input
+              type="number"
+              min="1"
+              value={guestCount}
+              onChange={(e) => onGuestCountChange(e.target.value)}
+              className="w-full px-3 py-2 border border-border-subtle rounded-lg"
+            />
+          </div>
+        )}
+
+        {items.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12 text-outline">
+            <span className="material-symbols-outlined text-[48px] mb-2">shopping_bag</span>
+            <span className="font-body-md text-body-md">{t('orders.emptyCart')}</span>
+          </div>
+        ) : (
+          items.map((item) => (
+            <div key={`${item.dishId}-${item.notes || ''}`} className="flex flex-col gap-1.5 border-b border-border-subtle pb-3">
+              <div className="flex justify-between items-center">
+                <div className="flex-1">
+                  <p className="font-label-md text-label-md">{item.dishName}</p>
+                  <p className="text-label-sm text-text-muted">{item.unitPrice.toLocaleString()}đ {t('orders.each')}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => onUpdateQuantity(item.dishId, item.quantity - 1, item.notes)}
+                    className="tap-target w-8 h-8 rounded-full border border-border-subtle flex items-center justify-center"
+                  >
+                    −
+                  </button>
+                  <span className="w-6 text-center font-label-md text-label-md">{item.quantity}</span>
+                  <button
+                    onClick={() => onUpdateQuantity(item.dishId, item.quantity + 1, item.notes)}
+                    className="tap-target w-8 h-8 rounded-full border border-border-subtle flex items-center justify-center"
+                  >
+                    +
+                  </button>
+                  <button onClick={() => onRemove(item.dishId, item.notes)} className="text-error ml-2">
+                    <span className="material-symbols-outlined text-[20px]">delete</span>
+                  </button>
+                </div>
+              </div>
+              {item.notes && (
+                <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container-highest text-on-surface-variant text-body-sm w-fit">
+                  <span className="material-symbols-outlined text-[14px]">edit_note</span>
+                  <span className="truncate max-w-[200px]">{item.notes}</span>
+                </div>
+              )}
+            </div>
+          ))
+        )}
+
+        <div>
+          <label className="font-label-md text-label-md text-on-surface-variant">{t('orders.notes')}</label>
+          <textarea
+            value={notes}
+            onChange={(e) => onNotesChange(e.target.value)}
+            rows={2}
+            className="mt-1 w-full px-4 py-3 border border-border-subtle rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
+          />
+        </div>
+
+        <div className="flex justify-between font-headline-md text-headline-md pt-2">
+          <span>{t('orders.total')}</span>
+          <span>{total.toLocaleString()}đ</span>
+        </div>
+
+        <button
+          onClick={onSubmit}
+          disabled={submitting || items.length === 0 || !canSubmit}
+          className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 disabled:opacity-50 transition-opacity"
+        >
+          {submitting ? t('orders.placingOrder') : t('orders.placeOrder')}
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+Note: this already includes the per-item note tag, the real table/section context line, and drops the "Tạo lúc"/order-number display — this content was originally planned as a later restyle of the old modal, but now belongs directly in this new component from the start, since there's no separate "restyle the drawer" step anymore. Add `orders.emptyCart` to the i18n additions in Step 5 below.
+
+- [ ] **Step 3: Create `MobileCartDrawer`**
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+import { useLanguage } from '@/lib/hooks/use-language';
+
+export function MobileCartDrawer({
+  itemCount,
+  total,
+  children,
+}: {
+  itemCount: number;
+  total: number;
+  children: React.ReactNode;
+}) {
+  const { t } = useLanguage();
+  const [expanded, setExpanded] = useState(false);
+
+  if (itemCount === 0) return null;
+
+  return (
+    <div className="lg:hidden fixed bottom-16 inset-x-0 z-40 px-gutter-mobile pb-2">
+      <div className="bg-surface-card rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[75vh]">
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="px-gutter-mobile py-3 flex items-center justify-between border-b border-border-subtle shrink-0"
+        >
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary">shopping_bag</span>
+            <span className="font-label-lg text-label-lg font-bold">{t('orders.itemsSelected', { count: itemCount })}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="font-headline-md text-headline-md text-primary font-bold">{total.toLocaleString()}đ</span>
+            <span className="material-symbols-outlined">{expanded ? 'expand_more' : 'expand_less'}</span>
+          </div>
+        </button>
+        {expanded && <div className="overflow-y-auto">{children}</div>}
+      </div>
+    </div>
+  );
+}
+```
+
+- [ ] **Step 4: Wire both into `dashboard/orders/page.tsx`**
+
+Remove the imports for `CartSummaryBar` and `CartDrawer`; add imports for `CartPanel` and `MobileCartDrawer`. Update `handleSubmit` to drop the `setCartOpen(false)` line (no longer applicable) and to read `orderType`/`tableId`/`guestCount`/`orderNotes` from the lifted state (Step 1) instead of function parameters — it becomes a zero-argument callback now, since `CartPanel.onSubmit` is `() => void`:
+
+```ts
+  const handleSubmit = async () => {
+    setSubmitting(true);
+    try {
+      const table = tables.find((t) => t.id === tableId);
+      const tableIds = table?.groupTableIds ?? (tableId ? [tableId] : null);
+      const tableLabel = table?.groupTableIds
+        ? table.groupTableIds.map((id) => tables.find((t) => t.id === id)?.label).filter(Boolean).join(' + ')
+        : table?.label || null;
+      const parsedGuestCount = guestCount.trim() === '' ? undefined : Number(guestCount);
+      const orderId = await createNewOrder(cart.items, cart.total, orderType, orderType === 'dine_in' ? tableId : null, tableLabel, tableIds, orderNotes, parsedGuestCount);
+      cart.clear();
+      setOrderType('takeout');
+      setTableId('');
+      setGuestCount('');
+      setOrderNotes('');
+      router.push(`/dashboard/orders/${orderId}`);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+```
+
+(Task 7 will extend this further to also pass `subtotal`/`taxAmount` — this step's version is the pre-VAT baseline, matching what Task 2 already added to `createNewOrder`'s signature as trailing optional params that are simply omitted here for now.)
+
+Replace the `view === 'browse'` grid block and the old `<CartSummaryBar .../>` / `{cartOpen && <CartDrawer .../>}` block with:
+
+```tsx
+      {view === 'browse' && (
+        <div className="px-gutter-mobile md:px-gutter-desktop flex flex-col lg:flex-row gap-gutter-desktop">
+          <div className="flex-1 min-w-0">
+            <MenuBrowseGrid
+              items={visibleItems}
+              onAdd={(item) => cart.addItem(item)}
+              emptyMessage={normalizedSearch !== '' ? t('orders.noDishesMatchSearch') : undefined}
+            />
+          </div>
+          <aside className="hidden lg:block lg:w-[400px] shrink-0">
+            <div className="sticky top-20">
+              <CartPanel
+                items={cart.items}
+                total={cart.total}
+                tables={tables}
+                orderType={orderType}
+                onOrderTypeChange={setOrderType}
+                tableId={tableId}
+                onTableIdChange={setTableId}
+                guestCount={guestCount}
+                onGuestCountChange={setGuestCount}
+                notes={orderNotes}
+                onNotesChange={setOrderNotes}
+                onUpdateQuantity={cart.updateQuantity}
+                onRemove={cart.removeItem}
+                onSubmit={handleSubmit}
+                submitting={submitting}
+              />
+            </div>
+          </aside>
+        </div>
+      )}
+```
+
+(The `onAdd` prop here stays `(item) => cart.addItem(item)` for THIS task — Task 4 changes it to pass notes through, don't pre-empt that here.)
+
+And, as a sibling of the above (still inside the component's return, after the `view === 'active'` block):
+
+```tsx
+      {view === 'browse' && (
+        <MobileCartDrawer itemCount={cart.itemCount} total={cart.total}>
+          <CartPanel
+            items={cart.items}
+            total={cart.total}
+            tables={tables}
+            orderType={orderType}
+            onOrderTypeChange={setOrderType}
+            tableId={tableId}
+            onTableIdChange={setTableId}
+            guestCount={guestCount}
+            onGuestCountChange={setGuestCount}
+            notes={orderNotes}
+            onNotesChange={setOrderNotes}
+            onUpdateQuantity={cart.updateQuantity}
+            onRemove={cart.removeItem}
+            onSubmit={handleSubmit}
+            submitting={submitting}
+          />
+        </MobileCartDrawer>
+      )}
+```
+
+- [ ] **Step 5: Add the new i18n key**
+
+To `vi.orders`: `emptyCart: 'Chưa có món ăn nào trong giỏ',`. To `en.orders`: `emptyCart: 'No items in your cart yet',`.
+
+- [ ] **Step 6: Delete the now-unused old components**
+
+`src/components/orders/cart-drawer.tsx` and `src/components/orders/cart-summary-bar.tsx` have no remaining callers after Step 4 — delete both files rather than leaving dead code.
+
+- [ ] **Step 7: Verify**
+
+Run: `npx tsc --noEmit && npm run lint`
+
+Run: `npm run dev`, go to `/dashboard/orders` on a desktop-width viewport: confirm the cart panel is persistently visible on the right (no button needed to open it), add an item, confirm it appears in the panel immediately. Shrink to a mobile-width viewport: confirm the cart panel is NOT shown as a persistent sidebar; instead, once an item is added, a bottom sheet appears showing item count + total, and tapping it expands in place (no full-screen takeover) to show the same item list/config/submit button. Confirm switching order type or entering a guest count on one viewport width, then resizing to the other, shows the SAME state (proving the lift-state-up fix works — this was the bug this task's design specifically avoids).
+
+- [ ] **Step 8: Commit**
+
+```bash
+git add src/components/orders/cart-panel.tsx src/components/orders/mobile-cart-drawer.tsx src/app/dashboard/orders/page.tsx
+git add -p src/lib/i18n/dictionaries.ts   # stage only the new orders.emptyCart hunk
+git rm src/components/orders/cart-drawer.tsx src/components/orders/cart-summary-bar.tsx
+git commit -m "feat: rebuild Orders/POS cart as a persistent desktop panel and mobile expand-in-place drawer
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JWvcf9jk7gGmppJgPctzYp"
+```
+
+---
+
+### Task 4: Per-item notes at add-to-cart, keyed cart merging
 
 **Files:**
 - Modify: `src/lib/hooks/use-cart.ts`
@@ -304,7 +703,7 @@ Replace `src/lib/hooks/use-cart.ts`'s `addItem` with:
   }, []);
 ```
 
-Update `CartDrawer`'s prop types and every call site accordingly: `onUpdateQuantity: (dishId: string, quantity: number, notes?: string) => void`, `onRemove: (dishId: string, notes?: string) => void`, and in the `items.map((item) => ...)` block, change `onUpdateQuantity(item.dishId, item.quantity - 1)` → `onUpdateQuantity(item.dishId, item.quantity - 1, item.notes)` (same for the `+1` call and `onRemove(item.dishId)` → `onRemove(item.dishId, item.notes)`). This is the minimum change to keep `cart-drawer.tsx` compiling correctly under the new keying — Task 6 later restyles this same file's rendering further, building on these corrected call sites.
+`CartPanel` (built in Task 3, already merged) already declares `onUpdateQuantity: (dishId: string, quantity: number, notes?: string) => void` and `onRemove: (dishId: string, notes?: string) => void`, and already calls them with `item.notes` as the third argument in its `items.map(...)` block — so no changes are needed in `cart-panel.tsx` for this step; `useCart`'s new signatures already match what `CartPanel` expects. Just confirm this by reading `src/components/orders/cart-panel.tsx`'s current content — don't re-edit it here.
 
 - [ ] **Step 2: Add a lightweight note-capture UI to `MenuBrowseGrid`**
 
@@ -388,7 +787,7 @@ Claude-Session: https://claude.ai/code/session_01JWvcf9jk7gGmppJgPctzYp"
 
 ---
 
-### Task 4: Real category counts on filter chips
+### Task 5: Real category counts on filter chips
 
 **Files:**
 - Modify: `src/components/orders/category-tabs.tsx`
@@ -483,7 +882,7 @@ Claude-Session: https://claude.ai/code/session_01JWvcf9jk7gGmppJgPctzYp"
 
 ---
 
-### Task 5: "Bán chạy" (bestseller) badge on the menu grid
+### Task 6: "Bán chạy" (bestseller) badge on the menu grid
 
 **Files:**
 - Create: `src/lib/get-top-selling-dish-ids.ts`
@@ -569,130 +968,65 @@ Claude-Session: https://claude.ai/code/session_01JWvcf9jk7gGmppJgPctzYp"
 
 ---
 
-### Task 6: Cart header context and per-item note display
-
-**Files:**
-- Modify: `src/components/orders/cart-drawer.tsx`
-
-**Interfaces:**
-- No prop changes beyond what Task 3 already required (`onUpdateQuantity`/`onRemove` now need the item's notes too, per Task 3's note about composite identity — this task's job is to actually USE that in the rendering).
-
-- [ ] **Step 1: Read the current file in full** (it was last touched by Task 3, which changed `removeItem`/`updateQuantity`'s call-site signatures — build on that exact current state, don't reintroduce the old `dishId`-only calls).
-
-- [ ] **Step 2: Show each item's note as a tag under its row**
-
-In the `items.map((item) => ...)` block, after the existing quantity-stepper `<div>` (the one with `-`/`+` buttons), add, as a new line within that same cart-item block:
-
-```tsx
-              {item.notes && (
-                <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container-highest text-on-surface-variant text-body-sm w-fit">
-                  <span className="material-symbols-outlined text-[14px]">edit_note</span>
-                  <span className="truncate max-w-[200px]">{item.notes}</span>
-                </div>
-              )}
-```
-
-- [ ] **Step 3: Add real header context above the order-type toggle**
-
-At the top of the drawer's content (before the dine-in/takeout toggle buttons), when `orderType === 'dine_in'` and a `tableId` is selected, show the selected table's label/section and the guest count already entered, matching the mockup's cart-header info line (table, section, guest count) — omit any "Tạo lúc"/order-number display since this is a pre-submission cart, not an existing order (per the spec, that mockup element doesn't apply here). Look up the table from the existing `tables` prop:
-
-```tsx
-          {orderType === 'dine_in' && tableId && (() => {
-            const selectedTable = tables.find((t) => t.id === tableId);
-            return selectedTable ? (
-              <div className="flex items-center gap-2 px-3 py-2 bg-surface-container-low rounded-lg text-body-sm text-on-surface-variant">
-                <span className="material-symbols-outlined text-[16px] text-primary">table_restaurant</span>
-                <span className="font-medium text-on-surface">{selectedTable.label}</span>
-                {selectedTable.section && <span>({selectedTable.section})</span>}
-              </div>
-            ) : null;
-          })()}
-```
-
-Place this block right after the table `<select>` (so it appears once a table is actually chosen, reinforcing the selection — do not duplicate the guest-count input, that already exists right below).
-
-- [ ] **Step 4: Verify**
-
-Run: `npx tsc --noEmit && npm run lint`
-
-Run: `npm run dev`, add two items with different notes for the same dish to the cart, open the drawer, confirm both lines show with their distinct notes, and adjusting one line's quantity/removing it doesn't affect the other. Select a dine-in table with a section set, confirm the table context line appears.
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add src/components/orders/cart-drawer.tsx
-git commit -m "style: show per-item notes and real table context in the cart drawer
-
-Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01JWvcf9jk7gGmppJgPctzYp"
-```
-
----
-
 ### Task 7: VAT bill breakdown and submit wiring
 
 **Files:**
-- Modify: `src/components/orders/cart-drawer.tsx`
+- Modify: `src/components/orders/cart-panel.tsx`
 - Modify: `src/app/dashboard/orders/page.tsx`
 
 **Interfaces:**
-- Consumes: `Restaurant.settings.vatRatePercent` (Task 1) via `useRestaurantSettings()`. Consumes: `createNewOrder(..., subtotal?, taxAmount?)` (Task 2).
-- Changes `CartDrawer`'s `onSubmit` signature from `(orderType, tableId, notes, guestCount?) => Promise<void>` to `(orderType, tableId, notes, guestCount?, subtotal?, taxAmount?) => Promise<void>` — `total` passed to the drawer's grand-total display becomes the post-tax amount when VAT is configured.
+- Consumes: `Restaurant.settings.vatRatePercent` (Task 1) via `useRestaurantSettings()` in `dashboard/orders/page.tsx` (NOT inside `CartPanel` — VAT is computed once in the page, which already owns the cart-config state per Task 3, and passed down as display props; this keeps `CartPanel` a pure display/controlled component with no data-fetching of its own). Consumes: `createNewOrder(..., subtotal?, taxAmount?)` (Task 2).
+- Adds two new optional props to `CartPanel`: `taxAmount?: number` and `vatRatePercent?: number` (for the "{{rate}}%" label). The existing `total` prop keeps its current meaning (the pre-tax cart subtotal) — `CartPanel` computes the displayed grand total internally as `taxAmount !== undefined ? total + taxAmount : total`.
 
-- [ ] **Step 1: Add `useRestaurantSettings` to `CartDrawer` and compute the breakdown**
+- [ ] **Step 1: Add `useRestaurantSettings` to `dashboard/orders/page.tsx` and compute the breakdown**
 
-In `src/components/orders/cart-drawer.tsx`, add `import { useRestaurantSettings } from '@/lib/hooks/use-restaurant-settings';`. Inside the component:
+Read the current file in full (last touched by Tasks 3/4 — build on that exact current state). Add `import { useRestaurantSettings } from '@/lib/hooks/use-restaurant-settings';`. Inside the component:
 
 ```ts
   const { restaurant } = useRestaurantSettings();
   const vatRatePercent = restaurant?.settings.vatRatePercent;
-  const subtotal = total; // `total` prop is the pre-tax cart subtotal, as it always has been
-  const taxAmount = vatRatePercent ? Math.round(subtotal * (vatRatePercent / 100)) : undefined;
-  const grandTotal = taxAmount !== undefined ? subtotal + taxAmount : subtotal;
+  const taxAmount = vatRatePercent ? Math.round(cart.total * (vatRatePercent / 100)) : undefined;
 ```
 
-- [ ] **Step 2: Render the bill breakdown**
+- [ ] **Step 2: Pass the breakdown into both `CartPanel` render sites**
+
+Add `taxAmount={taxAmount}` and `vatRatePercent={vatRatePercent}` to BOTH the desktop `<CartPanel ... />` usage and the one inside `<MobileCartDrawer>`.
+
+- [ ] **Step 3: Render the bill breakdown inside `CartPanel`**
+
+In `src/components/orders/cart-panel.tsx`, add `taxAmount?: number;` and `vatRatePercent?: number;` to the props type. Add, right after the props destructuring:
+
+```ts
+  const grandTotal = taxAmount !== undefined ? total + taxAmount : total;
+```
 
 Replace the existing `<div className="flex justify-between font-headline-md text-headline-md pt-2">` total block with:
 
 ```tsx
-          <div className="border-t border-border-subtle pt-3 space-y-1">
-            <div className="flex justify-between text-body-md text-on-surface-variant">
-              <span>{t('orders.subtotal')}</span>
-              <span>{subtotal.toLocaleString()}đ</span>
-            </div>
-            {taxAmount !== undefined && (
-              <div className="flex justify-between text-body-md text-on-surface-variant">
-                <span>{t('orders.vatLabel', { rate: vatRatePercent })}</span>
-                <span>{taxAmount.toLocaleString()}đ</span>
-              </div>
-            )}
-            <div className="flex justify-between font-headline-md text-headline-md pt-1">
-              <span>{t('orders.total')}</span>
-              <span>{grandTotal.toLocaleString()}đ</span>
-            </div>
+        <div className="border-t border-border-subtle pt-3 space-y-1">
+          <div className="flex justify-between text-body-md text-on-surface-variant">
+            <span>{t('orders.subtotal')}</span>
+            <span>{total.toLocaleString()}đ</span>
           </div>
+          {taxAmount !== undefined && (
+            <div className="flex justify-between text-body-md text-on-surface-variant">
+              <span>{t('orders.vatLabel', { rate: vatRatePercent })}</span>
+              <span>{taxAmount.toLocaleString()}đ</span>
+            </div>
+          )}
+          <div className="flex justify-between font-headline-md text-headline-md pt-1">
+            <span>{t('orders.total')}</span>
+            <span>{grandTotal.toLocaleString()}đ</span>
+          </div>
+        </div>
 ```
 
-- [ ] **Step 3: Update `handleSubmit` to pass the breakdown, and the `onSubmit` prop type**
+- [ ] **Step 4: Update `handleSubmit` to compute and pass the breakdown to `createNewOrder`**
 
-```ts
-  onSubmit: (orderType: OrderType, tableId: string | null, notes: string, guestCount?: number, subtotal?: number, taxAmount?: number) => Promise<void>;
-```
+In `dashboard/orders/page.tsx`, update `handleSubmit` (built in Task 3) to compute `subtotal`/`taxAmount` from the same `cart.total`/`vatRatePercent` used for display, and pass them through:
 
 ```ts
   const handleSubmit = async () => {
-    const parsedGuestCount = guestCount.trim() === '' ? undefined : Number(guestCount);
-    await onSubmit(orderType, orderType === 'dine_in' ? tableId : null, notes, parsedGuestCount, subtotal, taxAmount);
-  };
-```
-
-The submit button's disabled/loading state and click handler don't otherwise change.
-
-- [ ] **Step 4: Update `dashboard/orders/page.tsx`'s `handleSubmit`**
-
-```ts
-  const handleSubmit = async (orderType: OrderType, tableId: string | null, notes: string, guestCount?: number, subtotal?: number, taxAmount?: number) => {
     setSubmitting(true);
     try {
       const table = tables.find((t) => t.id === tableId);
@@ -700,10 +1034,15 @@ The submit button's disabled/loading state and click handler don't otherwise cha
       const tableLabel = table?.groupTableIds
         ? table.groupTableIds.map((id) => tables.find((t) => t.id === id)?.label).filter(Boolean).join(' + ')
         : table?.label || null;
+      const parsedGuestCount = guestCount.trim() === '' ? undefined : Number(guestCount);
+      const subtotal = taxAmount !== undefined ? cart.total : undefined;
       const grandTotal = taxAmount !== undefined && subtotal !== undefined ? subtotal + taxAmount : cart.total;
-      const orderId = await createNewOrder(cart.items, grandTotal, orderType, tableId, tableLabel, tableIds, notes, guestCount, subtotal, taxAmount);
+      const orderId = await createNewOrder(cart.items, grandTotal, orderType, orderType === 'dine_in' ? tableId : null, tableLabel, tableIds, orderNotes, parsedGuestCount, subtotal, taxAmount);
       cart.clear();
-      setCartOpen(false);
+      setOrderType('takeout');
+      setTableId('');
+      setGuestCount('');
+      setOrderNotes('');
       router.push(`/dashboard/orders/${orderId}`);
     } finally {
       setSubmitting(false);
@@ -721,12 +1060,12 @@ To `vi.orders`: `subtotal: 'Tạm tính',`, `vatLabel: 'Thuế VAT ({{rate}}%)',
 
 Run: `npx tsc --noEmit && npm run lint`
 
-Run: `npm run dev`. With VAT unset in Settings, confirm the cart bill shows only subtotal + total (no VAT line), and the created order's `totalAmount` equals the cart subtotal (check via the order detail page or Firestore console). Set a VAT rate (e.g. 8%), create another order, confirm the bill shows subtotal + VAT line + total, the arithmetic is correct (`subtotal * 1.08` rounded), and the created order's `totalAmount`/`subtotal`/`taxAmount` fields match.
+Run: `npm run dev`. With VAT unset in Settings, confirm the cart bill (both desktop panel and mobile expanded drawer) shows only subtotal + total (no VAT line), and the created order's `totalAmount` equals the cart subtotal (check via the order detail page or Firestore console). Set a VAT rate (e.g. 8%), create another order, confirm the bill shows subtotal + VAT line + total on BOTH breakpoints, the arithmetic is correct (`subtotal * 1.08` rounded), and the created order's `totalAmount`/`subtotal`/`taxAmount` fields match.
 
 - [ ] **Step 7: Commit**
 
 ```bash
-git add src/components/orders/cart-drawer.tsx src/app/dashboard/orders/page.tsx
+git add src/components/orders/cart-panel.tsx src/app/dashboard/orders/page.tsx
 git add -p src/lib/i18n/dictionaries.ts   # stage only the new orders.subtotal/vatLabel hunks
 git commit -m "feat: compute and record real VAT breakdown on order submission
 
@@ -739,16 +1078,17 @@ Claude-Session: https://claude.ai/code/session_01JWvcf9jk7gGmppJgPctzYp"
 ### Task 8: Print action and search keyboard shortcut
 
 **Files:**
-- Modify: `src/components/orders/cart-drawer.tsx`
+- Modify: `src/components/orders/cart-panel.tsx`
 - Modify: `src/app/dashboard/orders/page.tsx`
+- Modify: `src/styles/globals.css`
 - Modify: `src/lib/i18n/dictionaries.ts` (new keys under `vi.orders`/`en.orders`)
 
 **Interfaces:**
-- No new props on either component.
+- No new props.
 
-- [ ] **Step 1: Add a scoped print button to `CartDrawer`**
+- [ ] **Step 1: Add a scoped print button to `CartPanel`**
 
-Add a `id="cart-print-area"` attribute to the drawer's outer content `<div>` (the one currently `className="p-gutter-desktop space-y-stack-default pb-8"`, or the nearest wrapper that contains the item list and bill breakdown — implementer's judgment on the exact boundary, but it must exclude the fixed backdrop and the header's close button). Add a print button near the submit button:
+Since `CartPanel` (Task 3) is mounted TWICE at once (persistent desktop instance + one inside `MobileCartDrawer`, the inactive one hidden via CSS `display:none` rather than unmounted), use a shared CLASS name, not an `id`, for the print-scoping target — two elements sharing an `id` is invalid HTML and would make the print CSS selector's target ambiguous. Add `className="cart-print-area"` to the component's outer content `<div>` (the one currently `className="bg-surface-card rounded-xl border border-border-subtle flex flex-col"` from Task 3 — append the new class to that same element rather than adding a wrapper). Add a print button near the submit button:
 
 ```tsx
           <button
@@ -768,10 +1108,10 @@ Add scoped print CSS to `src/styles/globals.css` (append, don't restructure the 
   body * {
     visibility: hidden;
   }
-  #cart-print-area, #cart-print-area * {
+  .cart-print-area, .cart-print-area * {
     visibility: visible;
   }
-  #cart-print-area {
+  .cart-print-area {
     position: absolute;
     left: 0;
     top: 0;
@@ -780,7 +1120,7 @@ Add scoped print CSS to `src/styles/globals.css` (append, don't restructure the 
 }
 ```
 
-This makes the print button a real, scoped action (prints only the current cart's items/bill, not the whole app chrome) rather than the Dashboard's earlier `window.print()` mistake — this is a deliberate, correct implementation of the same action idea, not a repeat of that bug.
+This makes the print button a real, scoped action (prints only the current cart's items/bill, not the whole app chrome) rather than the Dashboard's earlier `window.print()` mistake — this is a deliberate, correct implementation of the same action idea, not a repeat of that bug. Since only one of the two mounted `CartPanel` instances is actually visible at a given viewport width (the other has `display:none` via the parent's `hidden`/`lg:hidden` classes, which is not overridden by this print rule), only the visible one prints — no dual-output risk in practice, but don't rely on that being guaranteed pixel-perfect across every browser's print-preview viewport handling; this is a best-effort real print, not a guaranteed-exact one, consistent with the rest of this plan's "real but pragmatic" bar.
 
 - [ ] **Step 2: Add the `/` search-focus shortcut**
 
@@ -807,12 +1147,12 @@ To `vi.orders`: `printPreview: 'In tạm tính',`. To `en.orders`: `printPreview
 
 Run: `npx tsc --noEmit && npm run lint`
 
-Run: `npm run dev`, go to `/dashboard/orders`, press `/` while not focused in an input, confirm the dish search input gets focus. Add items to cart, open the drawer, click "In tạm tính", confirm the browser print preview shows only the cart's items/bill (not the sidebar/header) — check via the browser's print preview, not an actual printout.
+Run: `npm run dev`, go to `/dashboard/orders`, press `/` while not focused in an input, confirm the dish search input gets focus. Add items to cart, click "In tạm tính" (on the desktop persistent panel, then again after expanding the mobile drawer at a narrow viewport), confirm the browser print preview shows only the cart's items/bill (not the sidebar/header) each time — check via the browser's print preview, not an actual printout.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/components/orders/cart-drawer.tsx src/app/dashboard/orders/page.tsx src/styles/globals.css
+git add src/components/orders/cart-panel.tsx src/app/dashboard/orders/page.tsx src/styles/globals.css
 git add -p src/lib/i18n/dictionaries.ts   # stage only the new orders.printPreview hunk
 git commit -m "feat: add scoped cart print preview and dish-search keyboard shortcut
 
