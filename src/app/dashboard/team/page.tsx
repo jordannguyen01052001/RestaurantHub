@@ -103,7 +103,7 @@ export default function TeamPage() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter-desktop">
         <TeamStatCard label={t('team.totalStaff')} value={totalStaff} icon="groups" iconBg="bg-primary-fixed" iconColor="text-primary" />
-        <TeamStatCard label={t('team.admins')} value={totalAdmins} icon="shield" iconBg="bg-secondary-container" iconColor="text-on-secondary" />
+        <TeamStatCard label={t('team.admins')} value={totalAdmins} icon="shield" iconBg="bg-secondary-container" iconColor="text-on-secondary-container" />
         <TeamStatCard label={t('team.managers')} value={totalManagers} icon="verified" iconBg="bg-surface-container-highest" iconColor="text-tertiary" />
         <TeamStatCard label={t('team.activeNow')} value={totalActive} icon="check_circle" iconBg="bg-status-ready/20" iconColor="text-status-ready" />
       </div>

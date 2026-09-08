@@ -118,7 +118,7 @@ export function TeamTableRow({
       <tr className="border-b border-border-subtle hover:bg-surface-container-low transition-colors">
         <td className="px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-secondary-container text-on-secondary flex items-center justify-center font-label-sm text-label-sm font-bold flex-shrink-0">
+            <div className="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-sm text-label-sm font-bold flex-shrink-0">
               {initials}
             </div>
             <div>

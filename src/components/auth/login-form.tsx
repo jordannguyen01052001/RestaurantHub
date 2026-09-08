@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { resolveLoginIdentifier } from '@/lib/username-auth';
 import { useAuth } from '@/lib/hooks/use-auth';
@@ -36,6 +36,7 @@ export function LoginForm() {
     setError('');
     setLoading(true);
     try {
+      await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
       await signInWithEmailAndPassword(auth, resolveLoginIdentifier(identifier), password);
       setSubmitted(true);
     } catch (err) {

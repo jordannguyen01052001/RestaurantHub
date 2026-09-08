@@ -18,7 +18,7 @@ export function MenuCardGrid({ items }: { items: MenuItem[] }) {
   };
 
   return (
-    <div className="md:hidden grid [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))] gap-gutter-menu-grid">
+    <div className="md:hidden grid [grid-template-columns:repeat(auto-fill,minmax(150px,1fr))] gap-gutter-menu-grid">
       {items.map((item) => (
         <Link key={item.id} href={`/dashboard/menu/${item.id}`}>
           <div className={`bg-surface-card rounded-xl border border-border-subtle overflow-hidden ${!item.available ? 'opacity-70' : ''}`}>
@@ -45,7 +45,7 @@ export function MenuCardGrid({ items }: { items: MenuItem[] }) {
             </div>
             <div className="p-3">
               <p className="font-headline text-headline-sm line-clamp-2">{item.name}</p>
-              <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">{item.category}</p>
+              <p className="text-body-sm text-on-surface-variant line-clamp-2">{item.category}</p>
             </div>
           </div>
         </Link>
