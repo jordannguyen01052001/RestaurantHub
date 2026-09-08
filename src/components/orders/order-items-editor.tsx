@@ -23,7 +23,14 @@ export function OrderItemsEditor({
   const [category, setCategory] = useState('All');
   const [saving, setSaving] = useState(false);
 
-  const categories = useMemo(() => Array.from(new Set(menus.map((m) => m.category))), [menus]);
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const m of menus) {
+      if (!m.available) continue;
+      counts.set(m.category, (counts.get(m.category) || 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
+  }, [menus]);
   const visibleItems = useMemo(
     () => menus.filter((m) => m.available && (category === 'All' || m.category === category)),
     [menus, category]
@@ -53,7 +60,13 @@ export function OrderItemsEditor({
           {t('common.back')}
         </button>
         <h1 className="font-headline-lg text-headline-lg mb-4">{t('orders.editOrder')}</h1>
-        <CategoryTabs categories={categories} active={category} onChange={setCategory} />
+        <CategoryTabs
+          categories={categoryCounts}
+          active={category}
+          onChange={setCategory}
+          allLabel="All"
+          allCount={menus.filter((m) => m.available).length}
+        />
       </div>
 
       <div className="px-gutter-mobile md:px-gutter-desktop">

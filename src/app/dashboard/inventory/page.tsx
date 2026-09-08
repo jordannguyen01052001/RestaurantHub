@@ -31,7 +31,13 @@ export default function InventoryPage() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
 
-  const categories = useMemo(() => Array.from(new Set(menus.map((m) => m.category))), [menus]);
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const m of menus) {
+      counts.set(m.category, (counts.get(m.category) || 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
+  }, [menus]);
   const normalizedSearch = search.trim().toLowerCase();
   const visibleItems = useMemo(
     () =>
@@ -89,7 +95,13 @@ export default function InventoryPage() {
             className="w-full pl-10 pr-4 py-2 bg-surface-container-lowest border border-border-subtle rounded-full text-body-md focus:ring-2 focus:ring-primary focus:outline-none"
           />
         </div>
-        <CategoryTabs categories={categories} active={category} onChange={setCategory} />
+        <CategoryTabs
+          categories={categoryCounts}
+          active={category}
+          onChange={setCategory}
+          allLabel="All"
+          allCount={menus.length}
+        />
       </div>
 
       <div className="bg-surface-card border border-border-subtle rounded-lg divide-y divide-border-subtle overflow-hidden">

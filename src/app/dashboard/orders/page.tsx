@@ -37,7 +37,14 @@ export default function OrdersPage() {
     [orders]
   );
 
-  const categories = useMemo(() => Array.from(new Set(menus.map((m) => m.category))), [menus]);
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const m of menus) {
+      if (!m.available) continue;
+      counts.set(m.category, (counts.get(m.category) || 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
+  }, [menus]);
   const normalizedSearch = search.trim().toLowerCase();
   const visibleItems = useMemo(
     () =>
@@ -118,7 +125,13 @@ export default function OrdersPage() {
                 className="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-border-subtle rounded-full text-body-md focus:ring-2 focus:ring-primary focus:outline-none"
               />
             </div>
-            <CategoryTabs categories={categories} active={category} onChange={setCategory} />
+            <CategoryTabs
+              categories={categoryCounts}
+              active={category}
+              onChange={setCategory}
+              allLabel="All"
+              allCount={menus.filter((m) => m.available).length}
+            />
           </>
         )}
       </div>
@@ -128,7 +141,7 @@ export default function OrdersPage() {
           <div className="flex-1 min-w-0">
             <MenuBrowseGrid
               items={visibleItems}
-              onAdd={(item) => cart.addItem(item)}
+              onAdd={(item, notes) => cart.addItem(item, 1, notes)}
               emptyMessage={normalizedSearch !== '' ? t('orders.noDishesMatchSearch') : undefined}
             />
           </div>
