@@ -71,6 +71,11 @@ const vi = {
     minutesAgo: '{{count}} phút trước',
     hoursAgo: '{{count}} giờ trước',
     daysAgo: '{{count}} ngày trước',
+    bestsellersTitle: 'Món bán chạy nhất hôm nay',
+    manageMenu: 'Quản lý thực đơn',
+    noBestsellers: 'Chưa có món nào được gọi hôm nay.',
+    soldCount: 'Đã bán: {{count}} phần',
+    revenueLabel: 'Doanh thu: {{amount}}',
   },
   status: {
     pending: 'CHỜ XỬ LÝ',
@@ -405,6 +410,11 @@ const en: Dictionary = {
     minutesAgo: '{{count}}m ago',
     hoursAgo: '{{count}}h ago',
     daysAgo: '{{count}}d ago',
+    bestsellersTitle: "Today's bestsellers",
+    manageMenu: 'Manage menu',
+    noBestsellers: 'No dishes ordered today yet.',
+    soldCount: 'Sold: {{count}}',
+    revenueLabel: 'Revenue: {{amount}}',
   },
   status: {
     pending: 'PENDING',
