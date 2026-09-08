@@ -253,6 +253,9 @@ const vi = {
     accountNumber: 'Số tài khoản',
     accountHolderName: 'Tên chủ tài khoản',
     saved: 'Đã lưu.',
+    operatingHoursSection: 'Giờ hoạt động',
+    openTime: 'Giờ mở cửa',
+    closeTime: 'Giờ đóng cửa',
   },
   payment: {
     qrCodeOption: 'Mã QR',
@@ -579,6 +582,9 @@ const en: Dictionary = {
     accountNumber: 'Account Number',
     accountHolderName: 'Account Holder Name',
     saved: 'Saved.',
+    operatingHoursSection: 'Operating Hours',
+    openTime: 'Opening time',
+    closeTime: 'Closing time',
   },
   payment: {
     qrCodeOption: 'QR Code',

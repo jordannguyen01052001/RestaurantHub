@@ -16,5 +16,7 @@ export interface Restaurant {
     timezone: string;
     language: 'vi' | 'en';
     bankAccount: BankAccount | null;
+    openTime?: string;
+    closeTime?: string;
   };
 }

@@ -18,6 +18,11 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  const [openTime, setOpenTime] = useState('');
+  const [closeTime, setCloseTime] = useState('');
+  const [savingHours, setSavingHours] = useState(false);
+  const [savedHours, setSavedHours] = useState(false);
+
   useEffect(() => {
     const existing = restaurant?.settings.bankAccount;
     if (existing) {
@@ -25,6 +30,8 @@ export default function SettingsPage() {
       setAccountNumber(existing.accountNumber);
       setAccountName(existing.accountName);
     }
+    if (restaurant?.settings.openTime) setOpenTime(restaurant.settings.openTime);
+    if (restaurant?.settings.closeTime) setCloseTime(restaurant.settings.closeTime);
   }, [restaurant]);
 
   if (!canEdit) {
@@ -45,6 +52,18 @@ export default function SettingsPage() {
       setSaved(true);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSaveHours = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingHours(true);
+    setSavedHours(false);
+    try {
+      await updateSettings({ openTime: openTime || undefined, closeTime: closeTime || undefined });
+      setSavedHours(true);
+    } finally {
+      setSavingHours(false);
     }
   };
 
@@ -104,6 +123,40 @@ export default function SettingsPage() {
             {saved && <p className="text-status-ready text-label-sm">{t('settings.saved')}</p>}
           </form>
         )}
+      </div>
+
+      <div className="bg-surface-card border border-border-subtle rounded-lg p-6 max-w-md">
+        <h2 className="font-headline text-headline-md font-semibold text-on-surface mb-4">{t('settings.operatingHoursSection')}</h2>
+        <form onSubmit={handleSaveHours} className="space-y-4">
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">{t('settings.openTime')}</label>
+              <input
+                type="time"
+                value={openTime}
+                onChange={(e) => setOpenTime(e.target.value)}
+                className="w-full px-3 py-2 border border-border-subtle rounded-lg"
+              />
+            </div>
+            <div className="flex-1">
+              <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">{t('settings.closeTime')}</label>
+              <input
+                type="time"
+                value={closeTime}
+                onChange={(e) => setCloseTime(e.target.value)}
+                className="w-full px-3 py-2 border border-border-subtle rounded-lg"
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            disabled={savingHours}
+            className="px-4 py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md disabled:opacity-50"
+          >
+            {savingHours ? t('menu.saving') : t('common.save')}
+          </button>
+          {savedHours && <p className="text-status-ready text-label-sm">{t('settings.saved')}</p>}
+        </form>
       </div>
     </div>
   );
