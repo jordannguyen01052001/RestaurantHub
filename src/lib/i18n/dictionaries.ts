@@ -190,6 +190,11 @@ const vi = {
     bestsellerToday: 'Món bán chạy nhất',
     bestsellerCallsToday: '{{count}} lượt gọi hôm nay',
     noBestsellerYet: 'Chưa có đơn hàng hôm nay',
+    selectMode: 'Chọn nhiều',
+    selectCancel: 'Hủy',
+    bulkEnable: 'Bật còn hàng',
+    bulkDisable: 'Tắt còn hàng',
+    bulkSelectedCount: 'Đã chọn {{count}} món',
   },
   tables: {
     title: 'Sơ đồ bàn',
@@ -587,6 +592,11 @@ const en: Dictionary = {
     bestsellerToday: 'Bestseller today',
     bestsellerCallsToday: '{{count}} orders today',
     noBestsellerYet: 'No orders yet today',
+    selectMode: 'Select multiple',
+    selectCancel: 'Cancel',
+    bulkEnable: 'Mark available',
+    bulkDisable: 'Mark unavailable',
+    bulkSelectedCount: '{{count}} selected',
   },
   tables: {
     title: 'Floor Plan',

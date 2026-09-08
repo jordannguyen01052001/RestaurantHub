@@ -5,7 +5,19 @@ import { MenuItem } from '@/lib/types';
 import { useMenus } from '@/lib/hooks/use-menus';
 import { useLanguage } from '@/lib/hooks/use-language';
 
-export function MenuTable({ items, bestsellerDishIds }: { items: MenuItem[]; bestsellerDishIds?: Set<string> }) {
+export function MenuTable({
+  items,
+  bestsellerDishIds,
+  selectionMode,
+  selectedIds,
+  onToggleSelect,
+}: {
+  items: MenuItem[];
+  bestsellerDishIds?: Set<string>;
+  selectionMode: boolean;
+  selectedIds: string[];
+  onToggleSelect: (id: string) => void;
+}) {
   const { updateMenu, deleteMenu } = useMenus();
   const { t } = useLanguage();
 
@@ -20,6 +32,7 @@ export function MenuTable({ items, bestsellerDishIds }: { items: MenuItem[]; bes
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="bg-surface-container-low border-b border-border-subtle">
+            {selectionMode && <th className="px-6 py-4 w-10"></th>}
             <th className="px-6 py-4 font-label-md text-label-md text-text-muted">{t('menu.itemDetailsCol')}</th>
             <th className="px-6 py-4 font-label-md text-label-md text-text-muted">{t('menu.categoryCol')}</th>
             <th className="px-6 py-4 font-label-md text-label-md text-text-muted">{t('menu.priceCol')}</th>
@@ -30,6 +43,16 @@ export function MenuTable({ items, bestsellerDishIds }: { items: MenuItem[]; bes
         <tbody className="divide-y divide-border-subtle">
           {items.map((item) => (
             <tr key={item.id} className={`hover:bg-surface-container-low transition-colors ${!item.available ? 'opacity-70' : ''}`}>
+              {selectionMode && (
+                <td className="px-6 py-4">
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.includes(item.id)}
+                    onChange={() => onToggleSelect(item.id)}
+                    className="w-5 h-5"
+                  />
+                </td>
+              )}
               <td className="px-6 py-4">
                 <div className="flex items-center gap-4">
                   <div className={`w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-low ${!item.available ? 'grayscale' : ''}`}>

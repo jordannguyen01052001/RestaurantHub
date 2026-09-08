@@ -16,7 +16,7 @@ import { getTopSellingDishIds } from '@/lib/get-top-selling-dish-ids';
 export default function MenuPage() {
   const { t } = useLanguage();
   const { canManage } = useRestaurant();
-  const { menus, loading, error, addMenu } = useMenus();
+  const { menus, loading, error, addMenu, updateMenu } = useMenus();
   const { orders } = useOrders();
   const [category, setCategory] = useState('All Items');
   const [search, setSearch] = useState('');
@@ -50,6 +50,9 @@ export default function MenuPage() {
   }, [menus]);
 
   const [priceBucket, setPriceBucket] = useState<'all' | 'low' | 'mid' | 'high'>('all');
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkUpdating, setBulkUpdating] = useState(false);
 
   const priceFiltered = useMemo(() => {
     if (!priceRange || priceBucket === 'all') return searched;
@@ -141,6 +144,25 @@ export default function MenuPage() {
     }
   };
 
+  const exitSelectionMode = () => {
+    setSelectionMode(false);
+    setSelectedIds([]);
+  };
+
+  const handleToggleSelect = (id: string) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
+  };
+
+  const handleBulkSetAvailable = async (available: boolean) => {
+    setBulkUpdating(true);
+    try {
+      await Promise.all(selectedIds.map((id) => updateMenu(id, { available })));
+      exitSelectionMode();
+    } finally {
+      setBulkUpdating(false);
+    }
+  };
+
   if (!canManage) return <AccessDenied message="Menu management is available to managers and admins only." />;
   if (loading) return <div className="text-center py-12 text-text-muted">{t('orders.loadingMenu')}</div>;
   if (error) {
@@ -174,6 +196,12 @@ export default function MenuPage() {
               e.target.value = '';
             }}
           />
+          <button
+            onClick={() => (selectionMode ? exitSelectionMode() : setSelectionMode(true))}
+            className="bg-surface-container-low text-on-surface-variant font-label-md text-label-md px-6 py-3 rounded-lg flex items-center gap-base"
+          >
+            {selectionMode ? t('menu.selectCancel') : t('menu.selectMode')}
+          </button>
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={importing}
@@ -299,6 +327,30 @@ export default function MenuPage() {
         </div>
       )}
 
+      {selectionMode && selectedIds.length > 0 && (
+        <div className="fixed bottom-0 left-0 right-0 bg-surface-card border-t border-border-subtle p-gutter-desktop flex items-center justify-between gap-4 z-50">
+          <span className="font-label-md text-label-md text-on-surface-variant">
+            {t('menu.bulkSelectedCount', { count: selectedIds.length })}
+          </span>
+          <div className="flex gap-2">
+            <button
+              onClick={() => handleBulkSetAvailable(true)}
+              disabled={bulkUpdating}
+              className="px-4 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md disabled:opacity-50"
+            >
+              {t('menu.bulkEnable')}
+            </button>
+            <button
+              onClick={() => handleBulkSetAvailable(false)}
+              disabled={bulkUpdating}
+              className="px-4 py-2 rounded-lg border border-border-subtle text-on-surface-variant font-label-md text-label-md disabled:opacity-50"
+            >
+              {t('menu.bulkDisable')}
+            </button>
+          </div>
+        </div>
+      )}
+
       {showForm && (
         <div className="bg-surface-card p-gutter-desktop rounded-xl border border-border-subtle">
           <h2 className="font-headline-md text-headline-md mb-4">{t('menu.addNewDish')}</h2>
@@ -306,8 +358,20 @@ export default function MenuPage() {
         </div>
       )}
 
-      <MenuTable items={sorted} bestsellerDishIds={bestsellerDishIds} />
-      <MenuCardGrid items={sorted} bestsellerDishIds={bestsellerDishIds} />
+      <MenuTable
+        items={sorted}
+        bestsellerDishIds={bestsellerDishIds}
+        selectionMode={selectionMode}
+        selectedIds={selectedIds}
+        onToggleSelect={handleToggleSelect}
+      />
+      <MenuCardGrid
+        items={sorted}
+        bestsellerDishIds={bestsellerDishIds}
+        selectionMode={selectionMode}
+        selectedIds={selectedIds}
+        onToggleSelect={handleToggleSelect}
+      />
 
       <button
         onClick={() => setShowForm(true)}
