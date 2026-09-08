@@ -1,6 +1,6 @@
 import {
   collection, query, where, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc,
-  onSnapshot, Timestamp, orderBy, limit, writeBatch,
+  onSnapshot, Timestamp, orderBy, limit, writeBatch, deleteField,
 } from 'firebase/firestore';
 import { firestore } from './firebase';
 import { Order, MenuItem, RestaurantTable, RestaurantUser, AppNotification, NotificationType, Restaurant } from './types';
@@ -484,7 +484,7 @@ export async function updateRestaurantSettings(
 ): Promise<void> {
   const settingsUpdate: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(updates)) {
-    settingsUpdate[`settings.${key}`] = value;
+    settingsUpdate[`settings.${key}`] = value === undefined ? deleteField() : value;
   }
   await updateDoc(doc(firestore, 'restaurants', restaurantId), {
     ...settingsUpdate,

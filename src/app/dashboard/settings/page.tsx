@@ -23,6 +23,10 @@ export default function SettingsPage() {
   const [savingHours, setSavingHours] = useState(false);
   const [savedHours, setSavedHours] = useState(false);
 
+  const [vatRatePercent, setVatRatePercent] = useState('');
+  const [savingVat, setSavingVat] = useState(false);
+  const [savedVat, setSavedVat] = useState(false);
+
   useEffect(() => {
     const existing = restaurant?.settings.bankAccount;
     if (existing) {
@@ -32,6 +36,7 @@ export default function SettingsPage() {
     }
     if (restaurant?.settings.openTime) setOpenTime(restaurant.settings.openTime);
     if (restaurant?.settings.closeTime) setCloseTime(restaurant.settings.closeTime);
+    if (restaurant?.settings.vatRatePercent !== undefined) setVatRatePercent(String(restaurant.settings.vatRatePercent));
   }, [restaurant]);
 
   if (!canEdit) {
@@ -67,6 +72,22 @@ export default function SettingsPage() {
       console.error(err);
     } finally {
       setSavingHours(false);
+    }
+  };
+
+  const handleSaveVat = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = vatRatePercent.trim() === '' ? undefined : Number(vatRatePercent);
+    if (parsed !== undefined && (Number.isNaN(parsed) || parsed < 0 || parsed > 100)) return;
+    setSavingVat(true);
+    setSavedVat(false);
+    try {
+      await updateSettings({ vatRatePercent: parsed });
+      setSavedVat(true);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSavingVat(false);
     }
   };
 
@@ -159,6 +180,33 @@ export default function SettingsPage() {
             {savingHours ? t('menu.saving') : t('common.save')}
           </button>
           {savedHours && <p className="text-status-ready text-label-sm">{t('settings.saved')}</p>}
+        </form>
+      </div>
+
+      <div className="bg-surface-card border border-border-subtle rounded-lg p-6 max-w-md">
+        <h2 className="font-headline text-headline-md font-semibold text-on-surface mb-4">{t('settings.vatSection')}</h2>
+        <form onSubmit={handleSaveVat} className="space-y-4">
+          <div>
+            <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">{t('settings.vatRatePercent')}</label>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              step="0.1"
+              value={vatRatePercent}
+              onChange={(e) => setVatRatePercent(e.target.value)}
+              className="w-full px-3 py-2 border border-border-subtle rounded-lg"
+            />
+            <p className="text-body-sm text-on-surface-variant mt-1">{t('settings.vatRateHint')}</p>
+          </div>
+          <button
+            type="submit"
+            disabled={savingVat}
+            className="px-4 py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md disabled:opacity-50"
+          >
+            {savingVat ? t('menu.saving') : t('common.save')}
+          </button>
+          {savedVat && <p className="text-status-ready text-label-sm">{t('settings.saved')}</p>}
         </form>
       </div>
     </div>

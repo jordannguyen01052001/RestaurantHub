@@ -282,6 +282,9 @@ const vi = {
     operatingHoursSection: 'Giờ hoạt động',
     openTime: 'Giờ mở cửa',
     closeTime: 'Giờ đóng cửa',
+    vatSection: 'Thuế VAT',
+    vatRatePercent: 'Thuế suất VAT (%)',
+    vatRateHint: 'Để trống nếu không áp dụng thuế VAT.',
   },
   payment: {
     qrCodeOption: 'Mã QR',
@@ -637,6 +640,9 @@ const en: Dictionary = {
     operatingHoursSection: 'Operating Hours',
     openTime: 'Opening time',
     closeTime: 'Closing time',
+    vatSection: 'VAT',
+    vatRatePercent: 'VAT rate (%)',
+    vatRateHint: 'Leave empty to not apply VAT.',
   },
   payment: {
     qrCodeOption: 'QR Code',

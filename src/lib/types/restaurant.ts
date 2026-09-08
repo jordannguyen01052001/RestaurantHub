@@ -18,5 +18,6 @@ export interface Restaurant {
     bankAccount: BankAccount | null;
     openTime?: string;
     closeTime?: string;
+    vatRatePercent?: number;
   };
 }
