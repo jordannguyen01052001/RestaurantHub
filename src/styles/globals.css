@@ -29,4 +29,7 @@
     top: 0;
     width: 100%;
   }
+  .cart-desktop-wrapper {
+    display: block !important;
+  }
 }

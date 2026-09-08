@@ -69,9 +69,9 @@ export function useOrders() {
   );
 
   const updateItems = useCallback(
-    async (orderId: string, items: OrderItem[], totalAmount: number) => {
+    async (orderId: string, items: OrderItem[], totalAmount: number, subtotal?: number, taxAmount?: number) => {
       if (!user?.uid || !user?.restaurantId) throw new Error('Not authenticated');
-      await updateOrderItems(user.restaurantId, orderId, items, totalAmount, user.uid);
+      await updateOrderItems(user.restaurantId, orderId, items, totalAmount, user.uid, subtotal, taxAmount);
     },
     [user?.uid, user?.restaurantId]
   );

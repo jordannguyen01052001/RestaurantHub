@@ -173,7 +173,7 @@ export default function OrdersPage() {
               bestsellerDishIds={bestsellerDishIds}
             />
           </div>
-          <aside className="hidden lg:block lg:w-[400px] shrink-0">
+          <aside className="hidden lg:block lg:w-[400px] shrink-0 cart-desktop-wrapper">
             <div className="sticky top-20">
               <CartPanel
                 items={cart.items}

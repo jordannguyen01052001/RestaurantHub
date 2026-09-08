@@ -159,11 +159,15 @@ export async function updateOrderItems(
   orderId: string,
   items: Order['items'],
   totalAmount: number,
-  userId: string
+  userId: string,
+  subtotal?: number,
+  taxAmount?: number
 ): Promise<void> {
   await updateDoc(doc(firestore, 'restaurants', restaurantId, 'orders', orderId), {
     items,
     totalAmount,
+    subtotal: subtotal ?? null,
+    taxAmount: taxAmount ?? null,
     updatedAt: Timestamp.now(),
     updatedBy: userId,
   });

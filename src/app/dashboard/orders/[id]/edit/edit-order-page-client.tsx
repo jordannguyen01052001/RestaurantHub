@@ -24,8 +24,8 @@ export function EditOrderPageClient() {
   return (
     <OrderItemsEditor
       order={order}
-      onSave={async (items, total) => {
-        await updateItems(orderId, items, total);
+      onSave={async (items, total, subtotal, taxAmount) => {
+        await updateItems(orderId, items, total, subtotal, taxAmount);
         router.push(`/dashboard/orders/${orderId}`);
       }}
       onCancel={() => router.push(`/dashboard/orders/${orderId}`)}
