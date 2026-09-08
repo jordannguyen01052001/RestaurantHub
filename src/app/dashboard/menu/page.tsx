@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { useMenus } from '@/lib/hooks/use-menus';
 import { useOrders } from '@/lib/hooks/use-orders';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
@@ -53,6 +53,7 @@ export default function MenuPage() {
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkUpdating, setBulkUpdating] = useState(false);
+  const [bulkError, setBulkError] = useState<string | null>(null);
 
   const priceFiltered = useMemo(() => {
     if (!priceRange || priceBucket === 'all') return searched;
@@ -118,6 +119,10 @@ export default function MenuPage() {
     }
   }, [priceFiltered, sort, todaysQuantityByDishId]);
 
+  useEffect(() => {
+    setSelectedIds((prev) => prev.filter((id) => sorted.some((m) => m.id === id)));
+  }, [sorted]);
+
   const handleAdd = async (data: { name: string; category: string; price: number; description: string; image: string }) => {
     setAdding(true);
     try {
@@ -147,6 +152,7 @@ export default function MenuPage() {
   const exitSelectionMode = () => {
     setSelectionMode(false);
     setSelectedIds([]);
+    setBulkError(null);
   };
 
   const handleToggleSelect = (id: string) => {
@@ -155,9 +161,12 @@ export default function MenuPage() {
 
   const handleBulkSetAvailable = async (available: boolean) => {
     setBulkUpdating(true);
+    setBulkError(null);
     try {
       await Promise.all(selectedIds.map((id) => updateMenu(id, { available })));
       exitSelectionMode();
+    } catch (err) {
+      setBulkError(err instanceof Error ? err.message : t('menu.bulkUpdateFailed'));
     } finally {
       setBulkUpdating(false);
     }
@@ -180,9 +189,17 @@ export default function MenuPage() {
   return (
     <div className="p-gutter-mobile md:p-gutter-desktop space-y-gutter-desktop pb-24 md:pb-8">
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-mobile">
-        <div>
-          <h1 className="font-headline-lg text-headline-lg text-text-main">{t('menu.title')}</h1>
-          <p className="font-body-md text-body-md text-text-muted">{t('menu.subtitle')}</p>
+        <div className="flex items-center justify-between gap-2 md:block">
+          <div>
+            <h1 className="font-headline-lg text-headline-lg text-text-main">{t('menu.title')}</h1>
+            <p className="font-body-md text-body-md text-text-muted">{t('menu.subtitle')}</p>
+          </div>
+          <button
+            onClick={() => (selectionMode ? exitSelectionMode() : setSelectionMode(true))}
+            className="bg-surface-container-low text-on-surface-variant font-label-md text-label-md px-6 py-3 rounded-lg flex items-center gap-base md:hidden"
+          >
+            {selectionMode ? t('menu.selectCancel') : t('menu.selectMode')}
+          </button>
         </div>
         <div className="hidden md:flex items-center gap-2">
           <input
@@ -328,25 +345,28 @@ export default function MenuPage() {
       )}
 
       {selectionMode && selectedIds.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 bg-surface-card border-t border-border-subtle p-gutter-desktop flex items-center justify-between gap-4 z-50">
-          <span className="font-label-md text-label-md text-on-surface-variant">
-            {t('menu.bulkSelectedCount', { count: selectedIds.length })}
-          </span>
-          <div className="flex gap-2">
-            <button
-              onClick={() => handleBulkSetAvailable(true)}
-              disabled={bulkUpdating}
-              className="px-4 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md disabled:opacity-50"
-            >
-              {t('menu.bulkEnable')}
-            </button>
-            <button
-              onClick={() => handleBulkSetAvailable(false)}
-              disabled={bulkUpdating}
-              className="px-4 py-2 rounded-lg border border-border-subtle text-on-surface-variant font-label-md text-label-md disabled:opacity-50"
-            >
-              {t('menu.bulkDisable')}
-            </button>
+        <div className="fixed bottom-0 left-0 right-0 bg-surface-card border-t border-border-subtle p-gutter-desktop flex flex-col gap-2 z-50">
+          {bulkError && <p className="text-error text-label-sm">{bulkError}</p>}
+          <div className="flex items-center justify-between gap-4">
+            <span className="font-label-md text-label-md text-on-surface-variant">
+              {t('menu.bulkSelectedCount', { count: selectedIds.length })}
+            </span>
+            <div className="flex gap-2">
+              <button
+                onClick={() => handleBulkSetAvailable(true)}
+                disabled={bulkUpdating}
+                className="px-4 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md disabled:opacity-50"
+              >
+                {t('menu.bulkEnable')}
+              </button>
+              <button
+                onClick={() => handleBulkSetAvailable(false)}
+                disabled={bulkUpdating}
+                className="px-4 py-2 rounded-lg border border-border-subtle text-on-surface-variant font-label-md text-label-md disabled:opacity-50"
+              >
+                {t('menu.bulkDisable')}
+              </button>
+            </div>
           </div>
         </div>
       )}

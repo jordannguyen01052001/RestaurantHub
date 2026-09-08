@@ -195,6 +195,7 @@ const vi = {
     bulkEnable: 'Bật còn hàng',
     bulkDisable: 'Tắt còn hàng',
     bulkSelectedCount: 'Đã chọn {{count}} món',
+    bulkUpdateFailed: 'Cập nhật hàng loạt thất bại. Vui lòng thử lại.',
   },
   tables: {
     title: 'Sơ đồ bàn',
@@ -597,6 +598,7 @@ const en: Dictionary = {
     bulkEnable: 'Mark available',
     bulkDisable: 'Mark unavailable',
     bulkSelectedCount: '{{count}} selected',
+    bulkUpdateFailed: 'Bulk update failed. Please try again.',
   },
   tables: {
     title: 'Floor Plan',
