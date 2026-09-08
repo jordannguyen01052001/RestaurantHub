@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useMenus } from '@/lib/hooks/use-menus';
@@ -49,6 +49,17 @@ export default function OrdersPage() {
     return orders.filter((o) => o.createdAt >= start);
   }, [orders]);
   const bestsellerDishIds = useMemo(() => getTopSellingDishIds(todaysOrders, 3), [todaysOrders]);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        document.getElementById('dish-search-input')?.focus();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -133,6 +144,7 @@ export default function OrdersPage() {
                 search
               </span>
               <input
+                id="dish-search-input"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 type="text"

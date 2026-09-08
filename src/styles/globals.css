@@ -15,3 +15,18 @@
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 .tap-target { min-height: 48px; min-width: 48px; }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .cart-print-area, .cart-print-area * {
+    visibility: visible;
+  }
+  .cart-print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+}

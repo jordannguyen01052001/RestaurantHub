@@ -60,7 +60,7 @@ export function CartPanel({
   const canSubmit = orderType === 'takeout' || (orderType === 'dine_in' && tableId !== '');
 
   return (
-    <div className="bg-surface-card rounded-xl border border-border-subtle flex flex-col">
+    <div className="bg-surface-card rounded-xl border border-border-subtle flex flex-col cart-print-area">
       <div className="p-gutter-desktop border-b border-border-subtle">
         <h2 className="font-headline text-headline-md">{t('orders.yourOrder')}</h2>
       </div>
@@ -207,6 +207,15 @@ export function CartPanel({
           className="tap-target w-full bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 disabled:opacity-50 transition-opacity"
         >
           {submitting ? t('orders.placingOrder') : t('orders.placeOrder')}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="w-full py-2 rounded-lg border border-border-subtle text-on-surface-variant font-label-md text-label-md flex items-center justify-center gap-2"
+        >
+          <span className="material-symbols-outlined text-[18px]">print</span>
+          {t('orders.printPreview')}
         </button>
       </div>
     </div>
