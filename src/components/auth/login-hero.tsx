@@ -15,7 +15,7 @@ export function LoginHero() {
           <span className="material-symbols-outlined text-white text-[26px]">restaurant</span>
         </div>
         <div>
-          <span className="text-2xl font-black tracking-tight text-white flex items-center gap-1.5">
+          <span className="font-headline text-2xl font-black tracking-tight text-white flex items-center gap-1.5">
             Restaurant<span className="text-primary-fixed">Hub</span>
           </span>
           <p className="text-xs uppercase tracking-widest text-primary-fixed/90 font-semibold">{t('auth.tagline')}</p>
@@ -27,7 +27,7 @@ export function LoginHero() {
           <span className="flex h-2 w-2 rounded-full bg-primary-fixed animate-pulse" />
           {t('auth.cloudBadge')}
         </div>
-        <h1 className="text-4xl xl:text-5xl font-extrabold text-white leading-tight tracking-tight">
+        <h1 className="font-headline text-4xl xl:text-5xl font-extrabold text-white leading-tight tracking-tight">
           {t('auth.heroHeadline')}
         </h1>
         <p className="mt-5 text-lg text-white/85 leading-relaxed">{t('auth.heroSubheadline')}</p>

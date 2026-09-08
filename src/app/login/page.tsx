@@ -19,7 +19,7 @@ export default function LoginPage() {
               <span className="material-symbols-outlined text-[20px]">restaurant</span>
             </div>
             <div>
-              <span className="text-xl font-bold text-on-surface tracking-tight leading-none block">
+              <span className="font-headline text-xl font-bold text-on-surface tracking-tight leading-none block">
                 Restaurant<span className="text-primary">Hub</span>
               </span>
               <p className="text-[9px] uppercase tracking-widest font-semibold text-on-surface-variant mt-0.5">
@@ -38,7 +38,7 @@ export default function LoginPage() {
           </div>
 
           <div className="mb-8 text-center sm:text-left">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight flex items-center justify-center sm:justify-start gap-2">
+            <h2 className="font-headline text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight flex items-center justify-center sm:justify-start gap-2">
               {t('auth.welcomeTitle')} <span>👋</span>
             </h2>
             <p className="mt-2 text-sm sm:text-base text-text-muted">{t('auth.welcomeSubtitle')}</p>
