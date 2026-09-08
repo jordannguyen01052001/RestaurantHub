@@ -10,8 +10,8 @@ import { useOrders } from '@/lib/hooks/use-orders';
 import { OrderType } from '@/lib/types';
 import { CategoryTabs } from '@/components/orders/category-tabs';
 import { MenuBrowseGrid } from '@/components/orders/menu-browse-grid';
-import { CartSummaryBar } from '@/components/orders/cart-summary-bar';
-import { CartDrawer } from '@/components/orders/cart-drawer';
+import { CartPanel } from '@/components/orders/cart-panel';
+import { MobileCartDrawer } from '@/components/orders/mobile-cart-drawer';
 import { OrderStatusBadge } from '@/components/orders/order-status-badge';
 import { useLanguage } from '@/lib/hooks/use-language';
 
@@ -26,8 +26,11 @@ export default function OrdersPage() {
   const [view, setView] = useState<'browse' | 'active'>('browse');
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
-  const [cartOpen, setCartOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [orderType, setOrderType] = useState<OrderType>('takeout');
+  const [tableId, setTableId] = useState('');
+  const [guestCount, setGuestCount] = useState('');
+  const [orderNotes, setOrderNotes] = useState('');
 
   const activeOrders = useMemo(
     () => orders.filter((o) => o.status !== 'paid' && o.status !== 'cancelled'),
@@ -47,7 +50,7 @@ export default function OrdersPage() {
     [menus, category, normalizedSearch]
   );
 
-  const handleSubmit = async (orderType: OrderType, tableId: string | null, notes: string, guestCount?: number) => {
+  const handleSubmit = async () => {
     setSubmitting(true);
     try {
       const table = tables.find((t) => t.id === tableId);
@@ -55,9 +58,13 @@ export default function OrdersPage() {
       const tableLabel = table?.groupTableIds
         ? table.groupTableIds.map((id) => tables.find((t) => t.id === id)?.label).filter(Boolean).join(' + ')
         : table?.label || null;
-      const orderId = await createNewOrder(cart.items, cart.total, orderType, tableId, tableLabel, tableIds, notes, guestCount);
+      const parsedGuestCount = guestCount.trim() === '' ? undefined : Number(guestCount);
+      const orderId = await createNewOrder(cart.items, cart.total, orderType, orderType === 'dine_in' ? tableId : null, tableLabel, tableIds, orderNotes, parsedGuestCount);
       cart.clear();
-      setCartOpen(false);
+      setOrderType('takeout');
+      setTableId('');
+      setGuestCount('');
+      setOrderNotes('');
       router.push(`/dashboard/orders/${orderId}`);
     } finally {
       setSubmitting(false);
@@ -117,12 +124,35 @@ export default function OrdersPage() {
       </div>
 
       {view === 'browse' && (
-        <div className="px-gutter-mobile md:px-gutter-desktop">
-          <MenuBrowseGrid
-            items={visibleItems}
-            onAdd={(item) => cart.addItem(item)}
-            emptyMessage={normalizedSearch !== '' ? t('orders.noDishesMatchSearch') : undefined}
-          />
+        <div className="px-gutter-mobile md:px-gutter-desktop flex flex-col lg:flex-row gap-gutter-desktop">
+          <div className="flex-1 min-w-0">
+            <MenuBrowseGrid
+              items={visibleItems}
+              onAdd={(item) => cart.addItem(item)}
+              emptyMessage={normalizedSearch !== '' ? t('orders.noDishesMatchSearch') : undefined}
+            />
+          </div>
+          <aside className="hidden lg:block lg:w-[400px] shrink-0">
+            <div className="sticky top-20">
+              <CartPanel
+                items={cart.items}
+                total={cart.total}
+                tables={tables}
+                orderType={orderType}
+                onOrderTypeChange={setOrderType}
+                tableId={tableId}
+                onTableIdChange={setTableId}
+                guestCount={guestCount}
+                onGuestCountChange={setGuestCount}
+                notes={orderNotes}
+                onNotesChange={setOrderNotes}
+                onUpdateQuantity={cart.updateQuantity}
+                onRemove={cart.removeItem}
+                onSubmit={handleSubmit}
+                submitting={submitting}
+              />
+            </div>
+          </aside>
         </div>
       )}
 
@@ -150,20 +180,25 @@ export default function OrdersPage() {
       )}
 
       {view === 'browse' && (
-        <CartSummaryBar itemCount={cart.itemCount} total={cart.total} onViewCart={() => setCartOpen(true)} />
-      )}
-
-      {cartOpen && (
-        <CartDrawer
-          items={cart.items}
-          total={cart.total}
-          tables={tables}
-          onUpdateQuantity={cart.updateQuantity}
-          onRemove={cart.removeItem}
-          onClose={() => setCartOpen(false)}
-          onSubmit={handleSubmit}
-          submitting={submitting}
-        />
+        <MobileCartDrawer itemCount={cart.itemCount} total={cart.total}>
+          <CartPanel
+            items={cart.items}
+            total={cart.total}
+            tables={tables}
+            orderType={orderType}
+            onOrderTypeChange={setOrderType}
+            tableId={tableId}
+            onTableIdChange={setTableId}
+            guestCount={guestCount}
+            onGuestCountChange={setGuestCount}
+            notes={orderNotes}
+            onNotesChange={setOrderNotes}
+            onUpdateQuantity={cart.updateQuantity}
+            onRemove={cart.removeItem}
+            onSubmit={handleSubmit}
+            submitting={submitting}
+          />
+        </MobileCartDrawer>
       )}
     </div>
   );
