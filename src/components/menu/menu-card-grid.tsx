@@ -5,7 +5,7 @@ import { MenuItem } from '@/lib/types';
 import { useMenus } from '@/lib/hooks/use-menus';
 import { useLanguage } from '@/lib/hooks/use-language';
 
-export function MenuCardGrid({ items }: { items: MenuItem[] }) {
+export function MenuCardGrid({ items, bestsellerDishIds }: { items: MenuItem[]; bestsellerDishIds?: Set<string> }) {
   const { deleteMenu } = useMenus();
   const { t } = useLanguage();
 
@@ -23,6 +23,12 @@ export function MenuCardGrid({ items }: { items: MenuItem[] }) {
         <Link key={item.id} href={`/dashboard/menu/${item.id}`}>
           <div className={`bg-surface-card rounded-xl border border-border-subtle overflow-hidden ${!item.available ? 'opacity-70' : ''}`}>
             <div className="h-28 bg-surface-container-low relative">
+              {bestsellerDishIds?.has(item.id) && (
+                <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-primary text-on-primary font-label-sm text-label-sm flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[13px]">local_fire_department</span>
+                  {t('orders.bestsellerBadge')}
+                </span>
+              )}
               {item.image && (
                 <img
                   src={item.image}

@@ -5,7 +5,7 @@ import { MenuItem } from '@/lib/types';
 import { useMenus } from '@/lib/hooks/use-menus';
 import { useLanguage } from '@/lib/hooks/use-language';
 
-export function MenuTable({ items }: { items: MenuItem[] }) {
+export function MenuTable({ items, bestsellerDishIds }: { items: MenuItem[]; bestsellerDishIds?: Set<string> }) {
   const { updateMenu, deleteMenu } = useMenus();
   const { t } = useLanguage();
 
@@ -44,6 +44,12 @@ export function MenuTable({ items }: { items: MenuItem[] }) {
                     )}
                   </div>
                   <div>
+                    {bestsellerDishIds?.has(item.id) && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 mb-1 rounded-md bg-primary text-on-primary font-label-sm text-label-sm">
+                        <span className="material-symbols-outlined text-[13px]">local_fire_department</span>
+                        {t('orders.bestsellerBadge')}
+                      </span>
+                    )}
                     <p className="font-label-md text-label-md text-text-main">{item.name}</p>
                     <p className="font-label-sm text-label-sm text-text-muted truncate max-w-[200px]">{item.description}</p>
                   </div>

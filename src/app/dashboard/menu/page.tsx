@@ -11,6 +11,7 @@ import { DishForm } from '@/components/menu/dish-form';
 import { AccessDenied } from '@/components/common/access-denied';
 import { MetricCard } from '@/components/dashboard/metric-card';
 import { parseMenuImportFile } from '@/lib/excel-import';
+import { getTopSellingDishIds } from '@/lib/get-top-selling-dish-ids';
 
 export default function MenuPage() {
   const { t } = useLanguage();
@@ -64,6 +65,8 @@ export default function MenuPage() {
     const dish = menus.find((m) => m.id === topDishId);
     return dish ? { name: dish.name, quantity: topQuantity } : null;
   }, [todaysQuantityByDishId, menus]);
+
+  const bestsellerDishIds = useMemo(() => getTopSellingDishIds(todaysOrders, 3), [todaysOrders]);
 
   const handleAdd = async (data: { name: string; category: string; price: number; description: string; image: string }) => {
     setAdding(true);
@@ -207,8 +210,8 @@ export default function MenuPage() {
         </div>
       )}
 
-      <MenuTable items={filtered} />
-      <MenuCardGrid items={filtered} />
+      <MenuTable items={filtered} bestsellerDishIds={bestsellerDishIds} />
+      <MenuCardGrid items={filtered} bestsellerDishIds={bestsellerDishIds} />
 
       <button
         onClick={() => setShowForm(true)}
