@@ -207,6 +207,10 @@ const vi = {
     selectDestinationTable: 'Chọn bàn đích',
     noFreeTablesToTransfer: 'Không có bàn trống để chuyển',
     vatAmount: 'Thuế VAT',
+    occupancyRate: 'Công suất',
+    guestsPresent: 'Khách đang có mặt',
+    revenueSoFar: 'Doanh thu tạm tính',
+    avgTimePerTable: 'Thời gian TB/bàn',
   },
   inventory: {
     descriptionPrefix: 'Theo dõi tồn kho là tính năng Giai đoạn 2. Hiện tại, dùng công tắc tình trạng còn hàng ở trang',
@@ -581,6 +585,10 @@ const en: Dictionary = {
     selectDestinationTable: 'Select destination table',
     noFreeTablesToTransfer: 'No free tables to transfer to',
     vatAmount: 'VAT',
+    occupancyRate: 'Occupancy',
+    guestsPresent: 'Guests present',
+    revenueSoFar: 'Revenue so far',
+    avgTimePerTable: 'Avg. time/table',
   },
   inventory: {
     descriptionPrefix: 'Stock tracking is a Phase 2 feature. For now, use the availability toggle on the',

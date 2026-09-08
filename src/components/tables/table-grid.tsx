@@ -21,7 +21,7 @@ const STATUS_KEY: Record<RestaurantTable['status'], 'statusFree' | 'statusOccupi
   reserved: 'statusReserved',
 };
 
-function formatDuration(elapsedMs: number): string {
+export function formatDuration(elapsedMs: number): string {
   const totalMinutes = Math.floor(elapsedMs / 60000);
   if (totalMinutes < 60) return `${totalMinutes}m`;
   const hours = Math.floor(totalMinutes / 60);

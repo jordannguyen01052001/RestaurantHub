@@ -1,18 +1,19 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useTables } from '@/lib/hooks/use-tables';
 import { useOrders } from '@/lib/hooks/use-orders';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
-import { TableGrid } from '@/components/tables/table-grid';
+import { TableGrid, formatDuration } from '@/components/tables/table-grid';
 import { TableDetailDrawer } from '@/components/tables/table-detail-drawer';
 import { CategoryTabs } from '@/components/orders/category-tabs';
+import { MetricCard } from '@/components/dashboard/metric-card';
 import { useLanguage } from '@/lib/hooks/use-language';
 import { RestaurantTable } from '@/lib/types';
 
 export default function TablesPage() {
   const { canManage } = useRestaurant();
-  const { tables, loading, error, addTable, setTableStatus, mergeTables, transferTable } = useTables();
+  const { tables, loading, error, addTable, setTableStatus, mergeTables, transferTable, occupiedCount, totalCount } = useTables();
   const { orders } = useOrders();
   const { t } = useLanguage();
   const [label, setLabel] = useState('');
@@ -102,6 +103,27 @@ export default function TablesPage() {
     [filteredTables]
   );
 
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const occupancyPercent = totalCount > 0 ? Math.round((occupiedCount / totalCount) * 100) : 0;
+
+  const activeDineInOrders = useMemo(
+    () => orders.filter((o) => o.orderType === 'dine_in' && o.status !== 'paid' && o.status !== 'cancelled'),
+    [orders]
+  );
+  const guestsPresent = activeDineInOrders.reduce((sum, o) => sum + (o.guestCount ?? 0), 0);
+  const revenueSoFar = activeDineInOrders.reduce((sum, o) => sum + o.totalAmount, 0);
+
+  const avgOccupiedMs = useMemo(() => {
+    const occupied = tables.filter((tb) => tb.status === 'occupied' && tb.occupiedSince);
+    if (occupied.length === 0) return null;
+    return occupied.reduce((sum, tb) => sum + (now - tb.occupiedSince!.getTime()), 0) / occupied.length;
+  }, [tables, now]);
+
   if (loading) return <div className="text-center py-12 text-text-muted">{t('tables.loadingTables')}</div>;
   if (error) return <div className="text-center py-12 text-error">{t('tables.failedToLoad', { error })}</div>;
 
@@ -147,6 +169,39 @@ export default function TablesPage() {
           <span className="px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
             {t('tables.statusReserved')}: {legendCounts.reserved}
           </span>
+        </div>
+      )}
+
+      {!mergeMode && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <MetricCard
+            label={t('tables.occupancyRate')}
+            value={`${occupancyPercent}%`}
+            icon="donut_large"
+            iconBg="bg-primary-fixed"
+            iconColor="text-primary"
+          />
+          <MetricCard
+            label={t('tables.guestsPresent')}
+            value={String(guestsPresent)}
+            icon="groups"
+            iconBg="bg-secondary-container"
+            iconColor="text-secondary"
+          />
+          <MetricCard
+            label={t('tables.revenueSoFar')}
+            value={`${revenueSoFar.toLocaleString()}đ`}
+            icon="payments"
+            iconBg="bg-primary-fixed"
+            iconColor="text-tertiary"
+          />
+          <MetricCard
+            label={t('tables.avgTimePerTable')}
+            value={avgOccupiedMs !== null ? formatDuration(avgOccupiedMs) : '—'}
+            icon="schedule"
+            iconBg="bg-surface-container-highest"
+            iconColor="text-on-surface-variant"
+          />
         </div>
       )}
 
