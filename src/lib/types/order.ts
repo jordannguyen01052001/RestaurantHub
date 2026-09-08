@@ -28,6 +28,8 @@ export interface Order {
   paidBy: string | null;
   notes?: string;
   guestCount?: number;
+  subtotal?: number;
+  taxAmount?: number;
   updatedAt: Date;
   updatedBy?: string;
 }
