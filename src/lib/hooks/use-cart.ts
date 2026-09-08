@@ -6,12 +6,12 @@ import { MenuItem, OrderItem } from '../types';
 export function useCart(initialItems: OrderItem[] = []) {
   const [items, setItems] = useState<OrderItem[]>(initialItems);
 
-  const addItem = useCallback((dish: MenuItem, quantity = 1) => {
+  const addItem = useCallback((dish: MenuItem, quantity = 1, notes?: string) => {
     setItems((prev) => {
-      const existing = prev.find((i) => i.dishId === dish.id);
+      const existing = prev.find((i) => i.dishId === dish.id && (i.notes || '') === (notes || ''));
       if (existing) {
         return prev.map((i) =>
-          i.dishId === dish.id
+          i === existing
             ? { ...i, quantity: i.quantity + quantity, totalPrice: (i.quantity + quantity) * i.unitPrice }
             : i
         );
@@ -24,19 +24,22 @@ export function useCart(initialItems: OrderItem[] = []) {
           quantity,
           unitPrice: dish.price,
           totalPrice: dish.price * quantity,
+          notes: notes || undefined,
         },
       ];
     });
   }, []);
 
-  const removeItem = useCallback((dishId: string) => {
-    setItems((prev) => prev.filter((i) => i.dishId !== dishId));
+  const removeItem = useCallback((dishId: string, notes?: string) => {
+    setItems((prev) => prev.filter((i) => !(i.dishId === dishId && (i.notes || '') === (notes || ''))));
   }, []);
 
-  const updateQuantity = useCallback((dishId: string, quantity: number) => {
+  const updateQuantity = useCallback((dishId: string, quantity: number, notes?: string) => {
     setItems((prev) => {
-      if (quantity <= 0) return prev.filter((i) => i.dishId !== dishId);
-      return prev.map((i) => (i.dishId === dishId ? { ...i, quantity, totalPrice: quantity * i.unitPrice } : i));
+      if (quantity <= 0) return prev.filter((i) => !(i.dishId === dishId && (i.notes || '') === (notes || '')));
+      return prev.map((i) =>
+        i.dishId === dishId && (i.notes || '') === (notes || '') ? { ...i, quantity, totalPrice: quantity * i.unitPrice } : i
+      );
     });
   }, []);
 
