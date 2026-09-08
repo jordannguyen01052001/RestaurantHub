@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { Order, RestaurantTable } from '@/lib/types';
 import { useLanguage } from '@/lib/hooks/use-language';
@@ -31,7 +32,7 @@ export function TableDetailDrawer({
     setShowTransferPicker(false);
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 bg-black/50 flex items-end md:items-stretch justify-end z-[70]" onClick={onClose}>
       <div
         className="bg-surface-card w-full md:w-[420px] h-[85vh] md:h-full rounded-t-2xl md:rounded-none overflow-y-auto p-gutter-desktop"
@@ -160,6 +161,7 @@ export function TableDetailDrawer({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
