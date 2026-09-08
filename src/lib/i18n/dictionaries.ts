@@ -109,6 +109,7 @@ const vi = {
     noItemsYet: 'Chưa có món nào',
     savingChanges: 'Đang lưu...',
     saveChanges: 'Lưu thay đổi',
+    guestCount: 'Số khách',
   },
   menu: {
     title: 'Quản lý thực đơn',
@@ -434,6 +435,7 @@ const en: Dictionary = {
     noItemsYet: 'No items yet',
     savingChanges: 'Saving...',
     saveChanges: 'Save changes',
+    guestCount: 'Guest count',
   },
   menu: {
     title: 'Menu Management',

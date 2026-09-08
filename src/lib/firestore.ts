@@ -80,7 +80,8 @@ export async function createOrder(
   tableId: string | null,
   tableLabel: string | null,
   tableIds: string[] | null,
-  notes?: string
+  notes?: string,
+  guestCount?: number
 ): Promise<string> {
   const docRef = await addDoc(collection(firestore, 'restaurants', restaurantId, 'orders'), {
     restaurantId,
@@ -97,6 +98,7 @@ export async function createOrder(
     paidAt: null,
     paidBy: null,
     notes: notes || null,
+    guestCount: guestCount ?? null,
     updatedAt: Timestamp.now(),
     updatedBy: userId,
   });

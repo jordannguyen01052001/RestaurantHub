@@ -47,7 +47,7 @@ export default function OrdersPage() {
     [menus, category, normalizedSearch]
   );
 
-  const handleSubmit = async (orderType: OrderType, tableId: string | null, notes: string) => {
+  const handleSubmit = async (orderType: OrderType, tableId: string | null, notes: string, guestCount?: number) => {
     setSubmitting(true);
     try {
       const table = tables.find((t) => t.id === tableId);
@@ -55,7 +55,7 @@ export default function OrdersPage() {
       const tableLabel = table?.groupTableIds
         ? table.groupTableIds.map((id) => tables.find((t) => t.id === id)?.label).filter(Boolean).join(' + ')
         : table?.label || null;
-      const orderId = await createNewOrder(cart.items, cart.total, orderType, tableId, tableLabel, tableIds, notes);
+      const orderId = await createNewOrder(cart.items, cart.total, orderType, tableId, tableLabel, tableIds, notes, guestCount);
       cart.clear();
       setCartOpen(false);
       router.push(`/dashboard/orders/${orderId}`);

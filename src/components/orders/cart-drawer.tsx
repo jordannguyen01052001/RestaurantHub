@@ -20,13 +20,14 @@ export function CartDrawer({
   onUpdateQuantity: (dishId: string, quantity: number) => void;
   onRemove: (dishId: string) => void;
   onClose: () => void;
-  onSubmit: (orderType: OrderType, tableId: string | null, notes: string) => Promise<void>;
+  onSubmit: (orderType: OrderType, tableId: string | null, notes: string, guestCount?: number) => Promise<void>;
   submitting: boolean;
 }) {
   const { t } = useLanguage();
   const [orderType, setOrderType] = useState<OrderType>('takeout');
   const [tableId, setTableId] = useState<string>('');
   const [notes, setNotes] = useState('');
+  const [guestCount, setGuestCount] = useState('');
   const freeTables = (() => {
     const seenGroups = new Set<string>();
     const options: RestaurantTable[] = [];
@@ -45,7 +46,8 @@ export function CartDrawer({
   const canSubmit = orderType === 'takeout' || (orderType === 'dine_in' && tableId !== '');
 
   const handleSubmit = async () => {
-    await onSubmit(orderType, orderType === 'dine_in' ? tableId : null, notes);
+    const parsedGuestCount = guestCount.trim() === '' ? undefined : Number(guestCount);
+    await onSubmit(orderType, orderType === 'dine_in' ? tableId : null, notes, parsedGuestCount);
   };
 
   return (
@@ -126,6 +128,19 @@ export function CartDrawer({
                   </option>
                 ))}
               </select>
+            </div>
+          )}
+
+          {orderType === 'dine_in' && (
+            <div>
+              <label className="font-label-sm text-label-sm text-on-surface-variant block mb-1">{t('orders.guestCount')}</label>
+              <input
+                type="number"
+                min="1"
+                value={guestCount}
+                onChange={(e) => setGuestCount(e.target.value)}
+                className="w-full px-3 py-2 border border-border-subtle rounded-lg"
+              />
             </div>
           )}
 

@@ -27,6 +27,7 @@ export interface Order {
   paidAt: Date | null;
   paidBy: string | null;
   notes?: string;
+  guestCount?: number;
   updatedAt: Date;
   updatedBy?: string;
 }
