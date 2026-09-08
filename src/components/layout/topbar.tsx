@@ -5,6 +5,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { logoutUser } from '@/lib/auth';
 import { useAuth } from '@/lib/hooks/use-auth';
 import { useRestaurant } from '@/lib/hooks/use-restaurant';
+import { useRestaurantSettings } from '@/lib/hooks/use-restaurant-settings';
+import { useTables } from '@/lib/hooks/use-tables';
+import { useMenus } from '@/lib/hooks/use-menus';
 import { useNotifications } from '@/lib/hooks/use-notifications';
 import { useLanguage } from '@/lib/hooks/use-language';
 import { LanguageToggle } from '@/components/common/language-toggle';
@@ -31,15 +34,36 @@ export function Topbar() {
   const pathname = usePathname();
   const { user } = useAuth();
   const { canManage } = useRestaurant();
+  const { restaurant } = useRestaurantSettings();
+  const { tables } = useTables();
+  const { menus } = useMenus();
   const { notifications, unreadCount, markRead } = useNotifications();
   const { t } = useLanguage();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const router = useRouter();
 
   const titleKey = getNavTitleKey(pathname);
   const title = titleKey ? t(titleKey) : t('nav.appName');
   const visibleSecondaryItems = SECONDARY_NAV_ITEMS.filter((item) => item.roles.includes(user?.role || 'employee'));
+
+  const searchResults = searchQuery.trim()
+    ? {
+        tables: tables.filter((tb) => tb.label.toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 5),
+        dishes: menus.filter((m) => m.name.toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 5),
+      }
+    : null;
+
+  const isOpenNow = (() => {
+    const { openTime, closeTime } = restaurant?.settings ?? {};
+    if (!openTime || !closeTime) return null;
+    const now = new Date();
+    const [oh, om] = openTime.split(':').map(Number);
+    const [ch, cm] = closeTime.split(':').map(Number);
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    return nowMinutes >= oh * 60 + om && nowMinutes < ch * 60 + cm;
+  })();
 
   const handleNotificationClick = (notificationId: string, orderId: string | null) => {
     markRead(notificationId);
@@ -54,8 +78,19 @@ export function Topbar() {
 
   return (
     <header className="flex justify-between items-center w-full h-16 px-gutter-mobile md:px-gutter-desktop sticky top-0 z-40 bg-surface/80 backdrop-blur-md border-b border-border-subtle">
-      <h2 className="font-headline text-headline-md font-bold text-primary">{title}</h2>
-      <div className="hidden md:flex items-center flex-1 max-w-md mx-8">
+      <div className="flex items-center gap-3">
+        <h2 className="font-headline text-headline-md font-bold text-primary">{title}</h2>
+        {restaurant?.name && (
+          <span className="hidden md:inline text-body-sm text-on-surface-variant">{restaurant.name}</span>
+        )}
+        {isOpenNow !== null && (
+          <span className={`hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-label-sm text-label-sm ${isOpenNow ? 'bg-secondary-container text-secondary' : 'bg-error-container text-error'}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${isOpenNow ? 'bg-secondary animate-pulse' : 'bg-error'}`} />
+            {isOpenNow ? t('dashboard.openNow') : t('dashboard.closedNow')}
+          </span>
+        )}
+      </div>
+      <div className="hidden md:flex items-center flex-1 max-w-md mx-8 relative">
         <div className="relative w-full">
           <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
             search
@@ -64,8 +99,34 @@ export function Topbar() {
             className="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-border-subtle rounded-full text-body-md focus:ring-2 focus:ring-primary focus:outline-none"
             placeholder={t('dashboard.searchPlaceholder')}
             type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
+        {searchResults && (searchResults.tables.length > 0 || searchResults.dishes.length > 0) && (
+          <div className="absolute top-full mt-2 w-full bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60] overflow-hidden">
+            {searchResults.tables.map((tb) => (
+              <Link
+                key={tb.id}
+                href="/dashboard/tables"
+                onClick={() => setSearchQuery('')}
+                className="block px-4 py-2 hover:bg-surface-container-low text-body-md text-on-surface"
+              >
+                {t('dashboard.searchTableResult', { label: tb.label })}
+              </Link>
+            ))}
+            {searchResults.dishes.map((m) => (
+              <Link
+                key={m.id}
+                href="/dashboard/menu"
+                onClick={() => setSearchQuery('')}
+                className="block px-4 py-2 hover:bg-surface-container-low text-body-md text-on-surface"
+              >
+                {t('dashboard.searchDishResult', { name: m.name })}
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
       <div className="flex items-center gap-4">
         <LanguageToggle />
