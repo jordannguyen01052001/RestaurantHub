@@ -73,14 +73,13 @@ export function LiveOrdersPanel({ orders, isLoading }: { orders: Order[]; isLoad
                   {order.items.map((i) => `${i.quantity}x ${i.dishName}`).join(' • ')}
                 </div>
                 <div className="flex items-center justify-end gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
+                  <Link
+                    href={`/dashboard/orders/${order.id}`}
                     className="px-2 py-1 text-outline hover:text-on-surface font-label-sm text-label-sm flex items-center gap-1"
                   >
                     <span className="material-symbols-outlined text-[16px]">print</span>
                     {t('dashboard.printKitchen')}
-                  </button>
+                  </Link>
                   <Link
                     href={`/dashboard/orders/${order.id}`}
                     className="px-3 py-1 bg-surface-container-highest hover:bg-surface-variant text-on-surface rounded font-label-sm text-label-sm"

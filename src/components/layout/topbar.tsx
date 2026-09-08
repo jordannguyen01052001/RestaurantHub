@@ -62,7 +62,13 @@ export function Topbar() {
     const [oh, om] = openTime.split(':').map(Number);
     const [ch, cm] = closeTime.split(':').map(Number);
     const nowMinutes = now.getHours() * 60 + now.getMinutes();
-    return nowMinutes >= oh * 60 + om && nowMinutes < ch * 60 + cm;
+    const openMinutes = oh * 60 + om;
+    const closeMinutes = ch * 60 + cm;
+    if (closeMinutes <= openMinutes) {
+      // Overnight-spanning hours (e.g. 18:00–02:00)
+      return nowMinutes >= openMinutes || nowMinutes < closeMinutes;
+    }
+    return nowMinutes >= openMinutes && nowMinutes < closeMinutes;
   })();
 
   const handleNotificationClick = (notificationId: string, orderId: string | null) => {

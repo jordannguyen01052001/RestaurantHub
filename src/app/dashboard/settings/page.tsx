@@ -57,11 +57,14 @@ export default function SettingsPage() {
 
   const handleSaveHours = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!openTime || !closeTime) return;
     setSavingHours(true);
     setSavedHours(false);
     try {
-      await updateSettings({ openTime: openTime || undefined, closeTime: closeTime || undefined });
+      await updateSettings({ openTime, closeTime });
       setSavedHours(true);
+    } catch (err) {
+      console.error(err);
     } finally {
       setSavingHours(false);
     }
