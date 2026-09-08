@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useOrders } from './use-orders';
 import { usePaidOrders } from './use-paid-orders';
 import { Order } from '../types';
+import { getOrderType } from '../order-type';
 import { getWeekStart, formatDateShort } from '../date-range';
 
 export type ReportRange = 'day' | 'week' | 'month';
@@ -12,6 +13,13 @@ const WEEKDAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const MONTH_LABELS = [
   'Thg 1', 'Thg 2', 'Thg 3', 'Thg 4', 'Thg 5', 'Thg 6',
   'Thg 7', 'Thg 8', 'Thg 9', 'Thg 10', 'Thg 11', 'Thg 12',
+];
+
+const HOUR_BUCKETS: Array<{ key: 'earlyMorning' | 'lunch' | 'afternoon' | 'dinner'; startHour: number; endHour: number }> = [
+  { key: 'earlyMorning', startHour: 6, endHour: 10 },
+  { key: 'lunch', startHour: 10, endHour: 14 },
+  { key: 'afternoon', startHour: 14, endHour: 18 },
+  { key: 'dinner', startHour: 18, endHour: 23 },
 ];
 
 function revenueInRange(orders: Order[], start: Date, end: Date): number {
@@ -67,53 +75,144 @@ function buildRevenueByMonth(paidOrders: Order[]): Array<{ label: string; amount
   return months;
 }
 
+function getCurrentWindow(range: ReportRange, now: Date): { start: Date; end: Date } {
+  if (range === 'day') {
+    const start = new Date(now);
+    start.setHours(0, 0, 0, 0);
+    return { start, end: now };
+  }
+  if (range === 'week') {
+    return { start: getWeekStart(now), end: now };
+  }
+  const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+  return { start, end: now };
+}
+
+// The immediately preceding FULL period (not elapsed-time-matched — see spec
+// for why this deliberate simplification is acceptable).
+function getPreviousFullWindow(range: ReportRange, now: Date): { start: Date; end: Date } {
+  if (range === 'day') {
+    const end = new Date(now);
+    end.setHours(0, 0, 0, 0);
+    const start = new Date(end);
+    start.setDate(start.getDate() - 1);
+    return { start, end };
+  }
+  if (range === 'week') {
+    const end = getWeekStart(now);
+    const start = new Date(end);
+    start.setDate(start.getDate() - 7);
+    return { start, end };
+  }
+  const end = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+  const start = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
+  return { start, end };
+}
+
+function percentDelta(current: number, previous: number): number | null {
+  if (previous === 0) return null;
+  return Math.round(((current - previous) / previous) * 100);
+}
+
 export function useReports(range: ReportRange = 'day') {
   const { orders } = useOrders();
   const { orders: paidHistory } = usePaidOrders();
 
   return useMemo(() => {
+    const now = new Date();
+    const currentWindow = getCurrentWindow(range, now);
+    const previousWindow = getPreviousFullWindow(range, now);
+
+    const currentPaid = paidHistory.filter(
+      (o) => o.paidAt && o.paidAt >= currentWindow.start && o.paidAt <= currentWindow.end
+    );
+    const previousPaid = paidHistory.filter(
+      (o) => o.paidAt && o.paidAt >= previousWindow.start && o.paidAt < previousWindow.end
+    );
+
+    const totalRevenue = currentPaid.reduce((sum, o) => sum + o.totalAmount, 0);
+    const previousRevenue = previousPaid.reduce((sum, o) => sum + o.totalAmount, 0);
+
+    const averageOrder = currentPaid.length ? totalRevenue / currentPaid.length : 0;
+    const previousAverageOrder = previousPaid.length ? previousRevenue / previousPaid.length : 0;
+
+    const orderCount = currentPaid.length;
+    const previousOrderCount = previousPaid.length;
+
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const todays = orders.filter((o) => o.createdAt >= today);
-    const paid = todays.filter((o) => o.status === 'paid');
-    const allPaid = paidHistory;
-
-    const totalRevenue = paid.reduce((sum, o) => sum + o.totalAmount, 0);
-    const averageOrder = paid.length ? totalRevenue / paid.length : 0;
+    const activeOrders = orders.filter(
+      (o) => o.createdAt >= today && o.status !== 'paid' && o.status !== 'cancelled'
+    ).length;
 
     const topItemsMap: Record<string, { name: string; count: number; revenue: number }> = {};
-    todays.forEach((o) =>
+    currentPaid.forEach((o) =>
       o.items.forEach((item) => {
         if (!topItemsMap[item.dishId]) topItemsMap[item.dishId] = { name: item.dishName, count: 0, revenue: 0 };
         topItemsMap[item.dishId].count += item.quantity;
         topItemsMap[item.dishId].revenue += item.totalPrice;
       })
     );
-    const topItems = Object.values(topItemsMap).sort((a, b) => b.count - a.count).slice(0, 5);
+    const topItems = Object.values(topItemsMap)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5)
+      .map((item) => ({
+        ...item,
+        pctOfRevenue: totalRevenue > 0 ? Math.round((item.revenue / totalRevenue) * 100) : null,
+      }));
 
     const byMethod = { qr_code: 0, cash: 0 };
-    paid.forEach((o) => {
+    currentPaid.forEach((o) => {
       if (o.paymentMethod === 'qr_code') byMethod.qr_code += o.totalAmount;
       if (o.paymentMethod === 'cash') byMethod.cash += o.totalAmount;
     });
     const methodTotal = byMethod.qr_code + byMethod.cash || 1;
 
     const revenueByPeriod =
-      range === 'week' ? buildRevenueByWeek(allPaid)
-      : range === 'month' ? buildRevenueByMonth(allPaid)
-      : buildRevenueByDay(allPaid);
+      range === 'week' ? buildRevenueByWeek(paidHistory)
+      : range === 'month' ? buildRevenueByMonth(paidHistory)
+      : buildRevenueByDay(paidHistory);
+
+    const peakHours = HOUR_BUCKETS.map((bucket) => {
+      const count = currentPaid.filter((o) => {
+        const hour = o.paidAt!.getHours();
+        return hour >= bucket.startHour && hour < bucket.endHour;
+      }).length;
+      return {
+        key: bucket.key,
+        count,
+        pct: currentPaid.length > 0 ? Math.round((count / currentPaid.length) * 100) : 0,
+      };
+    });
+
+    const dineInOrders = currentPaid.filter((o) => getOrderType(o) === 'dine_in');
+    const takeoutOrders = currentPaid.filter((o) => getOrderType(o) === 'takeout');
+    const dineInRevenue = dineInOrders.reduce((sum, o) => sum + o.totalAmount, 0);
+    const takeoutRevenue = takeoutOrders.reduce((sum, o) => sum + o.totalAmount, 0);
+    const orderTypeSplit = {
+      dineInCount: dineInOrders.length,
+      takeoutCount: takeoutOrders.length,
+      dineInPct: totalRevenue > 0 ? Math.round((dineInRevenue / totalRevenue) * 100) : 0,
+      takeoutPct: totalRevenue > 0 ? Math.round((takeoutRevenue / totalRevenue) * 100) : 0,
+    };
 
     return {
       totalRevenue,
+      revenueDeltaPct: percentDelta(totalRevenue, previousRevenue),
       averageOrder,
-      activeOrders: todays.filter((o) => o.status !== 'paid' && o.status !== 'cancelled').length,
+      averageOrderDeltaPct: percentDelta(averageOrder, previousAverageOrder),
+      orderCount,
+      orderCountDeltaPct: percentDelta(orderCount, previousOrderCount),
+      activeOrders,
       topItems,
       paymentBreakdown: {
         qrPct: Math.round((byMethod.qr_code / methodTotal) * 100),
         cashPct: Math.round((byMethod.cash / methodTotal) * 100),
       },
       revenueByPeriod,
-      recentTransactions: paid.slice(0, 10),
+      recentTransactions: currentPaid.slice(0, 10),
+      peakHours,
+      orderTypeSplit,
     };
   }, [orders, paidHistory, range]);
 }
