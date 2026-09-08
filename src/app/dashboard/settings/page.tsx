@@ -56,8 +56,8 @@ export default function SettingsPage() {
         <a href="/dashboard/team" className="text-primary underline">{t('nav.team')}</a>{t('settings.configTextSuffix')}
       </p>
 
-      <div className="bg-surface-card p-gutter-desktop rounded-xl border border-border-subtle max-w-md">
-        <h2 className="font-headline-md text-headline-md text-on-surface mb-4">{t('settings.bankAccountSection')}</h2>
+      <div className="bg-surface-card border border-border-subtle rounded-lg p-6 max-w-md">
+        <h2 className="font-headline text-headline-md font-semibold text-on-surface mb-4">{t('settings.bankAccountSection')}</h2>
         {loading ? (
           <p className="text-text-muted">{t('common.loading')}</p>
         ) : (
