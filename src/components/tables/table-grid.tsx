@@ -8,9 +8,9 @@ import { useLanguage } from '@/lib/hooks/use-language';
 const WARNING_THRESHOLD_MS = 60 * 60 * 1000;
 
 const STATUS_STYLES: Record<RestaurantTable['status'], string> = {
-  free: 'border-[#3DB877] bg-[#F2FAF4] text-[#2F6E4A]',
-  occupied: 'border-[#D9931E] bg-[#FFF9EE] text-[#B07412]',
-  reserved: 'border-dashed border-[#A89F91] bg-surface',
+  free: 'border-secondary bg-secondary-container/40 text-on-secondary-container',
+  occupied: 'border-primary-fixed bg-primary-fixed/60 text-on-primary-fixed',
+  reserved: 'border-dashed border-outline-variant bg-surface-container-high text-on-surface-variant',
 };
 
 const OVERDUE_STYLE = 'bg-status-overdue/10 border-status-overdue text-status-overdue';
@@ -91,7 +91,7 @@ export function TableGrid({
                   ? () => onOpenDetail(table)
                   : undefined
             }
-            className={`relative border-2 rounded-xl p-4 text-center min-w-table-card-min-size min-h-table-card-min-size ${style} ${
+            className={`relative border-2 rounded-xl p-4 text-center min-w-table-card-min-size min-h-table-card-min-size shadow-sm hover:shadow-md transition-shadow ${style} ${
               selectionMode || onOpenDetail ? 'cursor-pointer' : ''
             } ${isSelected ? 'ring-4 ring-primary' : ''}`}
           >
@@ -104,7 +104,9 @@ export function TableGrid({
               />
             )}
             <p className="font-headline-lg text-headline-lg">{table.label}</p>
-            <p className="font-label-sm text-label-sm uppercase mt-1">{t(`tables.${STATUS_KEY[table.status]}`)}</p>
+            <span className="inline-block px-2 py-0.5 rounded-full bg-surface-card/70 font-label-sm text-label-sm uppercase mt-1">
+              {t(`tables.${STATUS_KEY[table.status]}`)}
+            </span>
             <p className="text-label-sm mt-1">{t('tables.seats', { count: table.capacity })}</p>
             {elapsedMs !== null && <p className="text-label-sm mt-1">{formatDuration(elapsedMs)}</p>}
             {groupLabels.length > 0 && (
