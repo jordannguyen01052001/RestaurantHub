@@ -6,6 +6,8 @@ import { useLanguage } from '@/lib/hooks/use-language';
 export function CartPanel({
   items,
   total,
+  taxAmount,
+  vatRatePercent,
   tables,
   orderType,
   onOrderTypeChange,
@@ -22,6 +24,8 @@ export function CartPanel({
 }: {
   items: OrderItem[];
   total: number;
+  taxAmount?: number;
+  vatRatePercent?: number;
   tables: RestaurantTable[];
   orderType: OrderType;
   onOrderTypeChange: (type: OrderType) => void;
@@ -37,6 +41,7 @@ export function CartPanel({
   submitting: boolean;
 }) {
   const { t } = useLanguage();
+  const grandTotal = taxAmount !== undefined ? total + taxAmount : total;
   const freeTables = (() => {
     const seenGroups = new Set<string>();
     const options: RestaurantTable[] = [];
@@ -179,9 +184,21 @@ export function CartPanel({
           />
         </div>
 
-        <div className="flex justify-between font-headline-md text-headline-md pt-2">
-          <span>{t('orders.total')}</span>
-          <span>{total.toLocaleString()}đ</span>
+        <div className="border-t border-border-subtle pt-3 space-y-1">
+          <div className="flex justify-between text-body-md text-on-surface-variant">
+            <span>{t('orders.subtotal')}</span>
+            <span>{total.toLocaleString()}đ</span>
+          </div>
+          {taxAmount !== undefined && (
+            <div className="flex justify-between text-body-md text-on-surface-variant">
+              <span>{t('orders.vatLabel', { rate: vatRatePercent ?? 0 })}</span>
+              <span>{taxAmount.toLocaleString()}đ</span>
+            </div>
+          )}
+          <div className="flex justify-between font-headline-md text-headline-md pt-1">
+            <span>{t('orders.total')}</span>
+            <span>{grandTotal.toLocaleString()}đ</span>
+          </div>
         </div>
 
         <button

@@ -7,6 +7,7 @@ import { useMenus } from '@/lib/hooks/use-menus';
 import { useTables } from '@/lib/hooks/use-tables';
 import { useCart } from '@/lib/hooks/use-cart';
 import { useOrders } from '@/lib/hooks/use-orders';
+import { useRestaurantSettings } from '@/lib/hooks/use-restaurant-settings';
 import { OrderType } from '@/lib/types';
 import { getTopSellingDishIds } from '@/lib/get-top-selling-dish-ids';
 import { CategoryTabs } from '@/components/orders/category-tabs';
@@ -21,8 +22,12 @@ export default function OrdersPage() {
   const { tables } = useTables();
   const cart = useCart();
   const { createNewOrder, orders, error: ordersError } = useOrders();
+  const { restaurant } = useRestaurantSettings();
   const router = useRouter();
   const { t } = useLanguage();
+
+  const vatRatePercent = restaurant?.settings.vatRatePercent;
+  const taxAmount = vatRatePercent ? Math.round(cart.total * (vatRatePercent / 100)) : undefined;
 
   const [view, setView] = useState<'browse' | 'active'>('browse');
   const [category, setCategory] = useState('All');
@@ -74,7 +79,9 @@ export default function OrdersPage() {
         ? table.groupTableIds.map((id) => tables.find((t) => t.id === id)?.label).filter(Boolean).join(' + ')
         : table?.label || null;
       const parsedGuestCount = guestCount.trim() === '' ? undefined : Number(guestCount);
-      const orderId = await createNewOrder(cart.items, cart.total, orderType, orderType === 'dine_in' ? tableId : null, tableLabel, tableIds, orderNotes, parsedGuestCount);
+      const subtotal = taxAmount !== undefined ? cart.total : undefined;
+      const grandTotal = taxAmount !== undefined && subtotal !== undefined ? subtotal + taxAmount : cart.total;
+      const orderId = await createNewOrder(cart.items, grandTotal, orderType, orderType === 'dine_in' ? tableId : null, tableLabel, tableIds, orderNotes, parsedGuestCount, subtotal, taxAmount);
       cart.clear();
       setOrderType('takeout');
       setTableId('');
@@ -159,6 +166,8 @@ export default function OrdersPage() {
               <CartPanel
                 items={cart.items}
                 total={cart.total}
+                taxAmount={taxAmount}
+                vatRatePercent={vatRatePercent}
                 tables={tables}
                 orderType={orderType}
                 onOrderTypeChange={setOrderType}
@@ -206,6 +215,8 @@ export default function OrdersPage() {
           <CartPanel
             items={cart.items}
             total={cart.total}
+            taxAmount={taxAmount}
+            vatRatePercent={vatRatePercent}
             tables={tables}
             orderType={orderType}
             onOrderTypeChange={setOrderType}
