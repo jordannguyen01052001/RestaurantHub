@@ -32,6 +32,7 @@ export function SalesTrendChart({ orders, isLoading }: { orders: Order[]; isLoad
   }, [orders]);
 
   const total = points.reduce((sum, v) => sum + v, 0);
+  const peakIndex = points.every((v) => v === 0) ? null : points.indexOf(Math.max(...points));
   const max = Math.max(...points, 1);
   const toY = (v: number) => BASELINE - (v / max) * (BASELINE - TOP_PADDING);
   const xStep = CHART_WIDTH / (points.length - 1);
@@ -53,6 +54,14 @@ export function SalesTrendChart({ orders, isLoading }: { orders: Order[]; isLoad
           </span>
         )}
       </div>
+      {peakIndex !== null && (
+        <div className="flex items-center gap-2 text-body-sm mb-2">
+          <span className="text-on-surface-variant">{t('dashboard.peakHourLabel')}</span>
+          <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+            🔥 {HOUR_LABELS[peakIndex]}–{HOUR_LABELS[(peakIndex + 1) % HOUR_LABELS.length]} ({points[peakIndex].toLocaleString()}đ)
+          </span>
+        </div>
+      )}
       {isLoading ? (
         <div className="flex-1 flex items-end gap-2 mt-4">
           {SKELETON_BAR_HEIGHTS.map((height, i) => (
