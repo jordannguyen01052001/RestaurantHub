@@ -174,7 +174,12 @@ export default function ReportsPage() {
                     <p className="font-label-md text-label-md text-on-surface">{item.name}</p>
                     <p className="text-xs text-text-muted">{t('reports.unitsSold', { count: item.count })}</p>
                   </div>
-                  <p className="font-bold text-on-surface">{item.revenue.toLocaleString()}đ</p>
+                  <div className="text-right">
+                    <p className="font-bold text-on-surface">{item.revenue.toLocaleString()}đ</p>
+                    {item.pctOfRevenue !== null && (
+                      <p className="text-xs text-text-muted">{item.pctOfRevenue}%</p>
+                    )}
+                  </div>
                 </div>
               ))
             )}
