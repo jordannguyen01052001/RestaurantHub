@@ -25,8 +25,8 @@ export default function DashboardPage() {
   );
 
   return (
-    <div className="p-gutter-mobile md:p-gutter-desktop space-y-gutter-desktop">
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-gutter-desktop">
+    <div className="p-gutter-mobile md:p-gutter-desktop space-y-6">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-menu-grid">
         <MetricCard
           label={t('dashboard.dailyRevenue')}
           value={`${dailyRevenue.toLocaleString()}đ`}

@@ -18,18 +18,23 @@ export function MetricCard({
   isLoading?: boolean;
 }) {
   return (
-    <div className="bg-surface-card rounded-xl border border-border-subtle p-gutter-desktop flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
-      <div className="flex justify-between items-start mb-4">
-        <div>
-          <p className="font-label-md text-label-md text-on-surface-variant">{label}</p>
+    <div className="bg-surface-card rounded-lg border border-border-subtle p-gutter-desktop flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+      <div className="flex items-start justify-between">
+        <div className="flex flex-col gap-1">
+          <p className="text-label-md text-on-surface-variant uppercase tracking-wide">{label}</p>
           {isLoading ? (
-            <Skeleton className="h-7 w-20 mt-1" />
+            <Skeleton className="h-9 w-24 mt-1" />
           ) : (
-            <h3 className="font-metric-xl text-metric-xl text-on-surface mt-1">{value}</h3>
+            <p
+              className="font-headline text-[32px] font-extrabold leading-[38px] text-on-surface tracking-tight"
+              style={{ fontVariantNumeric: 'tabular-nums' }}
+            >
+              {value}
+            </p>
           )}
         </div>
-        <div className={`p-3 rounded-lg ${iconBg} ${iconColor}`}>
-          <span className="material-symbols-outlined">{icon}</span>
+        <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${iconBg} ${iconColor}`}>
+          <span className="material-symbols-outlined text-[22px]">{icon}</span>
         </div>
       </div>
       {isLoading ? null : footer}
