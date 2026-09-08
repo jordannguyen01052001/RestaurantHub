@@ -24,7 +24,7 @@ export function useCart(initialItems: OrderItem[] = []) {
           quantity,
           unitPrice: dish.price,
           totalPrice: dish.price * quantity,
-          notes: notes || undefined,
+          ...(notes ? { notes } : {}),
         },
       ];
     });
