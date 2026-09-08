@@ -8,9 +8,9 @@ import { useLanguage } from '@/lib/hooks/use-language';
 const WARNING_THRESHOLD_MS = 60 * 60 * 1000;
 
 const STATUS_STYLES: Record<RestaurantTable['status'], string> = {
-  free: 'bg-status-ready/10 border-status-ready text-status-ready',
-  occupied: 'bg-status-pending/10 border-status-pending text-status-pending',
-  reserved: 'bg-secondary/10 border-secondary text-secondary',
+  free: 'border-[#3DB877] bg-[#F2FAF4] text-[#2F6E4A]',
+  occupied: 'border-[#D9931E] bg-[#FFF9EE] text-[#B07412]',
+  reserved: 'border-dashed border-[#A89F91] bg-surface',
 };
 
 const OVERDUE_STYLE = 'bg-status-overdue/10 border-status-overdue text-status-overdue';
@@ -83,7 +83,7 @@ export function TableGrid({
           <div
             key={table.id}
             onClick={selectionMode ? () => onToggleSelect(table.id) : undefined}
-            className={`relative border-2 rounded-xl p-4 text-center ${style} ${
+            className={`relative border-2 rounded-xl p-4 text-center min-w-table-card-min-size min-h-table-card-min-size ${style} ${
               selectionMode ? 'cursor-pointer' : ''
             } ${isSelected ? 'ring-4 ring-primary' : ''}`}
           >
@@ -95,7 +95,7 @@ export function TableGrid({
                 className="absolute top-2 left-2 w-5 h-5"
               />
             )}
-            <p className="font-headline-md text-headline-md">{table.label}</p>
+            <p className="font-headline-lg text-headline-lg">{table.label}</p>
             <p className="font-label-sm text-label-sm uppercase mt-1">{t(`tables.${STATUS_KEY[table.status]}`)}</p>
             <p className="text-label-sm mt-1">{t('tables.seats', { count: table.capacity })}</p>
             {elapsedMs !== null && <p className="text-label-sm mt-1">{formatDuration(elapsedMs)}</p>}
