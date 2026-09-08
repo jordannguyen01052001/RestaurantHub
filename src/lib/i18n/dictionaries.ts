@@ -76,6 +76,11 @@ const vi = {
     noBestsellers: 'Chưa có món nào được gọi hôm nay.',
     soldCount: 'Đã bán: {{count}} phần',
     revenueLabel: 'Doanh thu: {{amount}}',
+    vsYesterday: 'so với hôm qua ({{amount}})',
+    completedCount: '{{count}} hoàn tất',
+    inProgressCount: '{{count}} đang chạy',
+    occupancyRate: 'Tỷ lệ lấp đầy',
+    averageOrderValue: 'TB / Bàn (AOV)',
   },
   status: {
     pending: 'CHỜ XỬ LÝ',
@@ -415,6 +420,11 @@ const en: Dictionary = {
     noBestsellers: 'No dishes ordered today yet.',
     soldCount: 'Sold: {{count}}',
     revenueLabel: 'Revenue: {{amount}}',
+    vsYesterday: 'vs. yesterday ({{amount}})',
+    completedCount: '{{count}} completed',
+    inProgressCount: '{{count}} in progress',
+    occupancyRate: 'Occupancy rate',
+    averageOrderValue: 'Avg. Order Value',
   },
   status: {
     pending: 'PENDING',
