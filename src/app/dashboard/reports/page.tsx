@@ -9,6 +9,7 @@ import { exportOrdersToExcel } from '@/lib/excel-export';
 import { MetricBentoCard } from '@/components/reports/metric-bento-card';
 import { RevenueBarChart } from '@/components/reports/revenue-bar-chart';
 import { PaymentDonutChart } from '@/components/reports/payment-donut-chart';
+import { PeakHoursPanel } from '@/components/reports/peak-hours-panel';
 import { TransactionTable } from '@/components/reports/transaction-table';
 import { AccessDenied } from '@/components/common/access-denied';
 import { useLanguage } from '@/lib/hooks/use-language';
@@ -147,6 +148,10 @@ export default function ReportsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-stack-loose">
         <RevenueBarChart data={stats.revenueByPeriod} title={RANGE_TITLES[range]} />
         <PaymentDonutChart qrPct={stats.paymentBreakdown.qrPct} cashPct={stats.paymentBreakdown.cashPct} />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-stack-loose">
+        <PeakHoursPanel peakHours={stats.peakHours} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-stack-loose">
