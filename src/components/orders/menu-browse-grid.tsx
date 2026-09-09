@@ -25,7 +25,7 @@ export function MenuBrowseGrid({
 
   return (
     <>
-    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-stack-default md:gap-gutter-desktop">
+    <div className="grid [grid-template-columns:repeat(auto-fill,minmax(160px,1fr))] gap-stack-default md:gap-gutter-desktop">
       {items.map((dish) => (
         <div
           key={dish.id}

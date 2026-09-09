@@ -64,7 +64,7 @@ export function TableGrid({
   };
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+    <div className="grid [grid-template-columns:repeat(auto-fill,minmax(140px,1fr))] gap-4">
       {tables.map((table) => {
         const elapsedMs =
           table.status === 'occupied' && table.occupiedSince
