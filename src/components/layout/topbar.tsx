@@ -151,7 +151,7 @@ export function Topbar() {
             {showNotifications && (
               <>
                 <div className="fixed inset-0 z-[55]" onClick={() => setShowNotifications(false)} />
-                <div className="absolute right-0 top-full mt-2 w-80 max-h-96 overflow-y-auto bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60]">
+                <div className="fixed inset-x-2 top-16 md:absolute md:inset-x-auto md:right-0 md:top-full md:mt-2 md:w-80 max-h-96 overflow-y-auto bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60]">
                   <div className="p-3 border-b border-border-subtle flex justify-between items-center">
                     <span className="font-label-md text-label-md">{t('dashboard.notifications')}</span>
                     {unreadCount > 0 && (
@@ -196,7 +196,7 @@ export function Topbar() {
           {showProfileMenu && (
             <>
               <div className="fixed inset-0 z-[55]" onClick={() => setShowProfileMenu(false)} />
-              <div className="absolute right-0 top-full mt-2 w-56 bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60] overflow-hidden">
+              <div className="fixed right-2 top-16 w-56 md:absolute md:right-0 md:top-full md:mt-2 bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60] overflow-hidden">
                 {visibleSecondaryItems.map((item) => (
                   <Link
                     key={item.href}
