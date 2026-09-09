@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname, useRouter } from 'next/navigation';
 import { logoutUser } from '@/lib/auth';
@@ -44,6 +44,30 @@ export function Topbar() {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const router = useRouter();
+  const notificationButtonRef = useRef<HTMLButtonElement>(null);
+  const profileButtonRef = useRef<HTMLButtonElement>(null);
+  const [notificationAnchor, setNotificationAnchor] = useState<React.CSSProperties>({ top: 64, right: 8 });
+  const [profileAnchor, setProfileAnchor] = useState<React.CSSProperties>({ top: 64, right: 8 });
+
+  const anchorBelow = (rect: DOMRect): React.CSSProperties => {
+    const margin = 8;
+    return {
+      top: Math.min(rect.bottom + margin, window.innerHeight - margin),
+      right: Math.max(window.innerWidth - rect.right, margin),
+    };
+  };
+
+  useLayoutEffect(() => {
+    if (showNotifications && notificationButtonRef.current) {
+      setNotificationAnchor(anchorBelow(notificationButtonRef.current.getBoundingClientRect()));
+    }
+  }, [showNotifications]);
+
+  useLayoutEffect(() => {
+    if (showProfileMenu && profileButtonRef.current) {
+      setProfileAnchor(anchorBelow(profileButtonRef.current.getBoundingClientRect()));
+    }
+  }, [showProfileMenu]);
 
   const titleKey = getNavTitleKey(pathname);
   const title = titleKey ? t(titleKey) : t('nav.appName');
@@ -140,6 +164,7 @@ export function Topbar() {
         {canManage && (
           <div className="relative">
             <button
+              ref={notificationButtonRef}
               onClick={() => setShowNotifications((v) => !v)}
               className="tap-target flex items-center justify-center text-on-surface-variant hover:bg-surface-container rounded-full relative"
             >
@@ -152,7 +177,10 @@ export function Topbar() {
             {showNotifications && createPortal(
               <>
                 <div className="fixed inset-0 z-[55]" onClick={() => setShowNotifications(false)} />
-                <div className="fixed right-2 sm:right-4 top-16 w-80 max-w-[calc(100vw-1rem)] max-h-96 overflow-y-auto bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60]">
+                <div
+                  style={notificationAnchor}
+                  className="fixed w-80 max-w-[calc(100vw-1rem)] max-h-96 overflow-y-auto bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60]"
+                >
                   <div className="p-3 border-b border-border-subtle flex justify-between items-center">
                     <span className="font-label-md text-label-md">{t('dashboard.notifications')}</span>
                     {unreadCount > 0 && (
@@ -183,6 +211,7 @@ export function Topbar() {
         )}
         <div className="relative">
           <button
+            ref={profileButtonRef}
             onClick={() => setShowProfileMenu((v) => !v)}
             className="flex items-center gap-3 pl-4 border-l border-border-subtle"
           >
@@ -198,7 +227,10 @@ export function Topbar() {
           {showProfileMenu && createPortal(
             <>
               <div className="fixed inset-0 z-[55]" onClick={() => setShowProfileMenu(false)} />
-              <div className="fixed right-2 sm:right-4 top-16 w-56 bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60] overflow-hidden">
+              <div
+                style={profileAnchor}
+                className="fixed w-56 bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60] overflow-hidden"
+              >
                 {visibleSecondaryItems.map((item) => (
                   <Link
                     key={item.href}
