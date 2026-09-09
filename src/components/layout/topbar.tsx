@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { usePathname, useRouter } from 'next/navigation';
 import { logoutUser } from '@/lib/auth';
 import { useAuth } from '@/lib/hooks/use-auth';
@@ -148,10 +149,10 @@ export function Topbar() {
               )}
             </button>
 
-            {showNotifications && (
+            {showNotifications && createPortal(
               <>
                 <div className="fixed inset-0 z-[55]" onClick={() => setShowNotifications(false)} />
-                <div className="fixed inset-x-2 top-16 md:absolute md:inset-x-auto md:right-0 md:top-full md:mt-2 md:w-80 max-h-96 overflow-y-auto bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60]">
+                <div className="fixed right-2 sm:right-4 top-16 w-80 max-w-[calc(100vw-1rem)] max-h-96 overflow-y-auto bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60]">
                   <div className="p-3 border-b border-border-subtle flex justify-between items-center">
                     <span className="font-label-md text-label-md">{t('dashboard.notifications')}</span>
                     {unreadCount > 0 && (
@@ -175,7 +176,8 @@ export function Topbar() {
                     ))
                   )}
                 </div>
-              </>
+              </>,
+              document.body
             )}
           </div>
         )}
@@ -193,10 +195,10 @@ export function Topbar() {
             </div>
           </button>
 
-          {showProfileMenu && (
+          {showProfileMenu && createPortal(
             <>
               <div className="fixed inset-0 z-[55]" onClick={() => setShowProfileMenu(false)} />
-              <div className="fixed right-2 top-16 w-56 md:absolute md:right-0 md:top-full md:mt-2 bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60] overflow-hidden">
+              <div className="fixed right-2 sm:right-4 top-16 w-56 bg-surface-card border border-border-subtle rounded-xl shadow-lg z-[60] overflow-hidden">
                 {visibleSecondaryItems.map((item) => (
                   <Link
                     key={item.href}
@@ -216,7 +218,8 @@ export function Topbar() {
                   <span className="font-label-md text-label-md">{t('nav.logout')}</span>
                 </button>
               </div>
-            </>
+            </>,
+            document.body
           )}
         </div>
       </div>
