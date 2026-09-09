@@ -84,8 +84,8 @@ export function Topbar() {
 
   return (
     <header className="flex justify-between items-center w-full h-16 px-gutter-mobile md:px-gutter-desktop sticky top-0 z-40 bg-surface/80 backdrop-blur-md border-b border-border-subtle">
-      <div className="flex items-center gap-3">
-        <h2 className="font-headline text-headline-md font-bold text-primary">{title}</h2>
+      <div className="flex items-center gap-3 min-w-0">
+        <h2 className="font-headline text-headline-md font-bold text-primary whitespace-nowrap truncate">{title}</h2>
         {restaurant?.name && (
           <span className="hidden md:inline text-body-sm text-on-surface-variant">{restaurant.name}</span>
         )}
@@ -96,7 +96,7 @@ export function Topbar() {
           </span>
         )}
       </div>
-      <div className="hidden md:flex items-center flex-1 max-w-md mx-8 relative">
+      <div className="hidden md:flex items-center flex-1 min-w-0 max-w-[220px] lg:max-w-xs xl:max-w-md mx-4 lg:mx-6 xl:mx-8 relative">
         <div className="relative w-full">
           <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
             search
@@ -184,9 +184,9 @@ export function Topbar() {
             onClick={() => setShowProfileMenu((v) => !v)}
             className="flex items-center gap-3 pl-4 border-l border-border-subtle"
           >
-            <div className="text-right hidden sm:block">
-              <p className="font-label-md text-label-md text-on-surface">{t(`dashboard.${ROLE_KEY[user?.role || 'employee']}`)}</p>
-              <p className="font-label-sm text-label-sm text-on-surface-variant">{user?.email}</p>
+            <div className="text-right hidden sm:block min-w-0">
+              <p className="font-label-md text-label-md text-on-surface whitespace-nowrap">{t(`dashboard.${ROLE_KEY[user?.role || 'employee']}`)}</p>
+              <p className="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[160px]" title={user?.email}>{user?.email}</p>
             </div>
             <div className="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold">
               {user?.displayName?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || '?'}
